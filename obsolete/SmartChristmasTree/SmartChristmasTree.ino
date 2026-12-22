@@ -210,6 +210,7 @@ void runEffects()
       thisrot = 1;
       thisdiff = 5;
       rainbow_march();
+      break;
     case 31:
       currentPalette = LavaColors_p;
       noise8_pal();

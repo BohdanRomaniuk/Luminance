@@ -109,3 +109,12 @@ DEFINE_GRADIENT_PALETTE(blueCyanYellowPalette)
   191,  42, 255, 45,
   255, 255, 255,  0
 };
+
+// Gray instead of white: white is too bright next to red and blue
+const TProgmemPalette16 redWhiteBluePalette PROGMEM =
+{
+  CRGB::Red,  CRGB::Gray, CRGB::Blue, CRGB::Black,
+  CRGB::Red,  CRGB::Gray, CRGB::Blue, CRGB::Black,
+  CRGB::Red,  CRGB::Red,  CRGB::Gray, CRGB::Gray,
+  CRGB::Blue, CRGB::Blue, CRGB::Black, CRGB::Black
+};

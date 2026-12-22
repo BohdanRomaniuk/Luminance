@@ -10,6 +10,7 @@
 #define CURRENT_LIMIT 3000
 #define MODES_AMOUNT 10
 #define EFFECT_TIME 10
+#define UPDATES_PER_SECOND 100
 
 #define qsuba(x, b)  ((x>b)?x-b:0)
 
@@ -63,6 +64,10 @@ void loop()
 
 void runEffects()
 {
+  static int8_t previousMode = -1;
+  bool modeChanged = currentMode != previousMode;
+  previousMode = currentMode;
+
   switch (currentMode)
   {
     case 0:
@@ -217,6 +222,60 @@ void runEffects()
     case 33:
       currentPalette = CloudColors_p;
       noise8_pal();
+      break;
+
+    // Effects from the former SmartChristmasTreeOS project. Keep them after the modes above:
+    // two_sin() and confetti_pal() reuse the palette left by the mode that runs before them.
+    case 34:
+      setup_striped_palette(CRGB(0, 87, 184), CRGB(255, 215, 0)); // blue, yellow
+      palette_march(NOBLEND);
+      break;
+    case 35:
+      currentPalette = RainbowColors_p;
+      palette_march(LINEARBLEND);
+      break;
+    case 36:
+      currentPalette = RainbowStripeColors_p;
+      palette_march(NOBLEND);
+      break;
+    case 37:
+      currentPalette = RainbowStripeColors_p;
+      palette_march(LINEARBLEND);
+      break;
+    case 38:
+      setup_purple_green_palette();
+      palette_march(LINEARBLEND);
+      break;
+    case 39:
+      if (modeChanged)
+      {
+        setup_random_palette();
+      }
+      palette_march(LINEARBLEND);
+      break;
+    case 40:
+      setup_striped_palette(CRGB::Black, CRGB::White);
+      palette_march(NOBLEND);
+      break;
+    case 41:
+      setup_striped_palette(CRGB::Black, CRGB::White);
+      palette_march(LINEARBLEND);
+      break;
+    case 42:
+      setup_striped_palette(CRGB(248, 178, 41), CRGB::White); // yellow, white
+      palette_march(LINEARBLEND);
+      break;
+    case 43:
+      currentPalette = CloudColors_p;
+      palette_march(LINEARBLEND);
+      break;
+    case 44:
+      currentPalette = PartyColors_p;
+      palette_march(LINEARBLEND);
+      break;
+    case 45:
+      currentPalette = redWhiteBluePalette;
+      palette_march(LINEARBLEND);
       break;
     default:
       currentMode = 0;
@@ -386,5 +445,44 @@ void colorwaves()
     {
       nblend(leds[i], newcolor, 128);
     }
+  }
+}
+
+void palette_march(TBlendType blending)
+{
+  static uint8_t startIndex = 0;
+
+  ++startIndex;
+  fill_palette(leds, NUM_LEDS, startIndex, 3, currentPalette, 255, blending);
+  FastLED.delay(1000 / UPDATES_PER_SECOND);
+}
+
+void setup_striped_palette(CRGB base, CRGB stripe)
+{
+  fill_solid(currentPalette, 16, base);
+  currentPalette[0] = stripe;
+  currentPalette[4] = stripe;
+  currentPalette[8] = stripe;
+  currentPalette[12] = stripe;
+}
+
+void setup_purple_green_palette()
+{
+  CRGB purple = CHSV(HUE_PURPLE, 255, 255);
+  CRGB green = CHSV(HUE_GREEN, 255, 255);
+  CRGB black = CRGB::Black;
+
+  currentPalette = CRGBPalette16(
+                     green,  green,  black, black,
+                     purple, purple, black, black,
+                     green,  green,  black, black,
+                     purple, purple, black, black);
+}
+
+void setup_random_palette()
+{
+  for (uint8_t i = 0; i < 16; ++i)
+  {
+    currentPalette[i] = CHSV(random8(), 255, random8());
   }
 }

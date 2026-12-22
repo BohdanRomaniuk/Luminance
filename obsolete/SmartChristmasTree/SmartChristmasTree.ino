@@ -328,7 +328,7 @@ void setup_two_sin(uint8_t freq, int8_t speed1, int8_t speed2, uint8_t hue1, uin
   thisrot = rot1;
   thatrot = rot2;
   thiscutoff = cutoff1;
-  thatcutoff = cutoff1;
+  thatcutoff = cuttoff2;
 }
 
 void two_sin()

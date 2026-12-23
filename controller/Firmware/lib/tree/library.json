@@ -1,0 +1,10 @@
+{
+  "name": "tree",
+  "version": "1.0.0",
+  "description": "Logic of the Luminance controller: LED positions, effects, scan mode, settings and the rules of the Wi-Fi set-up. Plain C++ with no hardware dependencies, so it also builds and runs on a PC for the tests.",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "flags": ["-Wall", "-Wextra"]
+  }
+}

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:m="clr-namespace:CameraTest.Measurement"
+             x:Class="CameraTest.TestPage"
+             BackgroundColor="#14171C">
+
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="#D5DAE1" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="LineHeight" Value="1.15" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#2A303A" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="MinimumHeightRequest" Value="52" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="2*,3*,Auto" SafeAreaEdges="All">
+
+        <toolkit:CameraView x:Name="Camera" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,18,20,8" Spacing="10">
+                <Label x:Name="Headline" FontSize="22" FontAttributes="Bold" TextColor="White" SemanticProperties.HeadingLevel="Level1" />
+                <Label x:Name="Explanation" />
+
+                <VerticalStackLayout x:Name="ProgressPanel" IsVisible="False" Spacing="10">
+                    <ProgressBar x:Name="Progress" ProgressColor="#FFB547" />
+                    <Label x:Name="Live" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout x:Name="Checks" Spacing="10">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="m:Check">
+                            <Grid ColumnDefinitions="28,*" RowDefinitions="Auto,Auto">
+                                <Label Grid.RowSpan="2" Text="{Binding Symbol}" FontSize="18" FontAttributes="Bold" TextColor="#5BD18B"
+                                       SemanticProperties.Description="{Binding Result}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Result}" Value="Failed">
+                                            <Setter Property="TextColor" Value="#FF7A70" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Result}" Value="Unclear">
+                                            <Setter Property="TextColor" Value="#FFB547" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Label Grid.Column="1" Text="{Binding Name}" FontAttributes="Bold" TextColor="White" />
+                                <Label Grid.Column="1" Grid.Row="1" Text="{Binding Detail}" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout Grid.Row="2" Padding="20,8,20,16" Spacing="10">
+            <Grid x:Name="ReportButtons" IsVisible="False" ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button x:Name="CopyButton" Text="Copy report" Clicked="OnCopyClicked" />
+                <Button Grid.Column="1" Text="Share report" Clicked="OnShareClicked" />
+            </Grid>
+            <Button x:Name="StartButton" Text="Start" BackgroundColor="#FFB547" TextColor="#14171C" FontAttributes="Bold" Clicked="OnStartClicked" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

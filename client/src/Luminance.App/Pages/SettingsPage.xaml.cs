@@ -43,7 +43,7 @@ public partial class SettingsPage : WatchingPage
         {
             await LastScan.ShareAsync(Text.Of("Photos of the last scan"));
         }
-        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+        catch (Exception problem) when (problem is IOException or InvalidDataException or UnauthorizedAccessException)
         {
             _tree.Problem = problem.Message;
         }

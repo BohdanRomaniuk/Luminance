@@ -18,12 +18,19 @@ internal static class Replay
         {
             Photo[] photos = record.PhotosOf(view);
             var scanned = new ScannedView(reader.Read(photos), record.ViewpointOf(view));
-            Report.View(view + 1, scanned, $", {photos[0].Width} x {photos[0].Height}, focal length {scanned.Viewpoint.Focal:0} px");
+            Report.View($"View {view + 1}", scanned, More(photos, scanned));
             session.AddAsync(scanned).GetAwaiter().GetResult();
+        }
+        if (record.ReadRefused() is { } last)
+        {
+            var refused = new ScannedView(reader.Read(last.Photos), last.Viewpoint);
+            Report.View("Last view that could not be used", refused, More(last.Photos, refused));
         }
         Report.Map(session);
         if (session.Result is null) return false;
         if (mapFile is not null) File.WriteAllBytes(mapFile, session.Result.Map.ToFile());
         return true;
     }
+
+    private static string More(Photo[] photos, ScannedView view) => $", {photos[0].Width} x {photos[0].Height}, focal length {view.Viewpoint.Focal:0} px";
 }

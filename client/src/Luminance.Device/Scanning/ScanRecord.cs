@@ -15,7 +15,7 @@ namespace Luminance.Device.Scanning;
 /// </summary>
 public sealed class ScanRecord
 {
-    private const string Description = "scan.json";
+    private const string Description = "scan.json", Refused = "refused";
 
     private readonly string _folder;
 
@@ -29,6 +29,9 @@ public sealed class ScanRecord
 
     public int Leds => Content.Leds;
     public int Views => Content.Views.Count;
+
+    /// <summary>There are also the photos of a view that could not be used.</summary>
+    public bool HasRefused => Content.Refused is not null;
 
     /// <summary>Phone, version of the application and the like.</summary>
     public string Origin => Content.Origin;
@@ -61,15 +64,19 @@ public sealed class ScanRecord
 
     public void Add(IReadOnlyList<Photo> photos, Viewpoint viewpoint, IReadOnlyList<int> levels)
     {
-        ArgumentOutOfRangeException.ThrowIfNotEqual(photos.Count, ScanSeries.Pictures);
-        int view = Content.Views.Count;
-        Parallel.For(0, photos.Count, picture =>
-        {
-            using FileStream file = File.Create(PathOf(view, picture));
-            Png.Write(photos[picture], file);
-        });
-        float[]? up = viewpoint.Up is { } u ? [u.X, u.Y, u.Z] : null;
-        Content = Content with { Views = [.. Content.Views, new ViewDescription(viewpoint.Focal, viewpoint.CentreX, viewpoint.CentreY, up, viewpoint.Turn, levels)] };
+        Write(photos, NameOf(Views));
+        Content = Content with { Views = [.. Content.Views, Describe(viewpoint, levels)] };
+        Save();
+    }
+
+    /// <summary>
+    /// Keeps a view that could not be used, since its photos are the ones that show why. Only the last of them:
+    /// a user who tries again and again would fill the memory of the phone.
+    /// </summary>
+    public void AddRefused(IReadOnlyList<Photo> photos, Viewpoint viewpoint, IReadOnlyList<int> levels)
+    {
+        Write(photos, Refused);
+        Content = Content with { Refused = Describe(viewpoint, levels) };
         Save();
     }
 
@@ -78,25 +85,15 @@ public sealed class ScanRecord
         if (Content.Views.Count == 0) return;
         Content = Content with { Views = [.. Content.Views.SkipLast(1)] };
         Save();
-        for (int picture = 0; picture < ScanSeries.Pictures; ++picture) File.Delete(PathOf(Content.Views.Count, picture));
+        for (int picture = 0; picture < ScanSeries.Pictures; ++picture) File.Delete(PathOf(NameOf(Views), picture));
     }
 
-    public Viewpoint ViewpointOf(int view)
-    {
-        ViewDescription v = Content.Views[view];
-        return new Viewpoint(v.Focal) { CentreX = v.CentreX, CentreY = v.CentreY, Turn = v.Turn, Up = v.Up is [var x, var y, var z] ? new Vector3(x, y, z) : null };
-    }
+    public Viewpoint ViewpointOf(int view) => ViewpointFrom(Content.Views[view]);
 
-    public Photo[] PhotosOf(int view)
-    {
-        var photos = new Photo[ScanSeries.Pictures];
-        Parallel.For(0, photos.Length, picture =>
-        {
-            using FileStream file = File.OpenRead(PathOf(view, picture));
-            photos[picture] = Png.Read(file);
-        });
-        return photos;
-    }
+    public Photo[] PhotosOf(int view) => Read(NameOf(view));
+
+    /// <summary>The last view that could not be used; null if there was none.</summary>
+    public (Photo[] Photos, Viewpoint Viewpoint)? ReadRefused() => Content.Refused is { } view ? (Read(Refused), ViewpointFrom(view)) : null;
 
     /// <summary>Packs everything into one file.</summary>
     public void ToZip(string path)
@@ -106,13 +103,46 @@ public sealed class ScanRecord
         ZipFile.CreateFromDirectory(_folder, path, CompressionLevel.NoCompression, includeBaseDirectory: false);
     }
 
-    private string PathOf(int view, int picture) =>
-        Path.Combine(_folder, string.Create(CultureInfo.InvariantCulture, $"view{view + 1}-{picture + 1:00}.png"));
+    private void Write(IReadOnlyList<Photo> photos, string name)
+    {
+        ArgumentOutOfRangeException.ThrowIfNotEqual(photos.Count, ScanSeries.Pictures);
+        Parallel.For(0, photos.Count, picture =>
+        {
+            using FileStream file = File.Create(PathOf(name, picture));
+            Png.Write(photos[picture], file);
+        });
+    }
+
+    private Photo[] Read(string name)
+    {
+        var photos = new Photo[ScanSeries.Pictures];
+        Parallel.For(0, photos.Length, picture =>
+        {
+            using FileStream file = File.OpenRead(PathOf(name, picture));
+            photos[picture] = Png.Read(file);
+        });
+        return photos;
+    }
+
+    private static ViewDescription Describe(Viewpoint viewpoint, IReadOnlyList<int> levels) =>
+        new(viewpoint.Focal, viewpoint.CentreX, viewpoint.CentreY, viewpoint.Up is { } up ? [up.X, up.Y, up.Z] : null, viewpoint.Turn, levels);
+
+    private static Viewpoint ViewpointFrom(ViewDescription view) => new(view.Focal)
+    {
+        CentreX = view.CentreX,
+        CentreY = view.CentreY,
+        Turn = view.Turn,
+        Up = view.Up is [var x, var y, var z] ? new Vector3(x, y, z) : null,
+    };
+
+    private static string NameOf(int view) => string.Create(CultureInfo.InvariantCulture, $"view{view + 1}");
+
+    private string PathOf(string view, int picture) => Path.Combine(_folder, string.Create(CultureInfo.InvariantCulture, $"{view}-{picture + 1:00}.png"));
 
     private void Save() => File.WriteAllText(Path.Combine(_folder, Description), JsonSerializer.Serialize(Content, ScanJson.Default.ScanDescription));
 }
 
-internal sealed record ScanDescription(int Leds, string Origin, IReadOnlyList<ViewDescription> Views);
+internal sealed record ScanDescription(int Leds, string Origin, IReadOnlyList<ViewDescription> Views, ViewDescription? Refused = null);
 
 internal sealed record ViewDescription(float Focal, float? CentreX, float? CentreY, float[]? Up, float? Turn, IReadOnlyList<int> Levels);
 

@@ -63,8 +63,9 @@ dotnet run -c Release --project tools/Luminance.Lab -- demo 300 4
 
 ## When a scan goes wrong
 
-The application keeps the photographs of the last scan. *Settings → Share the photos of the last scan*
-sends them as one file, which can be calculated again on a computer:
+The application keeps the photographs of the last scan, and also those of the last view that it could
+not use. *Settings → Share the photos of the last scan* sends them as one file, which can be calculated
+again on a computer:
 
 ```
 dotnet run -c Release --project tools/Luminance.Lab -- replay FILE

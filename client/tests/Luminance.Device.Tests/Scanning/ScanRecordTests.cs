@@ -53,6 +53,24 @@ public sealed class ScanRecordTests : IDisposable
     }
 
     [Fact]
+    public void The_last_view_that_could_not_be_used_is_kept_too()
+    {
+        ScanRecord record = ScanRecord.Create(_folder, 300, "");
+        Assert.True(!record.HasRefused && record.ReadRefused() is null);
+        record.AddRefused(Photos(1), new Viewpoint(1400f), [20, 12, 20]);
+        record.Add(Photos(2), new Viewpoint(1400f), [20, 12, 20]);
+        record.AddRefused(Photos(3), new Viewpoint(1500f), [60, 40, 60]);
+        record.RemoveLast();
+
+        ScanRecord again = ScanRecord.Open(_folder);
+        Assert.Equal((0, true), (again.Views, again.HasRefused));
+        (Photo[] photos, Viewpoint viewpoint) = again.ReadRefused()!.Value;
+        Assert.Equal(new Viewpoint(1500f), viewpoint);
+        Assert.Equal(Photos(3).Select(p => p.Rgb), photos.Select(p => p.Rgb));
+        Assert.Equal(ScanSeries.Pictures, Directory.GetFiles(_folder, "*.png").Length);
+    }
+
+    [Fact]
     public void Another_folder_is_not_deleted()
     {
         string own = Path.Combine(_folder, "letter.txt");

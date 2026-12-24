@@ -132,17 +132,11 @@ public sealed partial class ScanViewModel : PageViewModel, IAsyncDisposable
             if (problem is null)
             {
                 Headline = Text.Of("Calculating…");
-                if (await _session!.AddAsync(view, _closed.Token))
-                {
-                    _turns.Push(view.Viewpoint.Turn);
-                    _saving = SaveAsync(_scanner!.Photos, view.Viewpoint, _scanner.Levels);
-                }
-                else
-                {
-                    problem = Text.Of("This view does not fit the ones before and was left out. Take one from halfway between.");
-                }
-                await _scanner!.ShowFoundAsync(_session.Found, _closed.Token);
+                if (await _session!.AddAsync(view, _closed.Token)) _turns.Push(view.Viewpoint.Turn);
+                else problem = Text.Of("This view does not fit the ones before and was left out. Take one from halfway between.");
             }
+            _saving = SaveAsync(_scanner!.Photos, view.Viewpoint, _scanner.Levels, used: problem is null);
+            await _scanner.ShowFoundAsync(_session!.Found, _closed.Token);
         }
         catch (NoLightException)
         {
@@ -165,11 +159,12 @@ public sealed partial class ScanViewModel : PageViewModel, IAsyncDisposable
     });
 
     /// <summary>Keeps the photos for a later look at them. Only a help: a full memory does not stop the scan.</summary>
-    private Task SaveAsync(IReadOnlyList<Photo> photos, Viewpoint viewpoint, IReadOnlyList<int> levels) => Task.Run(() =>
+    private Task SaveAsync(IReadOnlyList<Photo> photos, Viewpoint viewpoint, IReadOnlyList<int> levels, bool used) => Task.Run(() =>
     {
         try
         {
-            _record?.Add(photos, viewpoint, levels);
+            if (used) _record?.Add(photos, viewpoint, levels);
+            else _record?.AddRefused(photos, viewpoint, levels);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

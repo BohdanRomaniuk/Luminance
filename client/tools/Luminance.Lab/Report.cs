@@ -8,8 +8,8 @@ namespace Luminance.Lab;
 /// <summary>What the scans have in common when their results are written down.</summary>
 internal static class Report
 {
-    public static void View(int number, ScannedView view, string more = "") =>
-        Console.WriteLine($"View {number}: {view.Reading.Quality}, {view.Reading.Leds.Count} LEDs in {view.Reading.Spots.Count} spots, "
+    public static void View(string name, ScannedView view, string more = "") =>
+        Console.WriteLine($"{name}: {view.Reading.Quality}, {view.Reading.Leds.Count} LEDs in {view.Reading.Spots.Count} spots, "
             + $"{view.Reading.Readable:P0} readable, moved {view.Reading.Movement:0.0} px, {view.Reading.Contradicting} contradicting{more}");
 
     public static void Map(ScanSession session)

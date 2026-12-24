@@ -28,7 +28,7 @@ internal static class LastScan
         {
             try
             {
-                return ScanRecord.Open(Folder).Views > 0;
+                return ScanRecord.Open(Folder) is { Views: > 0 } or { HasRefused: true };
             }
             catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
             {

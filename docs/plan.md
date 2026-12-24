@@ -151,12 +151,9 @@ The order limits the possible causes of an error to one part at a time.
 5. **The tree.** Set the number of LEDs and the power supply, scan from three or four sides, and let the
    band of light rise. It has to climb evenly and then go once round the tree.
 
-If a view is refused, its photographs show the reason. The application keeps them and can share them as
-one file (*Settings → Share the photos of the last scan*, about 20 MB for each view).
-
-If a scan fails, *Settings → Share the photos of the last scan* sends the photographs. They can be
-calculated again on the computer. In this way an error found on one tree becomes a test for all later
-versions.
+If a scan fails, *Settings → Share the photos of the last scan* sends the photographs, also those of the
+last view that was refused (about 20 MB for each view). They can be calculated again on the computer. In
+this way an error found on one tree becomes a test for all later versions.
 
 ## 8. Open points
 

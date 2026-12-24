@@ -14,6 +14,8 @@ public sealed class PlanView : PixelView
     private const float Reach = 28;          // how far a finger may miss an LED, in units of the layout
     private const double Slop = 8;           // smaller movements are a touch
 
+    private static readonly LightColor Guessed = new(148, 163, 173);
+
     public static readonly BindableProperty MapProperty = BindableProperty.Create(nameof(Map), typeof(LedMap), typeof(PlanView), null, propertyChanged: RefreshOn);
     public static readonly BindableProperty SelectedProperty = BindableProperty.Create(nameof(Selected), typeof(int?), typeof(PlanView), null, propertyChanged: OnSelectedChanged);
 
@@ -69,7 +71,7 @@ public sealed class PlanView : PixelView
     {
         if (Map is not { } map) return default;
         if (_colors.Length != map.Count) _colors = new LightColor[map.Count];
-        for (int i = 0; i < map.Count; ++i) _colors[i] = LedKindConverter.ColorOf(LedGroup.KindOf(map[i].Flags));
+        for (int i = 0; i < map.Count; ++i) _colors[i] = map.View == MapView.Guessed ? Guessed : LedKindConverter.ColorOf(LedGroup.KindOf(map[i].Flags));
         _projection.Set(map, width, height, _turn, _tilt, _zoom, _shiftX, _shiftY);
         _painter.PaintPlan(map, _projection, _colors, Selected);
         return _painter.Pixels;

@@ -220,7 +220,7 @@ internal static class Ukrainian
         ["Scanned from several sides"] = "Відскановано з кількох боків",
         ["Scanned from the front only"] = "Відскановано лише спереду",
         ["Not scanned yet: the positions of the LEDs are guessed"] = "Ще не відскановано: розташування світлодіодів припущене",
-        ["Look at them or scan again"] = "Переглянути або сканувати знову",
+        ["Look at them or scan the tree"] = "Переглянути або сканувати ялинку",
         ["Share the photos of the last scan"] = "Надіслати знімки останнього сканування",
         ["Photos of the last scan"] = "Знімки останнього сканування",
         ["Controller"] = "Контролер",

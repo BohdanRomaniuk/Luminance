@@ -12,7 +12,7 @@ public sealed class TreeViewModelTests
     private readonly FakeNetwork _network = new();
     private readonly MemoryStore _store;
     private readonly Wire _wire;
-    private readonly Dictionary<string, IController> _reachable;
+    private readonly Dictionary<string, Wire> _reachable;
     private readonly TreeViewModel _tree;
 
     public TreeViewModelTests()
@@ -21,7 +21,7 @@ public sealed class TreeViewModelTests
         _store = new MemoryStore(known);
         _wire = new Wire(_demo);
         _reachable = new() { ["192.168.1.50"] = _wire };
-        _tree = new TreeViewModel(known, new KnownTrees(_store, _network, address => _reachable[address]));
+        _tree = new TreeViewModel(known, new KnownTrees(_store, _network, address => _reachable[address].Open()));
     }
 
     private static async Task Until(Func<bool> done)
@@ -103,6 +103,31 @@ public sealed class TreeViewModelTests
     }
 
     [Fact]
+    public async Task Changed_values_do_not_jump_back()
+    {
+        await _tree.RefreshAsync();
+        using var page = new EffectViewModel(_tree, Item("candycane"));
+        var speed = (RangeParam)page.Params.First(p => p.Key == "speed");
+        ColorParam color = page.Params.OfType<ColorParam>().First();
+        speed.Position = 40;
+        color.Rgb = 0x00C814;
+        await Until(() => _wire.Effects.Count > 0);
+
+        // For a moment the page does not listen to the controller. What counts is what it takes over afterwards.
+        await Task.Delay(1700);
+        await _tree.RefreshAsync();
+        Assert.Equal((40.0, 0x00C814), (speed.Position, color.Rgb));
+
+        // Somebody else changes something at the same time.
+        await _demo.ShowEffectAsync(new EffectChoice("candycane", new Dictionary<string, int> { [color.Key] = 0x0032FF }));
+        speed.Position = 60;
+        await Until(() => _wire.Effects[^1].Values?.Values.Contains(60) == true);
+        await Task.Delay(1700);
+        await _tree.RefreshAsync();
+        Assert.Equal((60.0, 0x0032FF), (speed.Position, color.Rgb));
+    }
+
+    [Fact]
     public async Task Text_and_favourites_are_kept_in_the_controller()
     {
         await _tree.RefreshAsync();
@@ -129,6 +154,20 @@ public sealed class TreeViewModelTests
         }
         Assert.True(Item("text").IsInTurn);
         Assert.False(Item("picture").IsInTurn);
+    }
+
+    [Fact]
+    public async Task Who_leaves_at_once_does_not_lose_the_last_change()
+    {
+        await _tree.RefreshAsync();
+        _wire.Slowness = TimeSpan.FromMilliseconds(60);
+        _tree.Brightness = 60;
+        _tree.Brightness = 70;    // waits until the first change has arrived
+        _tree.Dispose();
+        Assert.False(_wire.IsClosed);
+        await Until(() => _wire.IsClosed);
+        Assert.Equal(70, (await _demo.GetStatusAsync()).Brightness);
+        Assert.False(_tree.HasProblem);
     }
 
     [Fact]

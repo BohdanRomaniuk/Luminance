@@ -103,6 +103,9 @@
             <Setter Property="FontSize" Value="16" />
             <Setter Property="MinimumHeightRequest" Value="48" />
         </Style>
+        <Style x:Key="FieldName" TargetType="Label">
+            <Setter Property="Margin" Value="0,7,0,-3" />
+        </Style>
         <Style x:Key="Input" TargetType="Border">
             <Setter Property="BackgroundColor" Value="{StaticResource Field}" />
             <Setter Property="Stroke" Value="{StaticResource Line}" />
@@ -128,7 +131,24 @@
         </Style>
         <Style TargetType="Switch">
             <Setter Property="OnColor" Value="{StaticResource Edge}" />
-            <Setter Property="ThumbColor" Value="{StaticResource Accent}" />
+            <Setter Property="ThumbColor" Value="{StaticResource Dim}" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal" />
+                        <VisualState x:Name="On">
+                            <VisualState.Setters>
+                                <Setter Property="ThumbColor" Value="{StaticResource Accent}" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Off">
+                            <VisualState.Setters>
+                                <Setter Property="ThumbColor" Value="{StaticResource Dim}" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
         </Style>
         <Style TargetType="ActivityIndicator">
             <Setter Property="Color" Value="{StaticResource Accent}" />

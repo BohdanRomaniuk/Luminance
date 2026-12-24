@@ -41,13 +41,29 @@ public partial class MapPage : WatchingPage
         MoveButton.BorderColor = (Color)Application.Current!.Resources[moving ? "Accent" : "Line"];
     }
 
-    private async void OnScanClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new ScanPage(_tree));
+    private async void OnScanClicked(object? sender, EventArgs e)
+    {
+        if (await SettleAsync()) await Navigation.PushAsync(new ScanPage(_tree));
+    }
 
     protected override async void OnClosed()
     {
         _model.Select(null);
-        if (_model.HasChanges && Application.Current?.Windows[0].Page is { } page
-            && await page.DisplayAlertAsync(Text.Of("Save the corrections?"), Text.Of("You have moved or switched off LEDs."), Text.Of("Save"), Text.Of("Discard")))
+        if (!await SettleAsync()) _tree.Problem = _model.Problem;    // on the page that is visible now
+    }
+
+    /// <summary>Asks what is to become of corrections that are not stored yet. False if storing them has failed.</summary>
+    private async Task<bool> SettleAsync()
+    {
+        if (!_model.HasChanges || Application.Current?.Windows[0].Page is not { } page) return true;
+        if (await page.DisplayAlertAsync(Text.Of("Save the corrections?"), Text.Of("You have moved or switched off LEDs."), Text.Of("Save"), Text.Of("Discard")))
+        {
             await _model.SaveCommand.ExecuteAsync(null);
+        }
+        else
+        {
+            _model.UndoCommand.Execute(null);
+        }
+        return !_model.HasChanges;
     }
 }

@@ -61,7 +61,7 @@ internal sealed class Wire(DemoController inner, string address = "192.168.1.50"
     private async Task<T> Through<T>(Func<Task<T>> request)
     {
         if (Slowness > TimeSpan.Zero) await Task.Delay(Slowness);
-        if (IsCut) throw new ControllerException(ControllerProblem.NoAnswer, "Cut.");
+        if (IsCut || IsClosed) throw new ControllerException(ControllerProblem.NoAnswer, "Cut.");
         return await request();
     }
 
@@ -111,7 +111,14 @@ internal sealed class Wire(DemoController inner, string address = "192.168.1.50"
     public Task ResetAsync(ResetTarget what, CancellationToken cancel = default) => Through(() => inner.ResetAsync(what, cancel));
     public Task RestartAsync(CancellationToken cancel = default) => Through(() => inner.RestartAsync(cancel));
     public Task<IScanLink> StartScanAsync(CancellationToken cancel = default) => Through(() => inner.StartScanAsync(cancel));
-    public void Dispose()
+
+    /// <summary>The object stands for all connections to this address; the last one that was opened counts.</summary>
+    public Wire Open()
     {
+        IsClosed = false;
+        return this;
     }
+
+    public bool IsClosed { get; private set; }
+    public void Dispose() => IsClosed = true;
 }

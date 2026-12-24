@@ -156,6 +156,22 @@ public sealed class HttpControllerTests : IDisposable
     }
 
     [Fact]
+    public async Task Requests_of_a_closed_connection_end_without_an_answer()
+    {
+        var waiting = new TaskCompletionSource();
+        _server.Answer = _ => { waiting.Task.Wait(3000); return null; };
+        Task<ControllerStatus> onItsWay = _controller.GetStatusAsync(), next = _controller.GetStatusAsync();
+        await Task.Delay(100);
+        _controller.Dispose();
+        foreach (Task<ControllerStatus> request in new[] { onItsWay, next, _controller.GetStatusAsync() })
+        {
+            var e = await Assert.ThrowsAsync<ControllerException>(() => request.WaitAsync(TimeSpan.FromSeconds(2)));
+            Assert.Equal(ControllerProblem.NoAnswer, e.Problem);
+        }
+        waiting.SetResult();
+    }
+
+    [Fact]
     public async Task Giving_up_is_no_error_of_the_controller()
     {
         var waiting = new TaskCompletionSource();

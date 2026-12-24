@@ -98,7 +98,8 @@ public partial class ScanPage : WatchingPage
 
     private void OnCameraError(object? sender, ErrorOccurredEventArgs e) => _model.Problem = Text.Of("The camera does not start: {0}", e.Exception.GetBaseException().Message);
 
-    private async void OnFinished() => await Navigation.GoFromStartAsync(new TreePage(new TreeViewModel(_tree.Tree, App.Trees)), new MapPage(_tree));
+    // The page of the tree stays open: when it is closed, the connection that the map needs is closed as well.
+    private async void OnFinished() => await Navigation.GoFromStartAsync(Navigation.NavigationStack.OfType<TreePage>().FirstOrDefault() ?? new TreePage(_tree), new MapPage(_tree));
 
     // ---- demonstration: the phone walks by itself ----
 

@@ -9,7 +9,7 @@ public sealed class AddTreeTests
     private readonly MemoryStore _store = new();
     private readonly FakeNetwork _network = new();
     private readonly Wire _wire = new(new DemoController(50)) { Wifi = Idle };
-    private readonly Dictionary<string, IController> _reachable = [];
+    private readonly Dictionary<string, Wire> _reachable = [];
     private readonly KnownTrees _trees;
     private readonly AddTreeViewModel _page;
 
@@ -17,7 +17,7 @@ public sealed class AddTreeTests
 
     public AddTreeTests()
     {
-        _trees = new KnownTrees(_store, _network, address => _reachable.TryGetValue(address, out IController? c) ? c : new Wire(new DemoController(1), address) { IsCut = true });
+        _trees = new KnownTrees(_store, _network, address => _reachable.TryGetValue(address, out Wire? wire) ? wire.Open() : new Wire(new DemoController(1), address) { IsCut = true });
         _page = new AddTreeViewModel(_trees);
     }
 

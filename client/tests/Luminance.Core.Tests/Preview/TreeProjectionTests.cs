@@ -22,11 +22,12 @@ public sealed class TreeProjectionTests
     public void The_whole_tree_is_in_the_picture(float width, float height, float turn, float tilt)
     {
         TreeProjection projection = From(turn, tilt, width, height);
+        float glow = 0.05f * Math.Min(width, height);    // the light round an LED needs some space, too
         Assert.All(Map.Leds.ToArray(), led =>
         {
             TreeProjection.Spot spot = projection.Project(led);
-            Assert.InRange(spot.X, 0, width);
-            Assert.InRange(spot.Y, 0, height);
+            Assert.InRange(spot.X, glow, width - glow);
+            Assert.InRange(spot.Y, glow, height - glow);
         });
     }
 

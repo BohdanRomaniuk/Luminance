@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using Luminance.ViewModels;
 using Luminance.ViewModels.Effects;
 using Luminance.ViewModels.Trees;
@@ -8,11 +10,15 @@ namespace Luminance.App.Pages;
 public partial class TreePage : WatchingPage
 {
     private readonly TreeViewModel _model;
+    private readonly ObservableCollection<EffectGroup> _shown = [];
 
     public TreePage(TreeViewModel model)
     {
         InitializeComponent();
         BindingContext = _model = model;
+        BindableLayout.SetItemsSource(EffectList, _shown);
+        model.PropertyChanged += OnModelChanged;
+        ShowGroups();
         WifiButton.IsVisible = model.Tree.IsAlone;
         OfflineAdvice.Text = model.Tree.IsAlone
             ? Text.Of("It is used without home Wi-Fi. Connect the phone to its own network, whose name begins with “Luminance-”, and come back.")
@@ -32,7 +38,29 @@ public partial class TreePage : WatchingPage
         }
     }
 
-    protected override void OnClosed() => _model.Dispose();
+    protected override void OnClosed()
+    {
+        _model.PropertyChanged -= OnModelChanged;
+        _model.Dispose();
+    }
+
+    private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(TreeViewModel.Groups)) ShowGroups();
+    }
+
+    /// <summary>One group after another: all pictures at once would stop the page for a moment.</summary>
+    private async void ShowGroups()
+    {
+        IReadOnlyList<EffectGroup> groups = _model.Groups;
+        _shown.Clear();
+        foreach (EffectGroup group in groups)
+        {
+            await Task.Delay(20);
+            if (groups != _model.Groups) return;    // there is a newer list
+            _shown.Add(group);
+        }
+    }
 
     private void OnEffectTapped(object? sender, TappedEventArgs e) => _model.ShowCommand.Execute((EffectItem)((BindableObject)sender!).BindingContext);
 

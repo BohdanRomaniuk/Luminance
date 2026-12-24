@@ -57,7 +57,7 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <VerticalStackLayout Spacing="20" Margin="0,6,0,0" BindableLayout.ItemsSource="{Binding Groups}">
+                <VerticalStackLayout x:Name="EffectList" Spacing="20" Margin="0,6,0,0">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="effects:EffectGroup">
                             <VerticalStackLayout Spacing="10">

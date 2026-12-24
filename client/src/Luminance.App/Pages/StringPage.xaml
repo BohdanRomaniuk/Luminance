@@ -17,16 +17,16 @@
 
                 <Border Style="{StaticResource Panel}">
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="{app:T 'Number of LEDs'}" />
+                        <Label Text="{app:T 'Number of LEDs'}" Style="{StaticResource FieldName}" />
                         <Border Style="{StaticResource Input}">
                             <Entry Text="{Binding Leds, Mode=OneWay}" ClassId="leds" Keyboard="Numeric" ReturnType="Done" Completed="OnNumberCompleted" Unfocused="OnNumberUnfocused" SemanticProperties.Description="{app:T 'Number of LEDs'}" />
                         </Border>
-                        <Label Text="{app:T 'Current the power supply can deliver, in mA'}" />
+                        <Label Text="{app:T 'Current the power supply can deliver, in mA'}" Style="{StaticResource FieldName}" />
                         <Border Style="{StaticResource Input}">
                             <Entry Text="{Binding SupplyMa, Mode=OneWay}" ClassId="supplyMa" Keyboard="Numeric" ReturnType="Done" Completed="OnNumberCompleted" Unfocused="OnNumberUnfocused" SemanticProperties.Description="{app:T 'Current the power supply can deliver, in mA'}" />
                         </Border>
                         <Label Text="{app:T 'It is printed on the power supply: 5 V 10 A are 10000 mA. The controller dims the tree before it needs more.'}" Style="{StaticResource Note}" />
-                        <Label Text="{app:T 'Order of the colours'}" />
+                        <Label Text="{app:T 'Order of the colours'}" Style="{StaticResource FieldName}" />
                         <Border Style="{StaticResource Input}">
                             <Picker ItemsSource="{Binding Orders}" SelectedIndex="{Binding Order}" SemanticProperties.Description="{app:T 'Order of the colours'}" />
                         </Border>

@@ -13,10 +13,17 @@ internal sealed class LatestOnly(Action<ControllerException> failed)
     /// <summary>Whether something is on its way.</summary>
     public bool Busy { get; private set; }
 
+    /// <summary>Ends when everything has been sent.</summary>
+    public Task Done { get; private set; } = Task.CompletedTask;
+
     public async void Send(Func<Task> change)
     {
         _next = change;
-        if (Busy) return;
+        if (!Busy) await (Done = SendAllAsync());
+    }
+
+    private async Task SendAllAsync()
+    {
         Busy = true;
         try
         {

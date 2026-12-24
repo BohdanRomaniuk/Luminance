@@ -273,7 +273,7 @@ public sealed partial class TreeViewModel : PageViewModel, IDisposable
     /// <summary>Changes a value of the present effect.</summary>
     internal void ChangeEffect(EffectItem item, string key, int value)
     {
-        item.State = item.State with { Params = [.. item.State.Params.Select(p => p.Key == key ? p with { Value = value } : p)] };
+        Keep(item, item.State with { Params = [.. item.State.Params.Select(p => p.Key == key ? p with { Value = value } : p)] });
         Picture.Player?.Set(key, value);
         Queue(new EffectChoice(item.Key, new Dictionary<string, int> { [key] = value }));
     }
@@ -287,9 +287,16 @@ public sealed partial class TreeViewModel : PageViewModel, IDisposable
 
     internal void ResetEffect(EffectItem item)
     {
-        item.State = item.State with { Params = [.. item.State.Params.Select(p => p with { Value = p.Initial })] };
+        Keep(item, item.State with { Params = [.. item.State.Params.Select(p => p with { Value = p.Initial })] });
         Picture.Play(item.State, Catalogue?.Text ?? "");
         Queue(new EffectChoice(item.Key, Reset: true));
+    }
+
+    // The catalogue is fetched only when somebody else has changed something, so it has to know the own changes.
+    private void Keep(EffectItem item, EffectState state)
+    {
+        if (Catalogue is not null) Catalogue = Catalogue with { Effects = [.. Catalogue.Effects.Select((e, i) => i == item.Number ? state : e)] };
+        item.State = state;
     }
 
     internal void ChangeFavourite(EffectItem item, bool value)
@@ -327,18 +334,29 @@ public sealed partial class TreeViewModel : PageViewModel, IDisposable
             var changes = new Dictionary<string, string>(_settingsToSend);
             _settingsToSend.Clear();
             Settings = await Controller.ChangeSettingsAsync(changes);
-            _rev = Settings.Rev;
+            CountOwnChange(Settings.Rev);
         }
         if (_effectToSend is { } choice)
         {
             _effectToSend = null;
-            _rev = await Controller.ShowEffectAsync(choice);
+            CountOwnChange(await Controller.ShowEffectAsync(choice));
         }
         _changedAt = DateTime.UtcNow;
+    }
+
+    // If the number has grown by more than one, somebody else has changed something as well: then everything is fetched anew.
+    private void CountOwnChange(int rev)
+    {
+        if (rev == _rev + 1) _rev = rev;
     }
 
     /// <summary>Does something else with the controller; a failure is reported on the page.</summary>
     public Task<bool> AskAsync(Func<IController, Task> request) => TryAsync(() => request(Controller));
 
-    public void Dispose() => Controller.Dispose();
+    /// <summary>Closes the connection, but not before the last change has reached the tree.</summary>
+    public async void Dispose()
+    {
+        await _sender.Done;
+        Controller.Dispose();
+    }
 }

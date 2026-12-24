@@ -65,25 +65,25 @@
                 <Border Style="{StaticResource Panel}">
                     <VerticalStackLayout Spacing="10">
                         <Label Text="{app:T 'LED string'}" Style="{StaticResource Heading}" />
-                        <Label Text="{app:T 'Number of LEDs'}" />
+                        <Label Text="{app:T 'Number of LEDs'}" Style="{StaticResource FieldName}" />
                         <Border Style="{StaticResource Input}">
                             <Entry Text="{Binding Leds, Mode=OneWay}" ClassId="leds" Keyboard="Numeric" ReturnType="Done" Completed="OnNumberCompleted" Unfocused="OnNumberUnfocused" SemanticProperties.Description="{app:T 'Number of LEDs'}" />
                         </Border>
-                        <Label Text="{app:T 'Current the power supply can deliver, in mA'}" />
+                        <Label Text="{app:T 'Current the power supply can deliver, in mA'}" Style="{StaticResource FieldName}" />
                         <Border Style="{StaticResource Input}">
                             <Entry Text="{Binding SupplyMa, Mode=OneWay}" ClassId="supplyMa" Keyboard="Numeric" ReturnType="Done" Completed="OnNumberCompleted" Unfocused="OnNumberUnfocused" SemanticProperties.Description="{app:T 'Current the power supply can deliver, in mA'}" />
                         </Border>
                         <Label Text="{app:T 'The effect needs more than that, so the tree is dimmed at the moment.'}" IsVisible="{Binding IsLimited}" Style="{StaticResource Note}" TextColor="{StaticResource Accent}" />
-                        <Label Text="{app:T 'Order of the colours'}" />
+                        <Label Text="{app:T 'Order of the colours'}" Style="{StaticResource FieldName}" />
                         <Border Style="{StaticResource Input}">
                             <Picker ItemsSource="{Binding Orders}" SelectedIndex="{Binding Order}" SemanticProperties.Description="{app:T 'Order of the colours'}" />
                         </Border>
-                        <Label Text="{app:T 'Data pin of the controller (GPIO)'}" />
+                        <Label Text="{app:T 'Data pin of the controller (GPIO)'}" Style="{StaticResource FieldName}" />
                         <Border Style="{StaticResource Input}">
                             <Picker ItemsSource="{Binding Pins}" SelectedIndex="{Binding PinIndex}" SemanticProperties.Description="{app:T 'Data pin of the controller (GPIO)'}" />
                         </Border>
                         <VerticalStackLayout Spacing="10" IsVisible="{Binding NeedsWindings}">
-                            <Label Text="{app:T 'Windings round the tree, for the guessed positions'}" />
+                            <Label Text="{app:T 'Windings round the tree, for the guessed positions'}" Style="{StaticResource FieldName}" />
                             <Border Style="{StaticResource Input}">
                                 <Entry Text="{Binding Windings, Mode=OneWay}" ClassId="windings" Keyboard="Numeric" ReturnType="Done" Completed="OnNumberCompleted" Unfocused="OnNumberUnfocused" SemanticProperties.Description="{app:T 'Windings round the tree, for the guessed positions'}" />
                             </Border>
@@ -97,7 +97,7 @@
                     <VerticalStackLayout Spacing="10">
                         <Label Text="{app:T 'Positions of the LEDs'}" Style="{StaticResource Heading}" />
                         <Label Text="{Binding MapState}" Style="{StaticResource Note}" />
-                        <Button Text="{app:T 'Look at them or scan again'}" Clicked="OnMapClicked" />
+                        <Button Text="{app:T 'Look at them or scan the tree'}" Clicked="OnMapClicked" />
                         <Button x:Name="ShareButton" Text="{app:T 'Share the photos of the last scan'}" Clicked="OnShareClicked" />
                     </VerticalStackLayout>
                 </Border>

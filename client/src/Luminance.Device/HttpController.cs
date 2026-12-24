@@ -15,6 +15,7 @@ public sealed class HttpController : IController
 
     private readonly HttpClient _http;
     private readonly SemaphoreSlim _turn = new(1, 1);    // the controller deals with one request at a time
+    private volatile bool _closed;
 
     /// <param name="address">A number or name, with the port if it is not 80.</param>
     public HttpController(string address)
@@ -128,10 +129,11 @@ public sealed class HttpController : IController
         return await SocketScanLink.OpenAsync(Address, offer, cancel).ConfigureAwait(false);
     }
 
+    /// <summary>Requests that are still on their way, and all later ones, end with <see cref="ControllerProblem.NoAnswer"/>.</summary>
     public void Dispose()
     {
+        _closed = true;
         _http.Dispose();
-        _turn.Dispose();
     }
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
@@ -201,9 +203,9 @@ public sealed class HttpController : IController
                 {
                     throw new ControllerException(ControllerProblem.NotUnderstood, "Not the answer of a Luminance controller.", e);
                 }
-                catch (Exception e) when (e is HttpRequestException or IOException or OperationCanceledException && !cancel.IsCancellationRequested)
+                catch (Exception e) when (e is HttpRequestException or IOException or ObjectDisposedException or OperationCanceledException && !cancel.IsCancellationRequested)
                 {
-                    if (attempt >= Attempts) throw new ControllerException(ControllerProblem.NoAnswer, $"No answer from {Address}.", e);
+                    if (attempt >= Attempts || _closed) throw new ControllerException(ControllerProblem.NoAnswer, $"No answer from {Address}.", e);
                 }
             }
         }

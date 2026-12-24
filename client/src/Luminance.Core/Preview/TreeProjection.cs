@@ -9,7 +9,7 @@ namespace Luminance.Core.Preview;
 public sealed class TreeProjection
 {
     private const float Distance = 3f;       // of the eye from the trunk, in heights of the tree
-    private const float Filled = 0.85f;      // share of the picture the tree may take; the rest is for the glow
+    private const float Filled = 0.88f;      // share of the picture the tree may take; the rest is for the glow
 
     private float _sin, _cos = 1f, _tiltSin, _tiltCos = 1f, _middleX, _middleY;
 
@@ -43,11 +43,14 @@ public sealed class TreeProjection
         Tilt = Math.Clamp(tilt, -0.12f, 0.2f);
         (_sin, _cos) = MathF.SinCos(MathF.Tau * Turn);
         (_tiltSin, _tiltCos) = MathF.SinCos(MathF.Tau * Tilt);
-        // The lowest branches are nearer to the eye than the trunk and therefore look wider.
+        // The lowest branches in front are nearer to the eye than the trunk: they look wider and reach further down.
         float radius = Math.Max(map.BaseRadius, 0.1f), nearest = Distance / (Distance - radius);
-        Scale = zoom * Filled * MathF.Min(Height / (_tiltCos + 2f * radius * MathF.Abs(_tiltSin)), Width / (2f * radius * nearest));
+        (Scale, _middleX, _middleY) = (1f, 0f, 0f);
+        float above = -Project(0f, 1f, 0f).Y;
+        float below = Math.Max(Project(radius * _sin, 0f, radius * _cos).Y, Project(-radius * _sin, 0f, -radius * _cos).Y);
+        Scale = zoom * Filled * MathF.Min(Height / (above + below), Width / (2f * radius * nearest));
         Dot = Math.Clamp(0.3f * map.Spacing, 0.008f, 0.022f) * Scale;
-        (_middleX, _middleY) = (0.5f * Width + shiftX, 0.5f * Height + shiftY);
+        (_middleX, _middleY) = (0.5f * Width + shiftX, 0.5f * (Height + (above - below) * Scale) + shiftY);
     }
 
     public Spot Project(in LedPosition led) => Project(led.X, led.Y, led.Z);

@@ -60,11 +60,11 @@
 
                     <Border Style="{StaticResource Panel}">
                         <VerticalStackLayout Spacing="10">
-                            <Label Text="{app:T 'Name of the network'}" />
+                            <Label Text="{app:T 'Name of the network'}" Style="{StaticResource FieldName}" />
                             <Border Style="{StaticResource Input}">
                                 <Entry Text="{Binding Network}" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" SemanticProperties.Description="{app:T 'Name of the network'}" />
                             </Border>
-                            <Label Text="{app:T 'Password'}" />
+                            <Label Text="{app:T 'Password'}" Style="{StaticResource FieldName}" />
                             <Border Style="{StaticResource Input}">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <Entry x:Name="PasswordEntry" Text="{Binding Password}" IsPassword="True" ReturnType="Go" ReturnCommand="{Binding ConnectCommand}"

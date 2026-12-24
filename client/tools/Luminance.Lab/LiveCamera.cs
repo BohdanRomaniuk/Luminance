@@ -1,0 +1,34 @@
+using Luminance.Core.Imaging;
+using Luminance.Core.Mapping;
+using Luminance.Core.Simulation;
+using Luminance.Device;
+using Luminance.Device.Scanning;
+
+namespace Luminance.Lab;
+
+/// <summary>
+/// The camera of a phone in front of a simulated tree whose LEDs are driven by a real controller:
+/// every photo shows what the controller says its LEDs show.
+/// </summary>
+internal sealed class LiveCamera(IController controller, VirtualTree tree) : IPhotoSource
+{
+    private static readonly CameraSettings Settings = new();
+    private VirtualCamera _camera = new(tree, 0f, 1, Settings);
+
+    public Viewpoint Viewpoint => new(Settings.Focal) { Up = _camera.Up };
+
+    public void GoTo(float turn) => _camera = new VirtualCamera(tree, turn, 1 + (int)(1000 * turn), Settings);
+
+    /// <summary>How far a spot is from the LED it is said to be, in pixels.</summary>
+    public float Distance(int led, Spot spot) =>
+        MathF.Sqrt(MathF.Pow(_camera.PlaceOf(led).X - spot.X, 2) + MathF.Pow(_camera.PlaceOf(led).Y - spot.Y, 2));
+
+    public async Task<Photo> NextAsync(Photo? reuse, CancellationToken cancel)
+    {
+        byte[] colors = await controller.GetLiveAsync(cancel);
+        if (colors.Length != 3 * tree.Leds.Count) throw new InvalidDataException("The controller has another number of LEDs than before.");
+        Photo photo = reuse ?? new Photo(Settings.Width, Settings.Height);
+        _camera.Take(colors, photo);
+        return photo;
+    }
+}

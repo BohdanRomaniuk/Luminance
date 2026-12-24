@@ -21,7 +21,7 @@ figcaption span{display:block;color:#6b6358;font-size:14.5px;margin-top:2px}
 </style>
 <main>
 <h1>Luminance logo options</h1>
-<p>Number 2 is <a href="../logo.svg">docs/logo.svg</a> until one is chosen. Each one is shown on GitHub's light and dark backgrounds, at README size and at two small sizes.</p>
+<p>Number 8 combines 2 and 3, was chosen and is <a href="../logo.svg">docs/logo.svg</a>. Each one is shown on GitHub's light and dark backgrounds, at README size and at two small sizes.</p>
 <div class="grid" id="grid"></div>
 </main>
 <script>
@@ -33,6 +33,7 @@ const options = [
   ['5-three-colours', 'Three colours', 'Red, green and blue take turns, as in the colour code by which the app recognises every LED.'],
   ['6-tree-and-map', 'Tree and map', 'One half is the tree, the other the map of its lights.'],
   ['7-led', 'LED', 'An LED seen from the front, with its cut corner, and the tree before its light.'],
+  ['8-tree-in-view', 'Tree in view', 'The tree of number 2 in the frame of number 3. The corners focus on it, and its star answers with a flash.'],
 ];
 document.getElementById('grid').innerHTML = options.map(([file, name, idea], i) => {
   const sizes = `<img src="${file}.svg" width="112" height="112" alt="${name}"><span class="small"><img src="${file}.svg" width="32" height="32" alt=""><img src="${file}.svg" width="16" height="16" alt=""></span>`;

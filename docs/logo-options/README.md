@@ -1,8 +1,8 @@
 # Logo options
 
-Seven proposals. Number 2 is [`docs/logo.svg`](../logo.svg) until one is chosen. All of them move, and
-stand still for readers who have switched animations off. [`index.html`](index.html), opened from a copy
-of the repository, shows each one on a light and a dark ground and at small sizes.
+Eight designs. Number 8 combines 2 and 3, was chosen and is [`docs/logo.svg`](../logo.svg). All of them
+move, and stand still for readers who have switched animations off. [`index.html`](index.html), opened from
+a copy of the repository, shows each one on a light and a dark ground and at small sizes.
 
 <table>
 <tr>
@@ -15,6 +15,6 @@ of the repository, shows each one on a light and a dark ground and at small size
 <td align="center" valign="top" width="25%"><img src="5-three-colours.svg" width="112" alt="Three colours"><br><b>5 · Three colours</b><br>Red, green and blue take turns, as in the code by which the app recognises every LED.</td>
 <td align="center" valign="top" width="25%"><img src="6-tree-and-map.svg" width="112" alt="Tree and map"><br><b>6 · Tree and map</b><br>One half is the tree, the other the map of its lights.</td>
 <td align="center" valign="top" width="25%"><img src="7-led.svg" width="112" alt="LED"><br><b>7 · LED</b><br>An LED seen from the front, with its cut corner, and the tree before its light.</td>
-<td></td>
+<td align="center" valign="top" width="25%"><img src="8-tree-in-view.svg" width="112" alt="Tree in view"><br><b>8 · Tree in view</b><br>The tree of number 2 in the frame of number 3. The corners focus on it, and its star answers with a flash.</td>
 </tr>
 </table>

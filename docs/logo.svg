@@ -1,10 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
   <title>Luminance</title>
   <style>
+    .nw,.ne,.se,.sw{animation:6s cubic-bezier(.3,1.6,.5,1) infinite both}
+    .nw{animation-name:nw}.ne{animation-name:ne}.se{animation-name:se}.sw{animation-name:sw}
+    @keyframes nw{0%,100%{transform:translate(-3px,-3px)}9%,92%{transform:none}}
+    @keyframes ne{0%,100%{transform:translate(3px,-3px)}9%,92%{transform:none}}
+    @keyframes se{0%,100%{transform:translate(3px,3px)}9%,92%{transform:none}}
+    @keyframes sw{0%,100%{transform:translate(-3px,3px)}9%,92%{transform:none}}
     .climb{animation:climb 3s linear infinite}
     @keyframes climb{0%{transform:scale(1.62)}20%{transform:scale(1.471)}40%{transform:scale(1.3357)}60%{transform:scale(1.2128)}80%{transform:scale(1.1013)}100%{transform:scale(1)}}
-    .halo{transform-origin:32px 8.2px;animation:halo 3s ease-in-out infinite}
-    @keyframes halo{50%{transform:scale(1.25);opacity:.14}}
+    .halo{animation:halo 6s ease-out infinite}
+    @keyframes halo{0%,8%,30%,100%{transform:scale(1);opacity:.3}12%{transform:scale(1.7);opacity:.55}}
     @media (prefers-reduced-motion:reduce){*{animation:none!important}}
   </style>
   <defs>
@@ -12,9 +18,18 @@
     <linearGradient id="fir" x1="0" x2="1"><stop offset="0" stop-color="#0F5A37"/><stop offset=".4" stop-color="#259E63"/><stop offset="1" stop-color="#0F5A37"/></linearGradient>
     <linearGradient id="light" gradientUnits="userSpaceOnUse" x1="-22" x2="22"><stop offset="0" stop-color="#D97F06"/><stop offset=".42" stop-color="#FFCE6B"/><stop offset="1" stop-color="#D97F06"/></linearGradient>
     <radialGradient id="star"><stop offset="0" stop-color="#FFF7E3"/><stop offset=".55" stop-color="#FFC95C"/><stop offset="1" stop-color="#FFB43C"/></radialGradient>
+    <linearGradient id="amber" gradientUnits="userSpaceOnUse" x1="8" y1="30" x2="34" y2="60"><stop offset="0" stop-color="#FFCE6B"/><stop offset="1" stop-color="#F08A00"/></linearGradient>
   </defs>
-  <path d="M32 55.7V59.7" stroke="#9A6432" stroke-width="6.4" stroke-linecap="round"/>
-  <g transform="translate(32 8.2)">
+  <!-- The corners of the viewfinder; the amber one is an L. -->
+  <g fill="none" stroke="#8A98A6" stroke-width="4.6" stroke-linecap="round">
+    <path class="nw" d="M7.5 18V13.5A6 6 0 0 1 13.5 7.5H18"/>
+    <path class="ne" d="M46 7.5H50.5A6 6 0 0 1 56.5 13.5V18"/>
+    <path class="se" d="M56.5 46V50.5A6 6 0 0 1 50.5 56.5H46"/>
+  </g>
+  <path class="sw" d="M7.5 27.5V50.5A6 6 0 0 0 13.5 56.5H36.5" fill="none" stroke="url(#amber)" stroke-width="6.6" stroke-linecap="round"/>
+  <!-- The tree, with its tip in the origin. -->
+  <g transform="translate(32 10.4) scale(0.73)">
+    <path d="M0 47.5V51.5" stroke="#9A6432" stroke-width="6.4" stroke-linecap="round"/>
     <path d="M0 0L20.4 44.5A20.4 4.49 0 0 1 -20.4 44.5Z" fill="url(#fir)" stroke="url(#fir)" stroke-width="2.4" stroke-linejoin="round"/>
     <g clip-path="url(#cone)">
       <!-- To turn the band about the trunk is the same as to make it smaller towards the tip. -->
@@ -27,9 +42,10 @@
         <use href="#band" transform="scale(0.2352)"/>
         <use href="#band" transform="scale(0.1452)"/>
         <use href="#band" transform="scale(0.0896)"/>
+        <use href="#band" transform="scale(0.0553)"/>
       </g>
     </g>
+    <circle class="halo" r="6.2" fill="#FFB43C" opacity=".3"/>
+    <circle r="3.9" fill="url(#star)"/>
   </g>
-  <circle class="halo" cx="32" cy="8.2" r="6.2" fill="#FFB43C" opacity=".3"/>
-  <circle cx="32" cy="8.2" r="3.9" fill="url(#star)"/>
 </svg>

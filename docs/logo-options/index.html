@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luminance logo options</title>
+<style>
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f6f4ef;color:#2a2621}
+main{max-width:1100px;margin:auto;padding:24px}
+h1{font-size:26px;margin:0 0 6px}
+a{color:#a65f00}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:20px;margin-top:20px}
+figure{margin:0;background:#fff;border-radius:10px;padding:12px;box-shadow:0 2px 8px #0001}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:8px;overflow:hidden}
+.pair>div{display:flex;align-items:center;justify-content:center;gap:6px;padding:16px 2px}
+.light{background:#fff;border:1px solid #e9e4da}
+.dark{background:#0d1117}
+.small{display:flex;flex-direction:column;align-items:center;gap:10px}
+figcaption{margin-top:10px}
+figcaption b{display:inline-block;min-width:26px;text-align:center;background:#a65f00;color:#fff;border-radius:5px;margin-right:6px}
+figcaption span{display:block;color:#6b6358;font-size:14.5px;margin-top:2px}
+</style>
+<main>
+<h1>Luminance logo options</h1>
+<p>Number 2 is <a href="../logo.svg">docs/logo.svg</a> until one is chosen. Each one is shown on GitHub's light and dark backgrounds, at README size and at two small sizes.</p>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+const options = [
+  ['1-signal-tree', 'Signal tree', 'A Wi-Fi symbol turned upside down is a tree. The star sends the light down the branches.'],
+  ['2-band-of-light', 'Band of light', 'A string of lights climbs round the tree without end. This is what the controller does on the real tree.'],
+  ['3-viewfinder', 'Viewfinder', 'The phone photographs the tree and finds its lights. The lower left corner is an L.'],
+  ['4-letter-l', 'Letter L', 'The L is the trunk and the ground, and half a fir tree stands in its corner.'],
+  ['5-three-colours', 'Three colours', 'Red, green and blue take turns, as in the colour code by which the app recognises every LED.'],
+  ['6-tree-and-map', 'Tree and map', 'One half is the tree, the other the map of its lights.'],
+  ['7-led', 'LED', 'An LED seen from the front, with its cut corner, and the tree before its light.'],
+];
+document.getElementById('grid').innerHTML = options.map(([file, name, idea], i) => {
+  const sizes = `<img src="${file}.svg" width="112" height="112" alt="${name}"><span class="small"><img src="${file}.svg" width="32" height="32" alt=""><img src="${file}.svg" width="16" height="16" alt=""></span>`;
+  return `<figure><div class="pair"><div class="light">${sizes}</div><div class="dark">${sizes}</div></div><figcaption><b>${i + 1}</b>${name}<span>${idea}</span></figcaption></figure>`;
+}).join('');
+</script>
+</html>

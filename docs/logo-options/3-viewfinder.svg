@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <title>Luminance</title>
+  <style>
+    .nw,.ne,.se,.sw{animation:5s cubic-bezier(.3,1.6,.5,1) infinite both}
+    .nw{animation-name:nw}.ne{animation-name:ne}.se{animation-name:se}.sw{animation-name:sw}
+    @keyframes nw{0%,100%{transform:translate(-3px,-3px)}10%,90%{transform:none}}
+    @keyframes ne{0%,100%{transform:translate(3px,-3px)}10%,90%{transform:none}}
+    @keyframes se{0%,100%{transform:translate(3px,3px)}10%,90%{transform:none}}
+    @keyframes sw{0%,100%{transform:translate(-3px,3px)}10%,90%{transform:none}}
+    .on{transform-box:fill-box;transform-origin:center;animation:on 5s ease-out infinite both}
+    @keyframes on{0%{opacity:0;transform:scale(0)}5%{opacity:1;transform:scale(1.4)}9%,90%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <defs>
+    <linearGradient id="amber" gradientUnits="userSpaceOnUse" x1="8" y1="30" x2="34" y2="60"><stop offset="0" stop-color="#FFCE6B"/><stop offset="1" stop-color="#F08A00"/></linearGradient>
+  </defs>
+  <g fill="none" stroke="#8A98A6" stroke-width="4.6" stroke-linecap="round">
+  <path class="nw" d="M7.5 18V13.5A6 6 0 0 1 13.5 7.5H18"/>
+  <path class="ne" d="M46 7.5H50.5A6 6 0 0 1 56.5 13.5V18"/>
+  <path class="se" d="M56.5 46V50.5A6 6 0 0 1 50.5 56.5H46"/>
+  </g>
+  <path class="sw" d="M7.5 27.5V50.5A6 6 0 0 0 13.5 56.5H36.5" fill="none" stroke="url(#amber)" stroke-width="6.6" stroke-linecap="round"/>
+  <path d="M32 46V49.4" stroke="#9A6432" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="M32 13.4L39 24.4H36.2L43 34.4H39.4L46.5 45.4H17.5L24.6 34.4H21L27.8 24.4H25Z" fill="#27AE62" stroke="#27AE62" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle class="on" style="animation-delay:0.55s" cx="32" cy="14.4" r="2.8" fill="#FFB43C"/>
+  <circle class="on" style="animation-delay:0.68s" cx="32" cy="25.6" r="2.2" fill="#FFF1D6"/>
+  <circle class="on" style="animation-delay:0.81s" cx="27.6" cy="33.4" r="2.2" fill="#FF5A4F"/>
+  <circle class="on" style="animation-delay:0.94s" cx="36.2" cy="34.6" r="2.2" fill="#FFB43C"/>
+  <circle class="on" style="animation-delay:1.07s" cx="24" cy="43.2" r="2.2" fill="#4B8DFF"/>
+  <circle class="on" style="animation-delay:1.2s" cx="32" cy="42.2" r="2.2" fill="#FFF1D6"/>
+  <circle class="on" style="animation-delay:1.33s" cx="40.2" cy="43.4" r="2.2" fill="#FF5A4F"/>
+</svg>

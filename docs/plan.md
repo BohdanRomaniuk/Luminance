@@ -115,12 +115,13 @@ used instead.
 | Logic of the firmware | Tests on the computer | All 65 tests pass |
 | Firmware except for Wi-Fi and LED signal | Run in the ESP32 emulator of Espressif, which has neither; requests, scan, updates and web page | All 59 checks of the requests and all 45 checks of the page pass |
 | Colour code, geometry, effects, preview | Tests with simulated trees and photographs | All 92 tests pass |
-| Connection and scan | Tests with a slow phone, a slow network, a lost connection and a silent camera | All 60 tests pass |
-| Pages of the application | Tests of their behaviour | All 37 tests pass |
+| Connection and scan | Tests with a slow phone, a slow network, a lost connection and a silent camera | All 61 tests pass |
+| Pages of the application | Tests of their behaviour | All 38 tests pass |
 | Application on a phone | A virtual phone with Android 11. The simulated tree was scanned from two sides, single LEDs were corrected, and effects, colours, texts and settings were changed. The pages were viewed in English and Ukrainian | Works |
 | Application and firmware | The virtual phone was connected with the emulated controller | Changes arrive in both directions, and a corrected LED is stored |
 | Firmware and scan | The program for experiments scans the emulated controller from four sides. The photographs are simulated from the colours the controller really shows | 494 of 500 LEDs are recognised. On a tree of 180 cm they are typically 1.0 cm and in 90 % of the cases less than 2.9 cm from their true place, and the band of light rises evenly |
 | Camera, application and firmware | The camera of the virtual phone shows a test picture without LEDs | The photographs arrive upright, with the right colours and in step with the controller. The application reports that it cannot read any colours |
+| Photographs of a scan that failed | A recorded scan was shared from the virtual phone and calculated again on the computer | The computer finds the same LEDs and reports the failed view as unreadable |
 
 The two files that speak to the Wi-Fi and to the LEDs, `radio.cpp` and `led_output.cpp`, were replaced
 by simple stand-ins in the emulator. The firmware file with the real ones starts there as well, but it
@@ -149,6 +150,9 @@ The order limits the possible causes of an error to one part at a time.
    sides and compare the map with the measurement.
 5. **The tree.** Set the number of LEDs and the power supply, scan from three or four sides, and let the
    band of light rise. It has to climb evenly and then go once round the tree.
+
+If a view is refused, its photographs show the reason. The application keeps them and can share them as
+one file (*Settings → Share the photos of the last scan*, about 20 MB for each view).
 
 If a scan fails, *Settings → Share the photos of the last scan* sends the photographs. They can be
 calculated again on the computer. In this way an error found on one tree becomes a test for all later

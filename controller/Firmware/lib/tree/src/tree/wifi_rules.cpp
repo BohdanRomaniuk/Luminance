@@ -87,6 +87,7 @@ WifiOrders WifiRules::update(const WifiInput& input) {
     if (wanted != phase_) {
       phase_ = wanted;
       orders.home = wanted == Phase::Home ? Home::JoinStored : Home::Leave;
+      if (wanted == Phase::Alone) buttonOpen_ = false;  // chosen just now: protected from the start
       cutOff_ = wanted == Phase::Home;
       cutOffSinceMs_ = lastJoinMs_ = input.nowMs;
     } else if (phase_ == Phase::Home) {

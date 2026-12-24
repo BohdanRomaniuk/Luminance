@@ -194,6 +194,27 @@ void test_the_button_opens_without_a_password() {
   TEST_ASSERT_TRUE(world.rules.link() == JoinState::Connected);
 }
 
+// Whoever has opened the network with the button and then chooses to do without a home
+// network gets the protected one at once, not ten minutes later.
+void test_alone_after_the_button() {
+  World world;
+  world.run(1000);
+  world.input.button = true;
+  world.run(25);
+  world.input.button = false;
+  world.run(1000);
+  TEST_ASSERT_TRUE(world.own == Own::Open);
+  world.input.alone = true;
+  world.run(100);
+  TEST_ASSERT_TRUE(world.own == Own::Protected);
+  // The button still opens it again: the password may have been forgotten.
+  world.input.button = true;
+  world.run(25);
+  world.input.button = false;
+  world.run(1000);
+  TEST_ASSERT_TRUE(world.own == Own::Open);
+}
+
 void test_used_alone() {
   World world;
   world.run(1000);
@@ -242,6 +263,7 @@ int main() {
   RUN_TEST(test_the_router_goes_away_and_comes_back);
   RUN_TEST(test_the_button_opens_without_a_password);
   RUN_TEST(test_used_alone);
+  RUN_TEST(test_alone_after_the_button);
   RUN_TEST(test_forgetting_the_home_network);
   RUN_TEST(test_names_for_the_page);
   return UNITY_END();

@@ -16,7 +16,7 @@ using Luminance.Lab;
 //
 //   replay FILE [MAP]
 //       repeats the calculation from the photos of a scan, which the application can send with
-//       "Share the last scan", and writes the map to a file
+//       "Share the photos of the last scan", and writes the map to a file
 
 try
 {

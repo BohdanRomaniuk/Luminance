@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Numerics;
 using Luminance.Core.Imaging;
 using Luminance.Core.Mapping;
 using Luminance.Core.Simulation;
@@ -22,8 +23,12 @@ internal sealed class LiveCamera(IController controller, VirtualTree tree) : IPh
     public void GoTo(float turn) => _camera = new VirtualCamera(tree, turn, 1 + (int)(1000 * turn), Settings);
 
     /// <summary>How far a spot is from the LED it is said to be, in pixels.</summary>
-    public float Distance(int led, Spot spot) =>
-        MathF.Sqrt(MathF.Pow(_camera.PlaceOf(led).X - spot.X, 2) + MathF.Pow(_camera.PlaceOf(led).Y - spot.Y, 2));
+    /// <param name="view">Its photos were cut to the tree; how much is missing shows in where their middle is now.</param>
+    public float Distance(int led, Spot spot, Viewpoint view)
+    {
+        var missing = new Vector2(Settings.Width / 2f - view.CentreX!.Value, Settings.Height / 2f - view.CentreY!.Value);
+        return Vector2.Distance(_camera.PlaceOf(led) - missing, new Vector2(spot.X, spot.Y));
+    }
 
     public async Task<CameraFrame> NextAsync(TimeSpan from, Photo? reuse, CancellationToken cancel)
     {

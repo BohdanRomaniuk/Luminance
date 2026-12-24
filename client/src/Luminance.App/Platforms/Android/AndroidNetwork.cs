@@ -223,7 +223,7 @@ internal sealed class AndroidNetwork(Context context) : INetwork
     {
         if (service is null) return false;
 #pragma warning disable CA1422 // the way of the older versions
-        Java.Net.InetAddress? place = OperatingSystem.IsAndroidVersionAtLeast(34) ? service.HostAddresses.OfType<Java.Net.Inet4Address>().FirstOrDefault() : service.Host;
+        Java.Net.InetAddress? place = OperatingSystem.IsAndroidVersionAtLeast(34) ? service.HostAddresses.FirstOrDefault(a => a.GetAddress() is { Length: 4 }) : service.Host;
 #pragma warning restore CA1422
         if (place?.HostAddress is not { } address) return false;
         string? id = service.Attributes is { } texts && texts.TryGetValue("id", out byte[]? bytes) && bytes is not null ? Encoding.ASCII.GetString(bytes) : null;

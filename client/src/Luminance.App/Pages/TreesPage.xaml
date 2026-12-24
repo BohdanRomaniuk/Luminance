@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:WatchingPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:app="clr-namespace:Luminance.App"
+                    xmlns:pages="clr-namespace:Luminance.App.Pages"
+                    xmlns:controls="clr-namespace:Luminance.App.Controls"
+                    xmlns:trees="clr-namespace:Luminance.ViewModels.Trees;assembly=Luminance.ViewModels"
+                    x:Class="Luminance.App.Pages.TreesPage"
+                    x:DataType="trees:TreesViewModel"
+                    Title="Luminance">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{app:T 'Add a tree'}" IconImageSource="plus.png" Clicked="OnAddClicked" />
+    </ContentPage.ToolbarItems>
+
+    <Grid SafeAreaEdges="All">
+
+        <ScrollView>
+            <VerticalStackLayout Padding="16,8,16,24" Spacing="12">
+                <Label Text="{Binding Problem}" IsVisible="{Binding HasProblem}" Style="{StaticResource Problem}" />
+                <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Cards}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="trees:TreeCard">
+                            <Border Style="{StaticResource Panel}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnCardTapped" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <VerticalStackLayout Spacing="3" VerticalOptions="Center">
+                                        <Label Text="{Binding Name}" Style="{StaticResource Heading}" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding State}" Style="{StaticResource Note}" LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                    <ImageButton Grid.Column="1" Source="power.png" BackgroundColor="{StaticResource Field}" CornerRadius="26"
+                                                 WidthRequest="52" HeightRequest="52" Padding="13" IsVisible="{Binding IsOnline}"
+                                                 Clicked="OnSwitchClicked" SemanticProperties.Description="{app:T 'On or off'}">
+                                        <ImageButton.Triggers>
+                                            <DataTrigger TargetType="ImageButton" Binding="{Binding IsOn}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                                                <Setter Property="Source" Value="power_on.png" />
+                                            </DataTrigger>
+                                        </ImageButton.Triggers>
+                                    </ImageButton>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Nothing here yet. -->
+        <Grid IsVisible="{Binding IsEmpty}" BackgroundColor="{StaticResource Page}" RowDefinitions="*,Auto" Padding="24,0,24,24" RowSpacing="16">
+            <controls:TreePreview x:Name="Welcome" />
+            <VerticalStackLayout Grid.Row="1" Spacing="12">
+                <Label Text="{app:T 'Lights that know where they hang'}" Style="{StaticResource Headline}" HorizontalTextAlignment="Center" />
+                <Label Text="{app:T 'The phone photographs your Christmas tree and finds the place of every LED. After that pictures, waves and spirals run over the whole tree.'}"
+                       Style="{StaticResource Note}" HorizontalTextAlignment="Center" />
+                <Button Text="{app:T 'Add my tree'}" Style="{StaticResource Main}" Clicked="OnAddClicked" />
+                <Button Text="{app:T 'Try it without a tree'}" Clicked="OnDemoClicked" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</pages:WatchingPage>

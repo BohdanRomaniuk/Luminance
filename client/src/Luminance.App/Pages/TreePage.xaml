@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:WatchingPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:app="clr-namespace:Luminance.App"
+                    xmlns:pages="clr-namespace:Luminance.App.Pages"
+                    xmlns:controls="clr-namespace:Luminance.App.Controls"
+                    xmlns:trees="clr-namespace:Luminance.ViewModels.Trees;assembly=Luminance.ViewModels"
+                    xmlns:effects="clr-namespace:Luminance.ViewModels.Effects;assembly=Luminance.ViewModels"
+                    x:Class="Luminance.App.Pages.TreePage"
+                    x:DataType="trees:TreeViewModel"
+                    Title="{Binding Name}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{app:T 'Positions of the LEDs'}" IconImageSource="scan.png" Clicked="OnMapClicked" />
+        <ToolbarItem Text="{app:T 'Settings'}" IconImageSource="settings.png" Clicked="OnSettingsClicked" />
+    </ContentPage.ToolbarItems>
+
+    <Grid SafeAreaEdges="All" RowDefinitions="2*,3*">
+
+        <controls:TreePreview x:Name="Preview" Picture="{Binding Picture}" SemanticProperties.Description="{app:T 'Preview of the tree'}" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,4,16,24" Spacing="14">
+
+                <Label Text="{Binding Problem}" IsVisible="{Binding HasProblem}" Style="{StaticResource Problem}" />
+
+                <!-- The tree does not answer. -->
+                <Border Style="{StaticResource Panel}" IsVisible="{Binding IsOffline}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{app:T 'The tree does not answer'}" Style="{StaticResource Heading}" />
+                        <Label x:Name="OfflineAdvice" Style="{StaticResource Note}" />
+                        <Button x:Name="WifiButton" Text="{app:T 'Open the Wi-Fi settings'}" Clicked="OnWifiClicked" />
+                        <Button Text="{app:T 'Look for it again'}" Command="{Binding SearchCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- What it does now. -->
+                <Border Style="{StaticResource Panel}">
+                    <VerticalStackLayout Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                            <Label Text="{Binding State}" Style="{StaticResource Heading}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                            <Button x:Name="AdjustButton" Grid.Column="1" Text="{app:T 'Adjust'}" HeightRequest="44" Clicked="OnAdjustClicked" />
+                            <Switch Grid.Column="2" IsToggled="{Binding IsOn}" VerticalOptions="Center" SemanticProperties.Description="{app:T 'On or off'}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,52" ColumnSpacing="8">
+                            <Slider Maximum="100" Minimum="1" Value="{Binding Brightness}" SemanticProperties.Description="{app:T 'Brightness'}" />
+                            <Label Grid.Column="1" Text="{Binding BrightnessLabel}" Style="{StaticResource Note}" VerticalOptions="Center" HorizontalTextAlignment="End" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Panel}" BackgroundColor="{StaticResource Deep}" Stroke="{StaticResource Edge}" IsVisible="{Binding NeedsScan}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{app:T 'The tree has not been scanned yet'}" Style="{StaticResource Heading}" />
+                        <Label Text="{app:T 'So far the positions of the LEDs are only a guess, so pictures look torn. The camera of this phone finds the real ones.'}" Style="{StaticResource Note}" TextColor="#D9C6A0" />
+                        <Button Text="{app:T 'Scan the tree'}" Style="{StaticResource Main}" Clicked="OnScanClicked" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout Spacing="20" Margin="0,6,0,0" BindableLayout.ItemsSource="{Binding Groups}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="effects:EffectGroup">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="{Binding Name}" Style="{StaticResource Heading}" />
+                                <controls:TileLayout Columns="3" BindableLayout.ItemsSource="{Binding Effects}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="effects:EffectItem">
+                                            <Border Style="{StaticResource Panel}" Padding="4,8,4,8" SemanticProperties.Description="{Binding Name}">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnEffectTapped" />
+                                                </Border.GestureRecognizers>
+                                                <Border.Triggers>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding IsCurrent}" Value="True">
+                                                        <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                                        <Setter Property="StrokeThickness" Value="2" />
+                                                    </DataTrigger>
+                                                </Border.Triggers>
+                                                <Grid RowDefinitions="116,Auto" RowSpacing="4">
+                                                    <controls:EffectThumbnail State="{Binding State}" IsAnimated="{Binding IsCurrent}" InputTransparent="True" />
+                                                    <Image Source="heart_on.png" IsVisible="{Binding IsInTurn}" WidthRequest="14" HeightRequest="14" HorizontalOptions="End" VerticalOptions="Start" Margin="0,0,6,0" />
+                                                    <Label Grid.Row="1" Text="{Binding Name}" FontSize="13" HorizontalTextAlignment="Center" LineBreakMode="TailTruncation" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </controls:TileLayout>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</pages:WatchingPage>

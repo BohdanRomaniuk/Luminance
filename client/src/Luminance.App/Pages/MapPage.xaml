@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:WatchingPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:app="clr-namespace:Luminance.App"
+                    xmlns:pages="clr-namespace:Luminance.App.Pages"
+                    xmlns:controls="clr-namespace:Luminance.App.Controls"
+                    xmlns:scans="clr-namespace:Luminance.ViewModels.Scans;assembly=Luminance.ViewModels"
+                    x:Class="Luminance.App.Pages.MapPage"
+                    x:DataType="scans:MapViewModel"
+                    Title="{app:T 'Positions of the LEDs'}">
+
+    <ContentPage.Resources>
+        <controls:LedKindConverter x:Key="KindColor" />
+    </ContentPage.Resources>
+
+    <Grid SafeAreaEdges="All" RowDefinitions="*,Auto">
+
+        <controls:PlanView x:Name="Plan" Map="{Binding Map}" Selected="{Binding Selected, Mode=OneWay}"
+                           SemanticProperties.Description="{app:T 'All LEDs of the tree. Touch one to choose it.'}" />
+
+        <VerticalStackLayout Grid.Row="1" Padding="16,8,16,16" Spacing="12">
+            <Label Text="{Binding Problem}" IsVisible="{Binding HasProblem}" Style="{StaticResource Problem}" />
+
+            <!-- Only a guess so far. -->
+            <VerticalStackLayout x:Name="GuessPanel" Spacing="12">
+                <Label Text="{app:T 'This is only a guess: a string that winds evenly round a cone. After a scan every LED is where it really hangs.'}" Style="{StaticResource Note}" />
+                <Button Text="{app:T 'Scan the tree'}" Style="{StaticResource Main}" Clicked="OnScanClicked" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="ScannedPanel" Spacing="12">
+                <controls:TileLayout Columns="2" Spacing="6" BindableLayout.ItemsSource="{Binding Groups}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="scans:LedGroup">
+                            <Grid ColumnDefinitions="10,*" ColumnSpacing="8">
+                                <Ellipse WidthRequest="10" HeightRequest="10" VerticalOptions="Start" Margin="0,4,0,0" Fill="{Binding Kind, Converter={StaticResource KindColor}}" />
+                                <Label Grid.Column="1" Text="{Binding Label}" Style="{StaticResource Note}" FontSize="13" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </controls:TileLayout>
+
+                <Grid ColumnDefinitions="48,*,48" ColumnSpacing="8">
+                    <ImageButton Source="left.png" BackgroundColor="{StaticResource Field}" CornerRadius="12" Padding="11" HeightRequest="48" Command="{Binding PreviousCommand}" SemanticProperties.Description="{app:T 'Previous LED'}" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                        <Label Text="{Binding SelectedLabel}" IsVisible="{Binding HasSelected}" HorizontalTextAlignment="Center" FontAttributes="Bold" />
+                        <Label Text="{Binding SelectedState}" IsVisible="{Binding HasSelected}" HorizontalTextAlignment="Center" Style="{StaticResource Note}" FontSize="13" />
+                        <Label x:Name="Hint" Text="{app:T 'Touch an LED, and it shines on the tree. Turn the tree with a finger, enlarge it with two.'}" HorizontalTextAlignment="Center" Style="{StaticResource Note}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <ImageButton Grid.Column="2" Source="right.png" BackgroundColor="{StaticResource Field}" CornerRadius="12" Padding="11" HeightRequest="48" Command="{Binding NextCommand}" SemanticProperties.Description="{app:T 'Next LED'}" />
+                </Grid>
+
+                <Grid x:Name="ToolPanel" ColumnDefinitions="*,*,*" ColumnSpacing="8" IsVisible="{Binding HasSelected}">
+                    <Button x:Name="MoveButton" Text="{app:T 'Move'}" Padding="4,0" FontSize="14" Clicked="OnMoveClicked" />
+                    <Button Grid.Column="1" Text="{app:T 'Between'}" Padding="4,0" FontSize="14" Command="{Binding PutBetweenCommand}" SemanticProperties.Hint="{app:T 'Puts the LED between its neighbours on the string'}" />
+                    <Button Grid.Column="2" Text="{Binding SwitchLabel}" Padding="4,0" FontSize="14" Command="{Binding SwitchOffCommand}" SemanticProperties.Hint="{app:T 'An LED that is off takes no part in the effects'}" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding HasChanges}">
+                    <Button Text="{app:T 'Undo'}" Command="{Binding UndoCommand}" />
+                    <Button Grid.Column="1" Text="{app:T 'Save'}" Style="{StaticResource Main}" Command="{Binding SaveCommand}" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Text="{app:T 'Rising band of light'}" Padding="4,0" FontSize="14" Command="{Binding ShowBandCommand}" SemanticProperties.Hint="{app:T 'A band of light climbs the tree. It must rise evenly.'}" />
+                    <Button Grid.Column="1" Text="{app:T 'Scan again'}" Padding="4,0" FontSize="14" Clicked="OnScanClicked" />
+                </Grid>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </Grid>
+</pages:WatchingPage>

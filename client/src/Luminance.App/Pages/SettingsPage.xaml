@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:WatchingPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:app="clr-namespace:Luminance.App"
+                    xmlns:pages="clr-namespace:Luminance.App.Pages"
+                    xmlns:trees="clr-namespace:Luminance.ViewModels.Trees;assembly=Luminance.ViewModels"
+                    x:Class="Luminance.App.Pages.SettingsPage"
+                    x:DataType="trees:SettingsViewModel"
+                    Title="{app:T 'Settings'}">
+
+    <Grid SafeAreaEdges="All">
+        <ScrollView>
+            <VerticalStackLayout Padding="16,8,16,24" Spacing="14">
+                <Label Text="{Binding Tree.Problem}" IsVisible="{Binding Tree.HasProblem}" Style="{StaticResource Problem}" />
+
+                <Border Style="{StaticResource Panel}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{app:T 'Name of the tree'}" />
+                        <Border Style="{StaticResource Input}">
+                            <Entry Text="{Binding Name, Mode=OneWay}" MaxLength="40" ReturnType="Done" Completed="OnNameCompleted" Unfocused="OnNameUnfocused" SemanticProperties.Description="{app:T 'Name of the tree'}" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Changes by itself. -->
+                <Border Style="{StaticResource Panel}">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="{app:T 'Switch on and off by the clock'}" VerticalOptions="Center" />
+                            <Switch Grid.Column="1" IsToggled="{Binding Timer}" SemanticProperties.Description="{app:T 'Switch on and off by the clock'}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding Timer}">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{app:T 'On at'}" Style="{StaticResource Note}" />
+                                <Border Style="{StaticResource Input}">
+                                    <TimePicker Time="{Binding TimerOn}" Format="HH:mm" SemanticProperties.Description="{app:T 'On at'}" />
+                                </Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="6">
+                                <Label Text="{app:T 'Off at'}" Style="{StaticResource Note}" />
+                                <Border Style="{StaticResource Input}">
+                                    <TimePicker Time="{Binding TimerOff}" Format="HH:mm" SemanticProperties.Description="{app:T 'Off at'}" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="{app:T 'Show the favourites in turn'}" VerticalOptions="Center" />
+                            <Switch Grid.Column="1" IsToggled="{Binding Rotate}" SemanticProperties.Description="{app:T 'Show the favourites in turn'}" />
+                        </Grid>
+                        <VerticalStackLayout Spacing="6" IsVisible="{Binding Rotate}">
+                            <Label Text="{app:T 'A new effect every'}" Style="{StaticResource Note}" />
+                            <Border Style="{StaticResource Input}">
+                                <Picker ItemsSource="{Binding RotateChoices}" SelectedIndex="{Binding RotateIndex}" SemanticProperties.Description="{app:T 'A new effect every'}" />
+                            </Border>
+                        </VerticalStackLayout>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="{app:T 'Blend from one effect to the next'}" />
+                            <Label Grid.Column="1" Text="{Binding BlendLabel}" Style="{StaticResource Note}" />
+                        </Grid>
+                        <Slider Maximum="5" Minimum="0" Value="{Binding Blend}" SemanticProperties.Description="{app:T 'Blend from one effect to the next'}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- LED string and power. -->
+                <Border Style="{StaticResource Panel}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{app:T 'LED string'}" Style="{StaticResource Heading}" />
+                        <Label Text="{app:T 'Number of LEDs'}" />
+                        <Border Style="{StaticResource Input}">
+                            <Entry Text="{Binding Leds, Mode=OneWay}" ClassId="leds" Keyboard="Numeric" ReturnType="Done" Completed="OnNumberCompleted" Unfocused="OnNumberUnfocused" SemanticProperties.Description="{app:T 'Number of LEDs'}" />
+                        </Border>
+                        <Label Text="{app:T 'Current the power supply can deliver, in mA'}" />
+                        <Border Style="{StaticResource Input}">
+                            <Entry Text="{Binding SupplyMa, Mode=OneWay}" ClassId="supplyMa" Keyboard="Numeric" ReturnType="Done" Completed="OnNumberCompleted" Unfocused="OnNumberUnfocused" SemanticProperties.Description="{app:T 'Current the power supply can deliver, in mA'}" />
+                        </Border>
+                        <Label Text="{app:T 'The effect needs more than that, so the tree is dimmed at the moment.'}" IsVisible="{Binding IsLimited}" Style="{StaticResource Note}" TextColor="{StaticResource Accent}" />
+                        <Label Text="{app:T 'Order of the colours'}" />
+                        <Border Style="{StaticResource Input}">
+                            <Picker ItemsSource="{Binding Orders}" SelectedIndex="{Binding Order}" SemanticProperties.Description="{app:T 'Order of the colours'}" />
+                        </Border>
+                        <Label Text="{app:T 'Data pin of the controller (GPIO)'}" />
+                        <Border Style="{StaticResource Input}">
+                            <Picker ItemsSource="{Binding Pins}" SelectedIndex="{Binding PinIndex}" SemanticProperties.Description="{app:T 'Data pin of the controller (GPIO)'}" />
+                        </Border>
+                        <VerticalStackLayout Spacing="10" IsVisible="{Binding NeedsWindings}">
+                            <Label Text="{app:T 'Windings round the tree, for the guessed positions'}" />
+                            <Border Style="{StaticResource Input}">
+                                <Entry Text="{Binding Windings, Mode=OneWay}" ClassId="windings" Keyboard="Numeric" ReturnType="Done" Completed="OnNumberCompleted" Unfocused="OnNumberUnfocused" SemanticProperties.Description="{app:T 'Windings round the tree, for the guessed positions'}" />
+                            </Border>
+                        </VerticalStackLayout>
+                        <Button Text="{app:T 'Test it on the tree'}" Margin="0,4,0,0" Command="{Binding ShowOrderCommand}" />
+                        <Label Text="{app:T 'First LED red, second green, third blue, the last one white.'}" Style="{StaticResource Note}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Panel}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{app:T 'Positions of the LEDs'}" Style="{StaticResource Heading}" />
+                        <Label Text="{Binding MapState}" Style="{StaticResource Note}" />
+                        <Button Text="{app:T 'Look at them or scan again'}" Clicked="OnMapClicked" />
+                        <Button x:Name="ShareButton" Text="{app:T 'Share the photos of the last scan'}" Clicked="OnShareClicked" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Panel}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{app:T 'Controller'}" Style="{StaticResource Heading}" />
+                        <Label Text="{Binding WifiState}" Style="{StaticResource Note}" />
+                        <Label Text="{Binding System}" Style="{StaticResource Note}" />
+                        <Button Text="{app:T 'Show which tree this is'}" Command="{Binding IdentifyCommand}" />
+                        <Button x:Name="WifiButton" Text="{app:T 'Another Wi-Fi'}" Clicked="OnWifiClicked" />
+                        <Button Text="{app:T 'Take over the time zone of the phone'}" Command="{Binding TakeTimeZoneCommand}" />
+                        <Button x:Name="PageButton" Text="{app:T 'Page of the controller'}" Clicked="OnPageClicked" />
+                        <Button Text="{app:T 'Restart'}" Command="{Binding RestartCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="{app:T 'Remove this tree from the list'}" Style="{StaticResource Quiet}" TextColor="{StaticResource Bad}" Clicked="OnForgetClicked" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</pages:WatchingPage>

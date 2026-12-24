@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:WatchingPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:app="clr-namespace:Luminance.App"
+                    xmlns:pages="clr-namespace:Luminance.App.Pages"
+                    xmlns:controls="clr-namespace:Luminance.App.Controls"
+                    xmlns:trees="clr-namespace:Luminance.ViewModels.Trees;assembly=Luminance.ViewModels"
+                    xmlns:device="clr-namespace:Luminance.Device;assembly=Luminance.Device"
+                    x:Class="Luminance.App.Pages.SetupPage"
+                    x:DataType="trees:SetupViewModel"
+                    Title="{app:T 'Wi-Fi of the tree'}">
+
+    <ContentPage.Resources>
+        <controls:SignalConverter x:Key="Signal" />
+        <controls:NotConverter x:Key="Not" />
+    </ContentPage.Resources>
+
+    <Grid SafeAreaEdges="All">
+        <ScrollView>
+            <VerticalStackLayout Padding="16,8,16,24" Spacing="14">
+
+                <Label Text="{Binding Problem}" IsVisible="{Binding HasProblem}" Style="{StaticResource Problem}" />
+
+                <Border Style="{StaticResource Panel}" IsVisible="{Binding IsWaitingForPhone}">
+                    <VerticalStackLayout Spacing="12">
+                        <Button Text="{app:T 'Open the Wi-Fi settings'}" Clicked="OnWifiClicked" />
+                        <Button Text="{app:T 'Try again'}" Style="{StaticResource Main}" Command="{Binding FinishCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout Spacing="14" IsVisible="{Binding IsAlone, Converter={StaticResource Not}}">
+                    <Border Style="{StaticResource Panel}">
+                        <VerticalStackLayout Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{app:T 'Which Wi-Fi is yours?'}" Style="{StaticResource Heading}" />
+                                <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsSearching}" HeightRequest="22" WidthRequest="22" />
+                            </Grid>
+                            <Label Text="{app:T 'These are the networks the controller receives. It uses 2.4 GHz only, so a network for 5 GHz is missing here.'}" Style="{StaticResource Note}" />
+                            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Networks}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="device:WifiNetwork">
+                                        <Border Style="{StaticResource Input}" Padding="14,12">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Tapped="OnNetworkTapped" />
+                                            </Border.GestureRecognizers>
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                <VerticalStackLayout Spacing="2">
+                                                    <Label Text="{Binding Name}" LineBreakMode="TailTruncation" />
+                                                    <Label Text="{Binding Rssi, Converter={StaticResource Signal}}" Style="{StaticResource Note}" FontSize="13" />
+                                                </VerticalStackLayout>
+                                                <Image Grid.Column="1" Source="lock.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" IsVisible="{Binding Open, Converter={StaticResource Not}}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                            <Button Text="{app:T 'Search again'}" Style="{StaticResource Quiet}" Command="{Binding SearchCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Style="{StaticResource Panel}">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{app:T 'Name of the network'}" />
+                            <Border Style="{StaticResource Input}">
+                                <Entry Text="{Binding Network}" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" SemanticProperties.Description="{app:T 'Name of the network'}" />
+                            </Border>
+                            <Label Text="{app:T 'Password'}" />
+                            <Border Style="{StaticResource Input}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Entry x:Name="PasswordEntry" Text="{Binding Password}" IsPassword="True" ReturnType="Go" ReturnCommand="{Binding ConnectCommand}"
+                                           IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" SemanticProperties.Description="{app:T 'Password'}" />
+                                    <Button x:Name="ShowButton" Grid.Column="1" Text="{app:T 'Show'}" Style="{StaticResource Quiet}" Padding="8,0" Clicked="OnShowClicked" />
+                                </Grid>
+                            </Border>
+                            <Button Text="{app:T 'Connect the tree'}" Style="{StaticResource Main}" Margin="0,6,0,0" Command="{Binding ConnectCommand}" />
+                            <HorizontalStackLayout Spacing="10" IsVisible="{Binding IsBusy}">
+                                <ActivityIndicator IsRunning="{Binding IsBusy}" HeightRequest="22" WidthRequest="22" />
+                                <Label Text="{Binding Progress}" Style="{StaticResource Note}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border x:Name="AlonePanel" Style="{StaticResource Panel}">
+                        <VerticalStackLayout Spacing="12">
+                            <Label Text="{app:T 'No Wi-Fi where the tree stands?'}" Style="{StaticResource Heading}" />
+                            <Label Text="{app:T 'The tree works without it. It keeps its own Wi-Fi, protected with a password, and the phone joins that to control the tree. Without internet it forgets the time when the power fails; the app sets it again.'}" Style="{StaticResource Note}" />
+                            <Button Text="{app:T 'Use it without home Wi-Fi'}" Command="{Binding UseAloneCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Its own network has been opened again, now with a password. -->
+                <Border Style="{StaticResource Panel}" IsVisible="{Binding IsAlone}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{app:T 'Now join the Wi-Fi of the tree'}" Style="{StaticResource Heading}" />
+                        <Label Text="{app:T 'It has opened again under the same name and asks for this password from now on. The phone remembers it.'}" Style="{StaticResource Note}" />
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="6">
+                            <Label Text="{app:T 'Network'}" Style="{StaticResource Note}" />
+                            <Label Grid.Column="1" Text="{Binding OwnNetwork.OwnName}" FontAttributes="Bold" />
+                            <Label Grid.Row="1" Text="{app:T 'Password'}" Style="{StaticResource Note}" />
+                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding OwnNetwork.OwnPassword}" FontAttributes="Bold" />
+                        </Grid>
+                        <Button x:Name="CopyButton" Text="{app:T 'Copy the password'}" Clicked="OnCopyClicked" />
+                        <Button Text="{app:T 'Open the Wi-Fi settings'}" Clicked="OnWifiClicked" />
+                        <Button Text="{app:T 'The phone has joined it'}" Style="{StaticResource Main}" Command="{Binding FinishAloneCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</pages:WatchingPage>

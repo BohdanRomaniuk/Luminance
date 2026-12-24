@@ -1,5 +1,6 @@
 using Android.Content;
 using Android.Content.Res;
+using Android.Views.InputMethods;
 using Luminance.ViewModels.Trees;
 using Microsoft.Maui.Handlers;
 
@@ -20,6 +21,13 @@ internal static class PhoneServices
         var settings = new Intent(Android.Provider.Settings.ActionWifiSettings);
         settings.AddFlags(ActivityFlags.NewTask);
         Platform.AppContext.StartActivity(settings);
+    }
+
+    /// <summary>It would stay open over the page that comes next.</summary>
+    public static void HideKeyboard()
+    {
+        if (Platform.CurrentActivity is not { Window.DecorView.WindowToken: { } window } activity) return;
+        (activity.GetSystemService(Context.InputMethodService) as InputMethodManager)?.HideSoftInputFromWindow(window, HideSoftInputFlags.None);
     }
 
     public static void Register(IMauiHandlersCollection handlers)

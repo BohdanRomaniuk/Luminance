@@ -52,6 +52,9 @@ internal sealed class Wire(DemoController inner, string address = "192.168.1.50"
     public bool IsCut { get; set; }
     public TimeSpan Slowness { get; set; }
     public WifiState? Wifi { get; set; }
+
+    /// <summary>Happens once, while the next answer with settings or effects is on its way.</summary>
+    public Func<Task>? Meanwhile { get; set; }
     public List<IReadOnlyDictionary<string, string>> Settings { get; } = [];
     public List<EffectChoice> Effects { get; } = [];
     public List<(TestPicture Picture, int Led)> Tests { get; } = [];
@@ -63,6 +66,17 @@ internal sealed class Wire(DemoController inner, string address = "192.168.1.50"
         if (Slowness > TimeSpan.Zero) await Task.Delay(Slowness);
         if (IsCut || IsClosed) throw new ControllerException(ControllerProblem.NoAnswer, "Cut.");
         return await request();
+    }
+
+    private async Task<T> Delayed<T>(Task<T> request)
+    {
+        T answer = await request;
+        if (Meanwhile is { } meanwhile)
+        {
+            Meanwhile = null;
+            await meanwhile();
+        }
+        return answer;
     }
 
     private Task Through(Func<Task> request) => Through(async () => { await request(); return true; });
@@ -78,10 +92,10 @@ internal sealed class Wire(DemoController inner, string address = "192.168.1.50"
     public Task<ControllerSettings> ChangeSettingsAsync(IReadOnlyDictionary<string, string> changes, CancellationToken cancel = default) => Through(() =>
     {
         Settings.Add(changes);
-        return inner.ChangeSettingsAsync(changes, cancel);
+        return Delayed(inner.ChangeSettingsAsync(changes, cancel));
     });
 
-    public Task<EffectCatalogue> GetEffectsAsync(CancellationToken cancel = default) => Through(() => inner.GetEffectsAsync(cancel));
+    public Task<EffectCatalogue> GetEffectsAsync(CancellationToken cancel = default) => Through(() => Delayed(inner.GetEffectsAsync(cancel)));
 
     public Task<int> ShowEffectAsync(EffectChoice choice, CancellationToken cancel = default) => Through(() =>
     {

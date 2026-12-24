@@ -10,6 +10,8 @@ namespace Luminance.ViewModels.Trees;
 /// <summary>The page with the settings of a tree. Every change is sent at once.</summary>
 public sealed partial class SettingsViewModel : ObservableObject, IDisposable
 {
+    private const int LongestName = 48;    // bytes the controller stores
+
     /// <summary>To choose from: how long an effect is shown when they change in turn, in seconds.</summary>
     private static readonly int[] Turns = [15, 30, 60, 120, 300, 900, 1800, 3600];
 
@@ -31,7 +33,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     /// <summary>Changes the name of the tree; an empty one is not taken.</summary>
     public void Rename(string name)
     {
-        if (name.Trim() is { Length: > 0 } text && text != Name) Tree.Change("name", text);
+        if (name.Trim().Cut(LongestName).TrimEnd() is { Length: > 0 } text && text != Name) Tree.Change("name", text);
+        else OnPropertyChanged(nameof(Name));    // back to what it was
     }
 
     // ---- LED string and power ----
@@ -171,7 +174,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private static string Duration(long seconds) => seconds switch
     {
         < 3600 => Text.Of("{0} min", seconds / 60),
-        < 86400 => Text.Of("{0} h", seconds / 3600),
+        < 2 * 86400 => Text.Of("{0} h", seconds / 3600),
         _ => Text.Of("{0} days", seconds / 86400),
     };
 

@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Luminance.ViewModels.Trees;
@@ -9,7 +8,7 @@ namespace Luminance.ViewModels.Effects;
 /// <summary>The page with the sliders of an effect.</summary>
 public sealed partial class EffectViewModel : ObservableObject, IDisposable
 {
-    private const int LongestText = 95;    // bytes the controller stores; a Cyrillic letter takes two
+    private const int LongestText = 95;    // bytes the controller stores
 
     private readonly EffectItem _item;
     private bool _following;
@@ -43,8 +42,7 @@ public sealed partial class EffectViewModel : ObservableObject, IDisposable
     partial void OnMessageChanged(string value)
     {
         if (_following) return;
-        string text = value;
-        while (Encoding.UTF8.GetByteCount(text) > LongestText) text = text[..^(char.IsLowSurrogate(text[^1]) ? 2 : 1)];
+        string text = value.Cut(LongestText);
         Tree.ChangeText(_item, text);
         if (text != value) SynchronizationContext.Current?.Post(_ => Message = text, null);    // a field that is being typed in ignores it now
     }

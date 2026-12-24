@@ -27,18 +27,16 @@ public partial class MapPage : WatchingPage
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(MapViewModel.Selected)) return;
-        Hint.IsVisible = !_model.HasSelected;
-        if (!_model.HasSelected) Move(false);
-    }
-
-    private void OnMoveClicked(object? sender, EventArgs e) => Move(!Plan.IsMoving);
-
-    private void Move(bool moving)
-    {
-        Plan.IsMoving = moving;
-        MoveButton.Text = moving ? Text.Of("Done") : Text.Of("Move");
-        MoveButton.BorderColor = (Color)Application.Current!.Resources[moving ? "Accent" : "Line"];
+        switch (e.PropertyName)
+        {
+            case nameof(MapViewModel.HasSelected):
+                Hint.IsVisible = !_model.HasSelected;
+                break;
+            case nameof(MapViewModel.IsMoving):
+                Plan.IsMoving = _model.IsMoving;
+                MoveButton.BorderColor = (Color)Application.Current!.Resources[_model.IsMoving ? "Accent" : "Line"];
+                break;
+        }
     }
 
     private async void OnScanClicked(object? sender, EventArgs e)

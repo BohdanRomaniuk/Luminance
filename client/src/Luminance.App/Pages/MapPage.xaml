@@ -50,7 +50,7 @@
                 </Grid>
 
                 <Grid x:Name="ToolPanel" ColumnDefinitions="*,*,*" ColumnSpacing="8" IsVisible="{Binding HasSelected}">
-                    <Button x:Name="MoveButton" Text="{app:T 'Move'}" Padding="4,0" FontSize="14" Clicked="OnMoveClicked" />
+                    <Button x:Name="MoveButton" Text="{Binding MoveLabel}" Padding="4,0" FontSize="14" Command="{Binding MoveCommand}" />
                     <Button Grid.Column="1" Text="{app:T 'Between'}" Padding="4,0" FontSize="14" Command="{Binding PutBetweenCommand}" SemanticProperties.Hint="{app:T 'Puts the LED between its neighbours on the string'}" />
                     <Button Grid.Column="2" Text="{Binding SwitchLabel}" Padding="4,0" FontSize="14" Command="{Binding SwitchOffCommand}" SemanticProperties.Hint="{app:T 'An LED that is off takes no part in the effects'}" />
                 </Grid>

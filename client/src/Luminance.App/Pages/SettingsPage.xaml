@@ -17,7 +17,7 @@
                     <VerticalStackLayout Spacing="10">
                         <Label Text="{app:T 'Name of the tree'}" />
                         <Border Style="{StaticResource Input}">
-                            <Entry Text="{Binding Name, Mode=OneWay}" MaxLength="40" ReturnType="Done" Completed="OnNameCompleted" Unfocused="OnNameUnfocused" SemanticProperties.Description="{app:T 'Name of the tree'}" />
+                            <Entry Text="{Binding Name, Mode=OneWay}" MaxLength="48" ReturnType="Done" Completed="OnNameCompleted" Unfocused="OnNameUnfocused" SemanticProperties.Description="{app:T 'Name of the tree'}" />
                         </Border>
                     </VerticalStackLayout>
                 </Border>

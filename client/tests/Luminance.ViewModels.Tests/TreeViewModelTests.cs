@@ -35,7 +35,9 @@ public sealed class TreeViewModelTests
     [Fact]
     public async Task The_page_shows_what_the_tree_does()
     {
+        Assert.False(_tree.HasAnswered);
         await _tree.RefreshAsync();
+        Assert.True(_tree.HasAnswered);
         Assert.Equal((true, true, 50.0, "Candy cane", "Demo"), (_tree.IsOnline, _tree.IsOn, _tree.Brightness, _tree.State, _tree.Name));
         Assert.Equal(["Colours", "Turning", "Moving", "Nature", "Sparkle", "Pictures"], _tree.Groups.Select(g => g.Name));
         Assert.Equal(22, _tree.Groups.Sum(g => g.Effects.Count));
@@ -125,6 +127,78 @@ public sealed class TreeViewModelTests
         await Task.Delay(1700);
         await _tree.RefreshAsync();
         Assert.Equal((60.0, 0x0032FF), (speed.Position, color.Rgb));
+    }
+
+    [Fact]
+    public async Task An_answer_that_is_older_than_a_change_does_not_undo_it()
+    {
+        await _tree.RefreshAsync();
+        using var page = new EffectViewModel(_tree, Item("candycane"));
+        var speed = (RangeParam)page.Params.First(p => p.Key == "speed");
+        await _demo.ChangeSettingsAsync(new Dictionary<string, string> { ["brightness"] = "70" });    // by somebody else, so everything is fetched anew
+        _wire.Meanwhile = () =>
+        {
+            _wire.Slowness = TimeSpan.FromMilliseconds(50);    // the change reaches the controller only after the answer has come
+            speed.Position = 40;
+            return Task.CompletedTask;
+        };
+        await _tree.RefreshAsync();
+        await Until(() => _wire.Effects.Count > 0);
+        await Task.Delay(1700);
+        await _tree.RefreshAsync();
+        Assert.Equal((40.0, 70.0), (speed.Position, _tree.Brightness));
+    }
+
+    [Fact]
+    public async Task A_slider_does_not_tremble_while_it_is_moved()
+    {
+        await _tree.RefreshAsync();
+        using var page = new SettingsViewModel(_tree);
+        var seen = new List<double>();
+        page.PropertyChanged += (_, _) => seen.Add(page.Blend);
+        _wire.Meanwhile = () =>
+        {
+            page.Blend = 2.5;    // moved on while the answer to the first value is on its way
+            return Task.CompletedTask;
+        };
+        page.Blend = 2;
+        await Until(() => _wire.Settings.Count == 2);
+        await Task.Delay(50);
+        Assert.Equal(2.5, page.Blend);
+        Assert.Equal(seen.Order(), seen);
+    }
+
+    [Fact]
+    public async Task A_change_that_does_not_arrive_is_taken_back()
+    {
+        await _tree.RefreshAsync();
+        using var page = new EffectViewModel(_tree, Item("candycane"));
+        var speed = (RangeParam)page.Params.First(p => p.Key == "speed");
+        double before = speed.Position;
+        _wire.IsCut = true;
+        speed.Position = 40;
+        await Until(() => _tree.HasProblem);
+        _wire.IsCut = false;
+        await Task.Delay(1700);
+        await _tree.RefreshAsync();
+        Assert.Equal(before, speed.Position);
+    }
+
+    [Fact]
+    public async Task A_slider_counts_even_if_another_effect_is_chosen_at_once()
+    {
+        await _tree.RefreshAsync();
+        using var page = new EffectViewModel(_tree, Item("candycane"));
+        _wire.Slowness = TimeSpan.FromMilliseconds(40);
+        var speed = (RangeParam)page.Params.First(p => p.Key == "speed");
+        speed.Position = 40;
+        speed.Position = 45;
+        _tree.ShowCommand.Execute(Item("snowfall"));    // only looked at in passing
+        _tree.ShowCommand.Execute(Item("fire"));
+        await Until(() => _wire.Effects.Any(e => e.Key == "fire"));
+        Assert.Equal(["candycane", "candycane", "fire"], _wire.Effects.Select(e => e.Key));
+        EffectCatalogue stored = await _demo.GetEffectsAsync();
+        Assert.Equal(45, stored.Effects.First(e => e.Key == "candycane").Params.First(p => p.Key == "speed").Value);
     }
 
     [Fact]
@@ -247,5 +321,9 @@ public sealed class TreeViewModelTests
         Assert.Equal((20000, 0, 1, 1050, 300, 2000, "Our tree"),
             (stored["supplyMa"], stored["order"], stored["timer"], stored["timerOn"], stored["rotateS"], stored["blendMs"], stored.Name));
         Assert.Contains("Home", page.WifiState);
+
+        // The controller stores 48 bytes, and a Cyrillic letter takes two.
+        page.Rename(new string('я', 30));
+        await Until(() => _wire.Settings[^1].GetValueOrDefault("name") == new string('я', 24));
     }
 }

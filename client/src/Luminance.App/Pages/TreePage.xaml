@@ -11,7 +11,7 @@
                     Title="{Binding Name}">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="{app:T 'Positions of the LEDs'}" IconImageSource="scan.png" Clicked="OnMapClicked" />
+        <ToolbarItem Text="{app:T 'Positions of the LEDs'}" IconImageSource="scan.png" IsEnabled="{Binding HasAnswered}" Clicked="OnMapClicked" />
         <ToolbarItem Text="{app:T 'Settings'}" IconImageSource="settings.png" Clicked="OnSettingsClicked" />
     </ContentPage.ToolbarItems>
 
@@ -38,7 +38,7 @@
                 <Border Style="{StaticResource Panel}">
                     <VerticalStackLayout Spacing="6">
                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
-                            <Label Text="{Binding State}" Style="{StaticResource Heading}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                            <Label Text="{Binding State}" Style="{StaticResource Heading}" VerticalOptions="Center" MaxLines="2" />
                             <Button x:Name="AdjustButton" Grid.Column="1" Text="{app:T 'Adjust'}" HeightRequest="44" Clicked="OnAdjustClicked" />
                             <Switch Grid.Column="2" IsToggled="{Binding IsOn}" VerticalOptions="Center" SemanticProperties.Description="{app:T 'On or off'}" />
                         </Grid>

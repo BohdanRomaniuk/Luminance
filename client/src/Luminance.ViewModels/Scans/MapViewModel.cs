@@ -14,8 +14,8 @@ public sealed partial class MapViewModel : PageViewModel
 
     private readonly TreeViewModel _tree;
     private readonly LatestOnly _sender;
-    private readonly LedMap _stored;
     private readonly HashSet<int> _changed = [];
+    private LedMap _stored;
 
     public MapViewModel(TreeViewModel tree)
     {
@@ -33,8 +33,13 @@ public sealed partial class MapViewModel : PageViewModel
     /// <summary>Index of the LED that is looked at; it shines on the tree.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelected), nameof(SelectedLabel), nameof(SelectedState), nameof(IsSelectedOff), nameof(SwitchLabel))]
-    [NotifyCanExecuteChangedFor(nameof(PutBetweenCommand), nameof(SwitchOffCommand))]
+    [NotifyCanExecuteChangedFor(nameof(MoveCommand), nameof(PutBetweenCommand), nameof(SwitchOffCommand))]
     public partial int? Selected { get; private set; }
+
+    /// <summary>Whether the finger moves the chosen LED instead of the tree.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedState), nameof(MoveLabel))]
+    public partial bool IsMoving { get; private set; }
 
     public bool HasSelected => Selected is not null;
     public bool HasChanges => _changed.Count > 0;
@@ -47,7 +52,7 @@ public sealed partial class MapViewModel : PageViewModel
 
     public string SelectedLabel => Selected is { } led ? Text.Of("LED {0}", led + 1) : "";
 
-    public string SelectedState => Selected is not { } led ? "" : LedGroup.KindOf(Map[led].Flags) switch
+    public string SelectedState => Selected is not { } led ? "" : IsMoving ? Text.Of("Touch the place where it really hangs") : LedGroup.KindOf(Map[led].Flags) switch
     {
         LedKind.Off => Text.Of("switched off"),
         LedKind.ByHand => Text.Of("moved by hand"),
@@ -59,6 +64,9 @@ public sealed partial class MapViewModel : PageViewModel
 
     public bool IsSelectedOff => Selected is { } led && Map[led].Flags.HasFlag(LedFlags.Off);
 
+    /// <summary>What <see cref="MoveCommand"/> does next.</summary>
+    public string MoveLabel => IsMoving ? Text.Of("Done") : Text.Of("Move");
+
     /// <summary>What <see cref="SwitchOffCommand"/> does next.</summary>
     public string SwitchLabel => IsSelectedOff ? Text.Of("Switch on") : Text.Of("Switch off");
 
@@ -67,6 +75,7 @@ public sealed partial class MapViewModel : PageViewModel
     {
         if (led == Selected) return;
         Selected = led;
+        if (led is null) IsMoving = false;
         _sender.Send(() => led is { } number
             ? _tree.Controller.ShowTestAsync(TestPicture.Led, number, Lit)
             : _tree.Controller.ShowTestAsync(TestPicture.None));
@@ -77,6 +86,9 @@ public sealed partial class MapViewModel : PageViewModel
 
     [RelayCommand]
     private void Previous() => Select(((Selected ?? 0) + Map.Count - 1) % Map.Count);
+
+    [RelayCommand(CanExecute = nameof(HasSelected))]
+    private void Move() => IsMoving = !IsMoving;
 
     /// <summary>Takes over the new place of an LED.</summary>
     public void Place(LedPosition led)
@@ -121,7 +133,9 @@ public sealed partial class MapViewModel : PageViewModel
     [RelayCommand(CanExecute = nameof(HasChanges))]
     private Task SaveAsync() => TryAsync(async () =>
     {
-        await _tree.Controller.SendMapAsync(Map);
+        LedMap sent = Map;
+        await _tree.Controller.SendMapAsync(sent);
+        _stored = sent;
         _changed.Clear();
         OnPropertyChanged(nameof(HasChanges));
         SaveCommand.NotifyCanExecuteChanged();
@@ -134,6 +148,7 @@ public sealed partial class MapViewModel : PageViewModel
     private void ShowBand()
     {
         Selected = null;
+        IsMoving = false;
         _sender.Send(() => _tree.Controller.ShowTestAsync(TestPicture.Band, seconds: (int)TestBand.Seconds));
     }
 

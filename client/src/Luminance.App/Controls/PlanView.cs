@@ -7,7 +7,7 @@ namespace Luminance.App.Controls;
 
 /// <summary>
 /// The places of all LEDs. One finger turns the tree or touches an LED, two enlarge and shift it. While an LED is
-/// being moved, it follows the finger instead.
+/// being moved, it goes where the finger is instead.
 /// </summary>
 public sealed class PlanView : PixelView
 {
@@ -95,7 +95,7 @@ public sealed class PlanView : PixelView
                 double dx = touch.First.X - _down.Touch.First.X, dy = touch.First.Y - _down.Touch.First.Y;
                 if (!_moved && Math.Abs(dx) + Math.Abs(dy) < Slop) break;
                 _moved = true;
-                if (IsMoving && Selected is { } led) Placed?.Invoke(_projection.Move(map[led], (float)(touch.First.X * Detail), (float)(touch.First.Y * Detail)));
+                if (IsMoving && Selected is { } dragged) Place(map[dragged], touch.First);
                 else
                 {
                     _turn = _down.Turn - (float)(dx * Detail) / (MathF.Tau * 0.3f * _projection.Scale);
@@ -104,7 +104,11 @@ public sealed class PlanView : PixelView
                 }
                 break;
             case TouchPhase.Up:
-                if (!_moved && !IsMoving) Touched?.Invoke(_projection.Find(map, (float)(touch.First.X * Detail), (float)(touch.First.Y * Detail), (float)(Reach * Detail)));
+                if (!_moved)
+                {
+                    if (IsMoving && Selected is { } led) Place(map[led], touch.First);
+                    else Touched?.Invoke(_projection.Find(map, (float)(touch.First.X * Detail), (float)(touch.First.Y * Detail), (float)(Reach * Detail)));
+                }
                 _wasTwo = false;
                 break;
             default:
@@ -113,6 +117,8 @@ public sealed class PlanView : PixelView
         }
         Refresh();
     }
+
+    private void Place(LedPosition led, Point finger) => Placed?.Invoke(_projection.Move(led, (float)(finger.X * Detail), (float)(finger.Y * Detail)));
 
     // What was between the fingers stays between them.
     private void Enlarge(Point first, Point second, Point firstDown, Point secondDown)

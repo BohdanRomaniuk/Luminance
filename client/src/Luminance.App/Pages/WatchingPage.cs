@@ -30,6 +30,7 @@ public abstract class WatchingPage : ContentPage
             _window = null;
         }
         End();
+        PhoneServices.HideKeyboard();
         base.OnDisappearing();
     }
 

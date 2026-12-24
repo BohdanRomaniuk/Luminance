@@ -20,7 +20,7 @@ public sealed partial class TreeViewModel : PageViewModel, IDisposable
     private readonly KnownTrees _trees;
     private readonly LatestOnly _sender;
     private readonly Dictionary<string, string> _settingsToSend = [];
-    private EffectChoice? _effectToSend;
+    private readonly List<EffectChoice> _effectsToSend = [];
     private DateTime _changedAt;
     private int _rev = -1, _failures;
     private (uint Id, int Leds, int Windings) _mapOf;
@@ -32,7 +32,8 @@ public sealed partial class TreeViewModel : PageViewModel, IDisposable
         _sender = new LatestOnly(e =>
         {
             _settingsToSend.Clear();
-            _effectToSend = null;
+            _effectsToSend.Clear();
+            _rev = -1;    // the page shows something the tree does not do: everything is fetched anew
             Problem = Explain(e);
         });
         Tree = tree;
@@ -55,7 +56,11 @@ public sealed partial class TreeViewModel : PageViewModel, IDisposable
 
     /// <summary>Null until the first answer.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAnswered))]
     public partial ControllerStatus? Status { get; private set; }
+
+    /// <summary>Whether the map of the tree is known, and not only the one the preview begins with.</summary>
+    public bool HasAnswered => Status is not null;
 
     [ObservableProperty]
     public partial ControllerSettings? Settings { get; private set; }
@@ -124,9 +129,9 @@ public sealed partial class TreeViewModel : PageViewModel, IDisposable
             ControllerStatus status = await Controller.GetStatusAsync(cancel);
             if (status.Rev != _rev && !Changing)
             {
-                Settings = await Controller.GetSettingsAsync(cancel);
-                Catalogue = await Controller.GetEffectsAsync(cancel);
-                _rev = Catalogue.Rev;
+                ControllerSettings settings = await Controller.GetSettingsAsync(cancel);
+                EffectCatalogue catalogue = await Controller.GetEffectsAsync(cancel);
+                if (!Changing) (Settings, Catalogue, _rev) = (settings, catalogue, catalogue.Rev);
             }
             await UpdateMapAsync(status, cancel);
             if (!status.ClockSet) await Controller.SetClockAsync(DateTimeOffset.UtcNow, cancel);
@@ -307,16 +312,20 @@ public sealed partial class TreeViewModel : PageViewModel, IDisposable
         Change("favourites", bits);
     }
 
-    // What waits for the same effect is sent together.
     private void Queue(EffectChoice choice)
     {
-        if (_effectToSend is { } waiting && waiting.Key == choice.Key && !choice.Reset)
+        if (_effectsToSend is [.., var waiting])
         {
-            var values = new Dictionary<string, int>(waiting.Values ?? new Dictionary<string, int>());
-            foreach ((string key, int value) in choice.Values ?? new Dictionary<string, int>()) values[key] = value;
-            choice = waiting with { Values = values, Text = choice.Text ?? waiting.Text };
+            bool same = waiting.Key == choice.Key && !choice.Reset, onlyShown = waiting is { Values: null, Text: null, Reset: false };
+            if (same || onlyShown) _effectsToSend.RemoveAt(_effectsToSend.Count - 1);
+            if (same)    // what waits for the same effect is sent together
+            {
+                var values = new Dictionary<string, int>(waiting.Values ?? new Dictionary<string, int>());
+                foreach ((string key, int value) in choice.Values ?? new Dictionary<string, int>()) values[key] = value;
+                choice = waiting with { Values = values.Count > 0 ? values : null, Text = choice.Text ?? waiting.Text };
+            }
         }
-        _effectToSend = choice;
+        _effectsToSend.Add(choice);
         Send();
     }
 
@@ -333,12 +342,17 @@ public sealed partial class TreeViewModel : PageViewModel, IDisposable
         {
             var changes = new Dictionary<string, string>(_settingsToSend);
             _settingsToSend.Clear();
-            Settings = await Controller.ChangeSettingsAsync(changes);
-            CountOwnChange(Settings.Rev);
+            ControllerSettings answer = await Controller.ChangeSettingsAsync(changes);
+            foreach ((string key, string value) in _settingsToSend)    // changed again in the meantime
+            {
+                if (answer.Values.ContainsKey(key)) answer.Values[key] = int.Parse(value, CultureInfo.InvariantCulture);
+            }
+            Settings = answer;
+            CountOwnChange(answer.Rev);
         }
-        if (_effectToSend is { } choice)
+        while (_effectsToSend is [var choice, ..])
         {
-            _effectToSend = null;
+            _effectsToSend.RemoveAt(0);
             CountOwnChange(await Controller.ShowEffectAsync(choice));
         }
         _changedAt = DateTime.UtcNow;

@@ -107,13 +107,13 @@ somebody nearby who listens at that very moment could read the password of the h
 |---|---|
 | Colours | One colour, Gradient, Flag |
 | Turning | Candy cane, Rainbow spiral, Double helix, Lighthouse |
-| Moving | Colour waves, Colour wipe, Rings, Ripples, Sweeping plane |
+| Moving | Colour waves, Colour wipe, Rising rings, Ripples, Sweeping plane |
 | Nature | Snowfall, Meteor shower, Fire, Aurora, Lava |
 | Sparkle | Twinkle, Glitter, Fireworks |
-| Pictures | Picture, Running text |
+| Pictures | Picture, Text |
 
 The effects are calculated from the position of each LED, not from its number. That is why they
-look the same on a string of 100 and of 600 LEDs. *Picture* and *Running text* need a scanned
+look the same on a string of 100 and of 600 LEDs. *Picture* and *Text* need a scanned
 map; the text knows Latin and Cyrillic letters.
 
 Under *By itself* the favourites can follow one another, and the tree can be switched on and off by

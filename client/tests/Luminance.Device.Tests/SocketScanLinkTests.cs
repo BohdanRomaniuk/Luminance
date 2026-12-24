@@ -63,6 +63,18 @@ public sealed class SocketScanLinkTests : IDisposable
     }
 
     [Fact]
+    public async Task The_clock_of_the_controller_may_begin_anew()
+    {
+        // After 71 minutes the microseconds no longer fit into four bytes.
+        uint[] times = [0xFFFF_0000, 0xFFFF_FF00, 0x0000_0F00];
+        int asked = 0;
+        _answer = message => message[0] == 2 ? [0x82, 0, message[2], message[3], .. BitConverter.GetBytes(times[asked++])] : null;
+        await using IScanLink link = await _controller.StartScanAsync();
+        TimeSpan first = await link.ShowAsync(0), second = await link.ShowAsync(0), third = await link.ShowAsync(0);
+        Assert.Equal((0xFF00, 0x1000), ((second - first).TotalMicroseconds, (third - second).TotalMicroseconds));
+    }
+
+    [Fact]
     public async Task A_picture_that_is_not_confirmed_is_asked_for_again()
     {
         int asked = 0;

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Luminance.Core.Imaging;
 using Luminance.Core.Mapping;
 using Luminance.Core.Simulation;
@@ -13,6 +14,7 @@ namespace Luminance.Lab;
 internal sealed class LiveCamera(IController controller, VirtualTree tree) : IPhotoSource
 {
     private static readonly CameraSettings Settings = new();
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
     private VirtualCamera _camera = new(tree, 0f, 1, Settings);
 
     public Viewpoint Viewpoint => new(Settings.Focal) { Up = _camera.Up };
@@ -23,12 +25,14 @@ internal sealed class LiveCamera(IController controller, VirtualTree tree) : IPh
     public float Distance(int led, Spot spot) =>
         MathF.Sqrt(MathF.Pow(_camera.PlaceOf(led).X - spot.X, 2) + MathF.Pow(_camera.PlaceOf(led).Y - spot.Y, 2));
 
-    public async Task<Photo> NextAsync(Photo? reuse, CancellationToken cancel)
+    public async Task<CameraFrame> NextAsync(TimeSpan from, Photo? reuse, CancellationToken cancel)
     {
+        if (from > _clock.Elapsed) await Task.Delay(from - _clock.Elapsed, cancel);
+        TimeSpan taken = _clock.Elapsed;    // the colours that arrive are not older
         byte[] colors = await controller.GetLiveAsync(cancel);
         if (colors.Length != 3 * tree.Leds.Count) throw new InvalidDataException("The controller has another number of LEDs than before.");
         Photo photo = reuse ?? new Photo(Settings.Width, Settings.Height);
         _camera.Take(colors, photo);
-        return photo;
+        return new CameraFrame(photo, taken);
     }
 }

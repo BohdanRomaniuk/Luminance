@@ -24,7 +24,10 @@ public sealed class ScanSession(int leds, uint? id = null)
     /// <summary>The LEDs that at least one view has shown.</summary>
     public IReadOnlySet<int> Found => _views.SelectMany(v => v.Reading.Leds.Keys).ToHashSet();
 
-    /// <summary>Takes a view into the map. False if it shows too little for that and was not kept.</summary>
+    /// <summary>
+    /// Takes a view into the map. False if it was not kept: it shows too little, or it contradicts the views
+    /// before, because the tree was moved or because the two have hardly an LED in common.
+    /// </summary>
     public async Task<bool> AddAsync(ScannedView view, CancellationToken cancel = default)
     {
         if (view.Reading.Quality != ViewQuality.Good) return false;
@@ -32,7 +35,9 @@ public sealed class ScanSession(int leds, uint? id = null)
         try
         {
             await UpdateAsync(cancel).ConfigureAwait(false);
-            return true;
+            if (Result!.Places[^1] is not null) return true;
+            await RemoveLastAsync(cancel).ConfigureAwait(false);
+            return false;
         }
         catch
         {

@@ -14,8 +14,10 @@ internal sealed class SocketScanLink : IScanLink
     private readonly CancellationTokenSource _end = new();
     private readonly Task _listener;
     private readonly Lock _lock = new();
-    private TaskCompletionSource<byte>? _waiting;    // for the answer to the picture _number
+    private TaskCompletionSource<(byte Status, uint Time)>? _waiting;    // for the answer to the picture _number
     private ushort _number;
+    private uint _lastTime;
+    private long _time;    // microseconds, without the jump back to 0 after 71 minutes
 
     private SocketScanLink(ClientWebSocket socket, ScanOffer offer)
     {
@@ -57,11 +59,11 @@ internal sealed class SocketScanLink : IScanLink
 
     public Task LoadAsync(int picture, byte[] bits, CancellationToken cancel) => SendAsync([Load, (byte)picture, .. bits], cancel);
 
-    public async Task ShowAsync(int picture, CancellationToken cancel)
+    public async Task<TimeSpan> ShowAsync(int picture, CancellationToken cancel)
     {
         for (int attempt = 1; attempt <= Attempts; ++attempt)
         {
-            var answer = new TaskCompletionSource<byte>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var answer = new TaskCompletionSource<(byte Status, uint Time)>(TaskCreationOptions.RunContinuationsAsynchronously);
             ushort number;
             lock (_lock)
             {
@@ -74,10 +76,18 @@ internal sealed class SocketScanLink : IScanLink
             cancel.ThrowIfCancellationRequested();
             if (first == _listener) break;
             if (first != answer.Task) continue;
-            if (await answer.Task.ConfigureAwait(false) == 0) return;
+            (byte status, uint time) = await answer.Task.ConfigureAwait(false);
+            if (status == 0) return Continued(time);
             throw new ControllerException(ControllerProblem.NotUnderstood, $"Picture {picture} was not loaded.");
         }
         throw new ControllerException(ControllerProblem.NoAnswer, "The connection was lost during the scan.");
+    }
+
+    private TimeSpan Continued(uint time)
+    {
+        _time += unchecked(time - _lastTime);
+        _lastTime = time;
+        return TimeSpan.FromMicroseconds(_time);
     }
 
     private async Task SendAsync(byte[] message, CancellationToken cancel)
@@ -109,7 +119,8 @@ internal sealed class SocketScanLink : IScanLink
                 {
                     lock (_lock)
                     {
-                        if (BinaryPrimitives.ReadUInt16LittleEndian(buffer.AsSpan(2)) == _number) _waiting?.TrySetResult(buffer[1]);
+                        if (BinaryPrimitives.ReadUInt16LittleEndian(buffer.AsSpan(2)) == _number)
+                            _waiting?.TrySetResult((buffer[1], BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(4))));
                     }
                 }
                 have = 0;

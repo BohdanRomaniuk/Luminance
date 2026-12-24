@@ -28,18 +28,19 @@ internal sealed class DemoScanLink(DemoController controller, int leds, int leve
         return Task.CompletedTask;
     }
 
-    public async Task ShowAsync(int picture, CancellationToken cancel)
+    public async Task<TimeSpan> ShowAsync(int picture, CancellationToken cancel)
     {
         if (_loaded[picture] is null) throw new ControllerException(ControllerProblem.NotUnderstood, $"Picture {picture} was not loaded.");
         await Task.Delay(Way / 2, cancel).ConfigureAwait(false);
         _shown = picture;
-        Show();
+        TimeSpan since = Show();
         await Task.Delay(Way / 2, cancel).ConfigureAwait(false);
+        return since;
     }
 
-    private void Show()
+    private TimeSpan Show()
     {
-        if (_shown < 0) return;
+        if (_shown < 0) return controller.Now;
         byte[] bits = _loaded[_shown]!;
         var colors = new byte[3 * leds];
         for (int led = 0; led < leds; ++led)
@@ -47,7 +48,7 @@ internal sealed class DemoScanLink(DemoController controller, int leds, int leve
             var color = (ScanColor)((bits[led >> 2] >> ((led & 3) * 2)) & 3);
             if (color != ScanColor.Dark) colors[3 * led + (int)color - 1] = (byte)_levels[(int)color - 1];
         }
-        controller.Show(this, colors);
+        return controller.Show(this, colors);
     }
 
     public ValueTask DisposeAsync()

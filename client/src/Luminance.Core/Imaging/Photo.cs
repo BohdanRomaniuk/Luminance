@@ -1,5 +1,8 @@
 namespace Luminance.Core.Imaging;
 
+/// <summary>A rectangle in a photo.</summary>
+public readonly record struct PhotoArea(int X, int Y, int Width, int Height);
+
 /// <summary>
 /// One frame of the camera, upright, as the phone delivers it: a byte each for red, green and blue,
 /// on the usual (sRGB) brightness curve.
@@ -25,6 +28,17 @@ public sealed class Photo
     {
         if (other.Width != Width || other.Height != Height) throw new ArgumentException("Different size.", nameof(other));
         other.Rgb.CopyTo(Rgb, 0);
+    }
+
+    /// <summary>A part of this photo.</summary>
+    /// <returns><paramref name="reuse"/> if it has the right size, otherwise a new photo.</returns>
+    public Photo Cut(PhotoArea area, Photo? reuse = null)
+    {
+        Photo part = reuse is not null && reuse.Width == area.Width && reuse.Height == area.Height ? reuse : new Photo(area.Width, area.Height);
+        int rowBytes = 3 * area.Width;
+        for (int y = 0; y < area.Height; ++y)
+            Rgb.AsSpan(3 * ((area.Y + y) * Width + area.X), rowBytes).CopyTo(part.Rgb.AsSpan(y * rowBytes, rowBytes));
+        return part;
     }
 
     /// <summary>

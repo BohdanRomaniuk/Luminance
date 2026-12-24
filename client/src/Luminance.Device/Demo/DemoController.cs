@@ -161,7 +161,7 @@ public sealed class DemoController : IController
         })],
     });
 
-    public Task ShowEffectAsync(EffectChoice choice, CancellationToken cancel = default) => Locked(() =>
+    public Task<int> ShowEffectAsync(EffectChoice choice, CancellationToken cancel = default) => Locked(() =>
     {
         int number = choice.Key is null ? _settings["effect"] : _players.ToList().FindIndex(p => p.Effect.Key == choice.Key);
         if (number < 0) throw new ControllerException(ControllerProblem.Refused, $"There is no effect \"{choice.Key}\".");
@@ -243,13 +243,17 @@ public sealed class DemoController : IController
         return _link;
     });
 
-    internal void Show(DemoScanLink link, byte[] colors)
+    /// <returns>Since when the LEDs show it.</returns>
+    /// <exception cref="ControllerException">Another scan has begun since.</exception>
+    internal TimeSpan Show(DemoScanLink link, byte[] colors)
     {
         lock (_lock)
         {
-            if (_link != link) return;
-            _scan.Add((Now, colors));
+            if (_link != link) throw new ControllerException(ControllerProblem.NoAnswer, "The scan has ended.");
+            TimeSpan now = Now;
+            _scan.Add((now, colors));
             if (_scan.Count > 100) _scan.RemoveRange(0, 50);
+            return now;
         }
     }
 

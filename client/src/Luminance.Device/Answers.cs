@@ -194,6 +194,9 @@ public sealed record EffectCatalogue
 /// <param name="Silence">Seconds without a message after which the controller ends the scan.</param>
 internal sealed record ScanOffer(int Leds, int Pictures, int Level, int Silence);
 
+/// <summary>The answer to a change of an effect.</summary>
+internal sealed record Changed(int Rev);
+
 /// <summary>"wrong_password" for WrongPassword.</summary>
 internal sealed class SnakeCase<T>() : JsonStringEnumConverter<T>(JsonNamingPolicy.SnakeCaseLower) where T : struct, Enum;
 
@@ -204,4 +207,5 @@ internal sealed class SnakeCase<T>() : JsonStringEnumConverter<T>(JsonNamingPoli
 [JsonSerializable(typeof(WifiState))]
 [JsonSerializable(typeof(NetworkList))]
 [JsonSerializable(typeof(ScanOffer))]
+[JsonSerializable(typeof(Changed))]
 internal sealed partial class Answers : JsonSerializerContext;

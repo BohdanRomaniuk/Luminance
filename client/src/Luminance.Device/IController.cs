@@ -51,7 +51,9 @@ public interface IController : IDisposable
     Task<ControllerSettings> ChangeSettingsAsync(IReadOnlyDictionary<string, string> changes, CancellationToken cancel = default);
 
     Task<EffectCatalogue> GetEffectsAsync(CancellationToken cancel = default);
-    Task ShowEffectAsync(EffectChoice choice, CancellationToken cancel = default);
+
+    /// <returns>The new <see cref="ControllerStatus.Rev"/>.</returns>
+    Task<int> ShowEffectAsync(EffectChoice choice, CancellationToken cancel = default);
     Task ShowTestAsync(TestPicture picture, int led = 0, int seconds = 10, CancellationToken cancel = default);
 
     /// <summary>The map of the tree, null if it has not been scanned.</summary>
@@ -94,5 +96,6 @@ public interface IScanLink : IAsyncDisposable
     Task LoadAsync(int picture, byte[] bits, CancellationToken cancel = default);
 
     /// <summary>Shows a loaded picture. Returns as soon as all LEDs really show it.</summary>
-    Task ShowAsync(int picture, CancellationToken cancel = default);
+    /// <returns>Since when they do, by the clock of the controller: only differences mean something.</returns>
+    Task<TimeSpan> ShowAsync(int picture, CancellationToken cancel = default);
 }

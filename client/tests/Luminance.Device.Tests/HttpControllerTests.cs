@@ -73,7 +73,8 @@ public sealed class HttpControllerTests : IDisposable
     [Fact]
     public async Task Changes_carry_the_header_of_the_application_and_no_origin()
     {
-        await _controller.ShowEffectAsync(new EffectChoice("gradient", new Dictionary<string, int> { ["speed"] = -50 }));
+        _server.Answer = _ => Reply.Json("""{"ok":true,"rev":12}""");
+        Assert.Equal(12, await _controller.ShowEffectAsync(new EffectChoice("gradient", new Dictionary<string, int> { ["speed"] = -50 })));
         await _controller.JoinWifiAsync("Мій дім & co", "p+s=1%");
         await _controller.ShowTestAsync(TestPicture.Led, 17, 30);
         await _controller.SetClockAsync(DateTimeOffset.FromUnixTimeSeconds(1_798_000_000));

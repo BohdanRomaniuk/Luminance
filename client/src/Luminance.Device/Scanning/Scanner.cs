@@ -23,14 +23,18 @@ public readonly record struct ScanStep(ScanStage Stage, int Picture);
 /// <summary>The camera does not see the LEDs shine.</summary>
 public sealed class NoLightException() : Exception("The camera does not see the LEDs.");
 
+/// <summary>The camera has stopped to deliver pictures.</summary>
+public sealed class NoPhotoException() : Exception("The camera delivers no pictures.");
+
 /// <summary>
 /// Conducts a scan: lets the LEDs show the pictures of the colour code one after another and takes a
 /// photo of each.
 /// </summary>
 /// <remarks>
-/// The controller tells when the LEDs really show a picture. The camera needs some time more: a
-/// frame that arrives now was taken a moment ago. How long that moment is differs from phone to phone,
-/// so it is measured at the beginning.
+/// A frame that arrives now was taken a moment ago, and how long that moment is changes from phone to phone
+/// and from frame to frame. So nothing is said about delays here: the controller tells since when the LEDs show a
+/// picture, the camera when it has taken a frame, and how the two clocks belong together is found out at the
+/// beginning of every view.
 /// </remarks>
 public sealed class Scanner
 {
@@ -42,7 +46,9 @@ public sealed class Scanner
 
     private const int FoundPicture = ScanSeries.Pictures;    // a place behind the pictures of the code
     private const int MostRounds = 6;
-    private static readonly TimeSpan LongestDelay = TimeSpan.FromSeconds(1.5);
+    private static readonly TimeSpan Settling = TimeSpan.FromSeconds(0.5), LongestDelay = TimeSpan.FromSeconds(1.5);
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan Moment = TimeSpan.FromTicks(1);
 
     private readonly IScanLink _link;
     private readonly IPhotoSource _camera;
@@ -50,8 +56,10 @@ public sealed class Scanner
     private readonly ScanSeries _series;
     private readonly Photo?[] _photos = new Photo?[ScanSeries.Pictures];
     private readonly float[] _levels;        // of red, green and blue
-    private Photo? _dark, _lit;
-    private TimeSpan? _delay;
+    private Photo? _dark, _lit, _whole;
+
+    // Added to a time of the controller, gives the time of the camera from which on frames are good.
+    private TimeSpan? _offset;
 
     public Scanner(IScanLink link, IPhotoSource camera)
     {
@@ -63,13 +71,10 @@ public sealed class Scanner
         _levels = [Math.Min(20f, link.Level), Math.Min(12f, link.Level), Math.Min(20f, link.Level)];
     }
 
-    /// <summary>From the moment the LEDs show a picture until the camera delivers it, once it was measured.</summary>
-    public TimeSpan? CameraDelay => _delay;
-
     /// <summary>How bright red, green and blue were in the last view.</summary>
     public IReadOnlyList<int> Levels => [.. _levels.Select(l => (int)MathF.Round(l))];
 
-    /// <summary>The photos of the last view, in the order of the series.</summary>
+    /// <summary>The photos of the last view, in the order of the series, cut to the tree.</summary>
     public IReadOnlyList<Photo> Photos => [.. _photos.TakeWhile(p => p is not null).Select(p => p!)];
 
     /// <summary>Loads the pictures into the controller. To be called once before the first view.</summary>
@@ -82,24 +87,37 @@ public sealed class Scanner
 
     /// <summary>Photographs the tree from where the phone is now, and reads the numbers of the LEDs.</summary>
     /// <exception cref="NoLightException">No LED is seen even at the highest brightness.</exception>
+    /// <exception cref="NoPhotoException">The camera has stopped.</exception>
     public async Task<ScannedView> TakeViewAsync(IProgress<ScanStep>? progress = null, CancellationToken cancel = default)
     {
         progress?.Report(new ScanStep(ScanStage.Adjusting, 0));
-        await AdjustAsync(cancel).ConfigureAwait(false);
+        PhotoArea area = await AdjustAsync(cancel).ConfigureAwait(false);
 
         var viewpoints = new List<Viewpoint>();
         for (int picture = 0; picture < ScanSeries.Pictures; ++picture)
         {
             progress?.Report(new ScanStep(ScanStage.Pictures, picture + 1));
-            _photos[picture] = await TakeAsync(picture, _photos[picture], cancel).ConfigureAwait(false);
+            _whole = await TakeAsync(picture, _whole, cancel).ConfigureAwait(false);
+            _photos[picture] = _whole.Cut(area, _photos[picture]);
             viewpoints.Add(_camera.Viewpoint);
         }
 
         progress?.Report(new ScanStep(ScanStage.Reading, ScanSeries.Pictures));
         ViewReading reading = await Task.Run(() => _reader.Read([.. _photos.Select(p => p!)]), cancel).ConfigureAwait(false);
         // The result is in the coordinates of a picture in the middle: so the posture at that moment counts.
-        return new ScannedView(reading, viewpoints[ScanSeries.Pictures / 2]);
+        Viewpoint viewpoint = viewpoints[ScanSeries.Pictures / 2];
+        return new ScannedView(reading, viewpoint with
+        {
+            CentreX = (viewpoint.CentreX ?? _whole!.Width / 2f) - area.X,
+            CentreY = (viewpoint.CentreY ?? _whole!.Height / 2f) - area.Y,
+        });
     }
+
+    /// <summary>
+    /// To be called at least every half minute while no view is taken: otherwise the controller believes that
+    /// the phone has gone away, and shows its effect again.
+    /// </summary>
+    public Task HoldAsync(CancellationToken cancel = default) => SetLevelsAsync(cancel);
 
     /// <summary>
     /// Between two views: the LEDs found so far light up green, those that are missing red. So
@@ -118,11 +136,13 @@ public sealed class Scanner
     /// Finds a brightness at which the camera sees the colours well: not burnt out, not in the
     /// noise. Every colour gets its own.
     /// </summary>
-    private async Task AdjustAsync(CancellationToken cancel)
+    /// <returns>The part of the photos with the tree.</returns>
+    private async Task<PhotoArea> AdjustAsync(CancellationToken cancel)
     {
         await SetLevelsAsync(cancel).ConfigureAwait(false);
-        while (_delay is null) await MeasureDelayAsync(cancel).ConfigureAwait(false);
+        await CompareClocksAsync(cancel).ConfigureAwait(false);
 
+        bool isRed = true;    // the photo that is there already
         float[] tooDark = [0f, 0f, 0f], tooBright = [float.MaxValue, float.MaxValue, float.MaxValue];
         bool[] right = new bool[3];
         for (int round = 0; round < MostRounds && right.Contains(false); ++round)
@@ -130,8 +150,9 @@ public sealed class Scanner
             for (int color = 0; color < 3; ++color)
             {
                 if (right[color]) continue;
-                _lit = await TakeAsync((int)ScanColor.Red + color, _lit, cancel).ConfigureAwait(false);
-                float factor = LightCheck.Correction(_lit, _camera.Viewpoint.Focal), level = _levels[color];
+                if (!isRed) _lit = await TakeAsync((int)ScanColor.Red + color, _lit, cancel).ConfigureAwait(false);
+                isRed = false;
+                float factor = LightCheck.Correction(_lit!, _camera.Viewpoint.Focal), level = _levels[color];
                 if (factor > 1f) tooDark[color] = level;
                 if (factor < 1f) tooBright[color] = level;
                 float next = Math.Clamp(level * factor, 1f, _link.Level);
@@ -142,45 +163,68 @@ public sealed class Scanner
             }
             await SetLevelsAsync(cancel).ConfigureAwait(false);
         }
+        return LightCheck.AreaOfTree(_dark!, _lit!);
     }
 
     private Task SetLevelsAsync(CancellationToken cancel) => _link.SetLevelsAsync(Levels[0], Levels[1], Levels[2], cancel);
 
     /// <summary>
-    /// Switches from darkness to red and watches how long it takes until the light arrives. If
-    /// none arrives, the LEDs are made brighter for another attempt.
+    /// Switches from darkness to red and watches in which frame the light arrives. If it arrives in none, the LEDs
+    /// are made brighter for another attempt. Leaves a dark and a red photo behind.
     /// </summary>
-    private async Task MeasureDelayAsync(CancellationToken cancel)
+    private async Task CompareClocksAsync(CancellationToken cancel)
     {
-        await _link.ShowAsync((int)ScanColor.Dark, cancel).ConfigureAwait(false);
-        await Task.Delay(LongestDelay / 3, cancel).ConfigureAwait(false);
-        _dark = await _camera.NextAsync(_dark, cancel).ConfigureAwait(false);
-
-        await _link.ShowAsync((int)ScanColor.Red, cancel).ConfigureAwait(false);
-        var watch = Stopwatch.StartNew();
-        while (watch.Elapsed < LongestDelay)
+        while (true)
         {
-            _lit = await _camera.NextAsync(_lit, cancel).ConfigureAwait(false);
-            if (!LightCheck.Shines(_dark, _lit)) continue;
-            // This frame may have been half finished when the light went on; the next one was not.
-            TimeSpan first = watch.Elapsed;
-            _lit = await _camera.NextAsync(_lit, cancel).ConfigureAwait(false);
-            _delay = first + (watch.Elapsed - first) / 2;
-            return;
+            TimeSpan since = await _link.ShowAsync((int)ScanColor.Dark, cancel).ConfigureAwait(false);
+            if (_offset is null) await Task.Delay(Settling, cancel).ConfigureAwait(false);
+            CameraFrame frame = await NextAsync(_offset is { } known ? since + known : TimeSpan.MinValue, _dark, cancel).ConfigureAwait(false);
+            _dark = frame.Photo;
+
+            since = await _link.ShowAsync((int)ScanColor.Red, cancel).ConfigureAwait(false);
+            var watch = Stopwatch.StartNew();
+            while (watch.Elapsed < LongestDelay)
+            {
+                frame = await NextAsync(frame.Taken + Moment, _lit, cancel).ConfigureAwait(false);
+                _lit = frame.Photo;
+                if (!LightCheck.Shines(_dark, _lit)) continue;
+                // This frame may have been half finished when the light went on; the next one was not.
+                frame = await NextAsync(frame.Taken + Moment, _lit, cancel).ConfigureAwait(false);
+                _lit = frame.Photo;
+                // If the phone has missed frames, this is later than necessary, but never too early. So the least of all
+                // views is the best.
+                TimeSpan offset = frame.Taken - since;
+                if (_offset is null || offset < _offset) _offset = offset;
+                return;
+            }
+            if (_levels.All(level => level >= _link.Level)) throw new NoLightException();
+            for (int color = 0; color < 3; ++color) _levels[color] = Math.Min(_levels[color] * 4f, _link.Level);
+            await SetLevelsAsync(cancel).ConfigureAwait(false);
         }
-        if (_levels.All(level => level >= _link.Level)) throw new NoLightException();
-        for (int color = 0; color < 3; ++color) _levels[color] = Math.Min(_levels[color] * 4f, _link.Level);
-        await SetLevelsAsync(cancel).ConfigureAwait(false);
     }
 
     /// <summary>Shows a picture and takes a photo of it.</summary>
     private async Task<Photo> TakeAsync(int picture, Photo? reuse, CancellationToken cancel)
     {
-        await _link.ShowAsync(picture, cancel).ConfigureAwait(false);
+        TimeSpan since = await _link.ShowAsync(picture, cancel).ConfigureAwait(false);
         var watch = Stopwatch.StartNew();
-        await Task.Delay(_delay!.Value, cancel).ConfigureAwait(false);
-        Photo photo = await _camera.NextAsync(reuse, cancel).ConfigureAwait(false);
+        CameraFrame frame = await NextAsync(since + _offset!.Value, reuse, cancel).ConfigureAwait(false);
         if (watch.Elapsed < LeastPerPicture) await Task.Delay(LeastPerPicture - watch.Elapsed, cancel).ConfigureAwait(false);
-        return photo;
+        return frame.Photo;
+    }
+
+    private async Task<CameraFrame> NextAsync(TimeSpan from, Photo? reuse, CancellationToken cancel)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        limit.CancelAfter(Patience);
+        try
+        {
+            return await _camera.NextAsync(from, reuse, limit.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!cancel.IsCancellationRequested)
+        {
+            _offset = null;    // the clock of the camera may have begun anew
+            throw new NoPhotoException();
+        }
     }
 }

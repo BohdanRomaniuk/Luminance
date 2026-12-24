@@ -58,14 +58,14 @@ public sealed class HttpController : IController
 
     public Task<EffectCatalogue> GetEffectsAsync(CancellationToken cancel = default) => ReadAsync("api/effects", Answers.Default.EffectCatalogue, cancel);
 
-    public Task ShowEffectAsync(EffectChoice choice, CancellationToken cancel = default)
+    public async Task<int> ShowEffectAsync(EffectChoice choice, CancellationToken cancel = default)
     {
         var form = new Dictionary<string, string>();
         if (choice.Key is not null) form["effect"] = choice.Key;
         if (choice.Reset) form["reset"] = "1";
         if (choice.Text is not null) form["text"] = choice.Text;
         foreach ((string key, int value) in choice.Values ?? new Dictionary<string, int>()) form[key] = Number(value);
-        return ChangeAsync("api/effect", form, cancel);
+        return (await ChangeAsync("api/effect", form, Answers.Default.Changed, cancel).ConfigureAwait(false)).Rev;
     }
 
     public Task ShowTestAsync(TestPicture picture, int led = 0, int seconds = 10, CancellationToken cancel = default) => ChangeAsync("api/show",

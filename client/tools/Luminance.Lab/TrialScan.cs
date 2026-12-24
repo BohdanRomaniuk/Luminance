@@ -35,7 +35,7 @@ internal static class TrialScan
                 ScannedView view = await scanner.TakeViewAsync();
                 int wrong = view.Reading.Leds.Count(l => camera.Distance(l.Key, l.Value) > 20f);
                 Report.View(i + 1, view, $", {wrong} more than 20 px away; {watch.Elapsed.TotalSeconds:0.0} s, "
-                    + $"levels {string.Join('/', scanner.Levels)} of {link.Level}, delay {scanner.CameraDelay!.Value.TotalMilliseconds:0} ms");
+                    + $"levels {string.Join('/', scanner.Levels)} of {link.Level}");
                 record?.Add(scanner.Photos, view.Viewpoint, scanner.Levels);
                 good &= await session.AddAsync(view);
                 await scanner.ShowFoundAsync(session.Found);

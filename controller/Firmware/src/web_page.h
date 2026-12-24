@@ -10,7 +10,7 @@ static const char kWebPage[] PROGMEM = R"HTML(<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6 52 56H12z' fill='%231d3b2c'/%3E%3Cg fill='%23ffb43c'%3E%3Ccircle cx='32' cy='14' r='4'/%3E%3Ccircle cx='26' cy='30' r='4'/%3E%3Ccircle cx='38' cy='36' r='4'/%3E%3Ccircle cx='22' cy='48' r='4'/%3E%3Ccircle cx='40' cy='51' r='4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='amber' gradientUnits='userSpaceOnUse' x1='8' y1='30' x2='34' y2='60'%3E%3Cstop offset='0' stop-color='%23FFCE6B'/%3E%3Cstop offset='1' stop-color='%23F08A00'/%3E%3C/linearGradient%3E%3ClinearGradient id='fir' gradientUnits='userSpaceOnUse' x1='17.1' x2='46.9'%3E%3Cstop offset='0' stop-color='%230F5A37'/%3E%3Cstop offset='.4' stop-color='%23259E63'/%3E%3Cstop offset='1' stop-color='%230F5A37'/%3E%3C/linearGradient%3E%3ClinearGradient id='light' x1='.12' x2='.99'%3E%3Cstop offset='0' stop-color='%23D97F06'/%3E%3Cstop offset='.42' stop-color='%23FFCE6B'/%3E%3Cstop offset='1' stop-color='%23D97F06'/%3E%3C/linearGradient%3E%3CradialGradient id='star' gradientUnits='userSpaceOnUse' cx='32' cy='10.4' r='2.8'%3E%3Cstop offset='0' stop-color='%23FFF7E3'/%3E%3Cstop offset='.55' stop-color='%23FFC95C'/%3E%3Cstop offset='1' stop-color='%23FFB43C'/%3E%3C/radialGradient%3E%3CclipPath id='cone'%3E%3Cpath d='M32 10.4L46.9 42.9A14.9 3.3 0 0 1 17.1 42.9Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M7.5 18L7.5 13.5A6 6 0 0 1 13.5 7.5L18 7.5M46 7.5L50.5 7.5A6 6 0 0 1 56.5 13.5L56.5 18M56.5 46L56.5 50.5A6 6 0 0 1 50.5 56.5L46 56.5' fill='none' stroke='%238A98A6' stroke-width='4.6' stroke-linecap='round'/%3E%3Cpath d='M7.5 27.5L7.5 50.5A6 6 0 0 0 13.5 56.5L36.5 56.5' fill='none' stroke='url(%23amber)' stroke-width='6.6' stroke-linecap='round'/%3E%3Cpath d='M32 45.1V48' stroke='%239A6432' stroke-width='4.7' stroke-linecap='round'/%3E%3Cpath d='M32 10.4L46.9 42.9A14.9 3.3 0 0 1 17.1 42.9Z' fill='url(%23fir)' stroke='url(%23fir)' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cg clip-path='url(%23cone)'%3E%3Cpath d='M18.8 39.2C18.8 39.4 21.7 39.6 25.7 39.3C29.6 39 34.5 38.2 37.8 37C41.1 35.8 42.8 34.2 42.3 32.8L44.5 37.5C45.1 39.3 43.1 41.2 39 42.6C35 44.1 29.1 45.1 24.3 45.5C19.5 45.8 16 45.6 15.9 45.3Z' fill='url(%23light)'/%3E%3Cpath d='M23.8 28.1C23.9 28.3 25.7 28.4 28.1 28.2C30.5 28.1 33.5 27.6 35.6 26.8C37.6 26.1 38.7 25.1 38.4 24.2L39.7 27.1C40.1 28.2 38.8 29.4 36.4 30.3C33.9 31.2 30.2 31.8 27.3 32C24.3 32.3 22.1 32.1 22.1 31.9Z' fill='url(%23light)'/%3E%3Cpath d='M27 21.4C27 21.5 28.1 21.5 29.6 21.4C31.1 21.3 32.9 21 34.2 20.5C35.5 20.1 36.1 19.5 35.9 18.9L36.8 20.7C37 21.4 36.2 22.1 34.7 22.7C33.2 23.2 30.9 23.6 29.1 23.8C27.2 23.9 25.9 23.8 25.9 23.7Z' fill='url(%23light)'/%3E%3Cpath d='M28.9 17.2C28.9 17.2 29.6 17.3 30.5 17.2C31.4 17.1 32.6 16.9 33.4 16.7C34.1 16.4 34.5 16 34.4 15.7L34.9 16.8C35.1 17.2 34.6 17.6 33.7 18C32.7 18.3 31.3 18.6 30.2 18.6C29.1 18.7 28.2 18.7 28.2 18.6Z' fill='url(%23light)'/%3E%3Cg fill='%23FFF6E0'%3E%3Ccircle cx='18.1' cy='42.3' r='1'/%3E%3Ccircle cx='21.2' cy='42.4' r='1.3'/%3E%3Ccircle cx='26.2' cy='42.1' r='1.5'/%3E%3Ccircle cx='32' cy='41.3' r='1.5'/%3E%3Ccircle cx='37.4' cy='40' r='1.4'/%3E%3Ccircle cx='41.4' cy='38.3' r='1.2'/%3E%3Ccircle cx='43.3' cy='36.3' r='.8'/%3E%3Ccircle cx='23.4' cy='30.1' r='.6'/%3E%3Ccircle cx='25.3' cy='30.2' r='.8'/%3E%3Ccircle cx='28.4' cy='30' r='.9'/%3E%3Ccircle cx='32' cy='29.5' r='1'/%3E%3Ccircle cx='35.3' cy='28.7' r='.9'/%3E%3Ccircle cx='37.8' cy='27.6' r='.7'/%3E%3Ccircle cx='39' cy='26.4' r='.5'/%3E%3Ccircle cx='26.7' cy='22.5' r='.4'/%3E%3Ccircle cx='27.9' cy='22.6' r='.5'/%3E%3Ccircle cx='29.8' cy='22.5' r='.6'/%3E%3Ccircle cx='32' cy='22.2' r='.6'/%3E%3Ccircle cx='34.1' cy='21.7' r='.5'/%3E%3Ccircle cx='35.6' cy='21' r='.4'/%3E%3Ccircle cx='36.3' cy='20.3' r='.3'/%3E%3Ccircle cx='28.7' cy='17.9' r='.2'/%3E%3Ccircle cx='29.5' cy='17.9' r='.3'/%3E%3Ccircle cx='30.6' cy='17.9' r='.4'/%3E%3Ccircle cx='32' cy='17.7' r='.4'/%3E%3Ccircle cx='33.3' cy='17.4' r='.3'/%3E%3Ccircle cx='34.2' cy='17' r='.3'/%3E%3Ccircle cx='34.7' cy='16.5' r='.2'/%3E%3C/g%3E%3C/g%3E%3Ccircle cx='32' cy='10.4' r='4.5' fill='%23FFB43C' fill-opacity='.3'/%3E%3Ccircle cx='32' cy='10.4' r='2.8' fill='url(%23star)'/%3E%3C/svg%3E">
 <title>Luminance</title>
 <style>
 :root{--bg:#0d1216;--card:#151c22;--line:#26313a;--field:#1c252d;--text:#eaf0f3;--dim:#94a3ad;--accent:#ffb43c;--deep:#3a2c12;--edge:#6b5020;--bad:#ff7a6b}
@@ -18,7 +18,7 @@ static const char kWebPage[] PROGMEM = R"HTML(<!doctype html>
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:560px;margin:0 auto;padding:16px;display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:12px;margin:4px 0 6px}
-header svg{flex:none}
+header img{flex:none}
 header div{flex:1;min-width:0}
 h1{font-size:22px;margin:0;font-weight:600;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 12px;font-weight:600}
@@ -66,7 +66,7 @@ summary{cursor:pointer;margin:10px 0}
 <body>
 <main>
 <header>
-<svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><path d="M32 6 52 56H12z" fill="#1d3b2c"/><g fill="#ffb43c"><circle cx="32" cy="14" r="4"/><circle cx="26" cy="30" r="4"/><circle cx="38" cy="36" r="4"/><circle cx="22" cy="48" r="4"/><circle cx="40" cy="51" r="4"/></g></svg>
+<img id="logo" width="44" height="44" alt="">
 <div><h1 id="title">Luminance</h1><p class="dim" id="sub" style="margin:0"></p></div>
 <div id="lang" style="flex:none" role="group" aria-label="Language"><button data-lang="en" onclick="setLanguage('en')">EN</button><button data-lang="uk" onclick="setLanguage('uk')">UA</button></div>
 </header>
@@ -140,6 +140,7 @@ summary{cursor:pointer;margin:10px 0}
 <script>
 const $ = id => document.getElementById(id);
 const HEAD = {'X-Requested-With': 'luminance'};
+$('logo').src = document.querySelector('link[rel=icon]').href;
 
 // ---- language ----
 // The page is written in English. UK translates every English text to Ukrainian; a text

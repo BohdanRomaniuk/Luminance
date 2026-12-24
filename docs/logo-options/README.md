@@ -4,6 +4,12 @@ Eight designs. Number 8 combines 2 and 3, was chosen and is [`docs/logo.svg`](..
 move, and stand still for readers who have switched animations off. [`index.html`](index.html), opened from
 a copy of the repository, shows each one on a light and a dark ground and at small sizes.
 
+The logo stands still in four more places, which have to be renewed by hand if it changes: the
+application's [icon](../../client/src/Luminance.App/Resources/AppIcon/appiconfg.svg), the same
+[in one colour](../../client/src/Luminance.App/Platforms/Android/Resources/drawable/appicon_onecolour.xml),
+its [start screen](../../client/src/Luminance.App/Resources/Splash/splash.svg), and the first lines of the
+[controller's page](../../controller/Firmware/src/web_page.h).
+
 <table>
 <tr>
 <td align="center" valign="top" width="25%"><img src="1-signal-tree.svg" width="112" alt="Signal tree"><br><b>1 · Signal tree</b><br>A Wi-Fi symbol turned upside down is a tree. The star sends the light down the branches.</td>

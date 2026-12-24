@@ -486,10 +486,24 @@ internal sealed class Fireworks : Scene
 // ---------------------------------------------------------------- pictures
 
 /// <summary>Something flat laid on the front of the tree or round it.</summary>
-internal abstract class FlatScene(FrameInfo f, int sides) : Scene
+internal abstract class FlatScene(FrameInfo f, FlatScene.Sides sides, float turned) : Scene
 {
-    private readonly bool _manySides = (int)f.Map.View > 2, _scanned = (int)f.Map.View > 1;
-    private readonly float _middleRadius = f.Map.RadiusAt(0.5f);
+    /// <summary>
+    /// From where a picture can be seen. Small copies side by side would melt into a band, so for "all sides" it
+    /// stays large and turns slowly: everybody has it straight ahead twice in a turn.
+    /// </summary>
+    public enum Sides
+    {
+        FrontAndBack,
+        FrontOnly,
+        Around,
+        AllSides,
+    }
+
+    public const float PerTurnS = 1f / 16f;
+
+    private readonly bool _hasBack = (int)f.Map.View > 2 || sides == Sides.AllSides, _scanned = (int)f.Map.View > 1;
+    private readonly float _middleRadius = f.Map.RadiusAt(0.5f), _cos = Cos(Tools.Tau * turned), _sin = Sin(Tools.Tau * turned);
 
     /// <summary>0 or 1 for a point of the picture; 0 outside.</summary>
     protected abstract float Point(int column, int row);
@@ -500,13 +514,10 @@ internal abstract class FlatScene(FrameInfo f, int sides) : Scene
     public override LightColor At(in LedPosition p)
     {
         if (!p.Known && _scanned) return Black;    // sharp pictures: no guessed places
-        if (sides == 2)
-        {
-            float turn = p.Turn < 0.5f ? p.Turn : p.Turn - 1f;
-            return ColorAt(turn * Tools.Tau * _middleRadius, p.Y);
-        }
-        bool back = _manySides && p.Z < 0f;
-        return back && sides == 1 ? Black : ColorAt(back ? -p.X : p.X, p.Y);
+        if (sides == Sides.Around) return ColorAt((Wrap01(p.Turn - turned + 0.5f) - 0.5f) * Tools.Tau * _middleRadius, p.Y);
+        float x = p.X * _cos - p.Z * _sin, z = p.X * _sin + p.Z * _cos;
+        bool back = _hasBack && z < 0f;
+        return back && sides == Sides.FrontOnly ? Black : ColorAt(back ? -x : x, p.Y);
     }
 
     /// <summary>Blended from the four nearest points.</summary>
@@ -529,24 +540,24 @@ internal sealed class Picture : FlatScene
     private static readonly ushort[][] Pictures =
     [
         // heart
-        [0x0000, 0x1C38, 0x3E7C, 0x7FFE, 0x7FFE, 0x7FFE, 0x7FFE, 0x7FFE, 0x3FFC, 0x1FF8, 0x0FF0, 0x07E0, 0x03C0, 0x0180, 0x0000, 0x0000],
+        [0x0000, 0x3C3C, 0x7E7E, 0x7E7E, 0xFFFF, 0xFFFF, 0xFFFF, 0x7FFE, 0x3FFC, 0x1FF8, 0x0FF0, 0x07E0, 0x03C0, 0x0180, 0x0000, 0x0000],
         // star
-        [0x0180, 0x0180, 0x03C0, 0x03C0, 0x07E0, 0xFFFF, 0x7FFE, 0x3FFC, 0x1FF8, 0x1FF8, 0x1FF8, 0x3FFC, 0x3E7C, 0x781E, 0x700E, 0x4002],
+        [0x0180, 0x0180, 0x03C0, 0x03C0, 0x07E0, 0xFFFF, 0xFFFF, 0x7FFE, 0x1FF8, 0x1FF8, 0x3FFC, 0x3FFC, 0x7E7E, 0x781E, 0xE007, 0x0000],
         // snowflake
-        [0x0180, 0x05A0, 0x43C2, 0x6186, 0x318C, 0x1998, 0x4DB2, 0xFFFF, 0xFFFF, 0x4DB2, 0x1998, 0x318C, 0x6186, 0x43C2, 0x05A0, 0x0180],
+        [0x0180, 0x0180, 0x0180, 0x6186, 0x718E, 0x7DBE, 0x1FF8, 0x07E0, 0x07E0, 0x1FF8, 0x7DBE, 0x718E, 0x6186, 0x0180, 0x0180, 0x0180],
         // tree
-        [0x0180, 0x03C0, 0x0180, 0x03C0, 0x07E0, 0x0FF0, 0x03C0, 0x07E0, 0x0FF0, 0x1FF8, 0x07E0, 0x0FF0, 0x1FF8, 0x3FFC, 0x0180, 0x0180],
+        [0x0180, 0x03C0, 0x07E0, 0x0FF0, 0x07E0, 0x0FF0, 0x1FF8, 0x3FFC, 0x0FF0, 0x1FF8, 0x3FFC, 0x7FFE, 0xFFFF, 0x0180, 0x0180, 0x0000],
         // smiley
-        [0x07E0, 0x1818, 0x2004, 0x4002, 0x4C32, 0x8C31, 0x8C31, 0x8001, 0x8001, 0x9009, 0x8811, 0x4422, 0x43C2, 0x2004, 0x1818, 0x07E0],
+        [0x0FF0, 0x3FFC, 0x7FFE, 0x7FFE, 0xF3CF, 0xE187, 0xE187, 0xF3CF, 0xFFFF, 0xFFFF, 0xE007, 0xE007, 0x700E, 0x7C3E, 0x3FFC, 0x0FF0],
         // bell
-        [0x0180, 0x03C0, 0x07E0, 0x0FF0, 0x0FF0, 0x0FF0, 0x1FF8, 0x1FF8, 0x1FF8, 0x1FF8, 0x3FFC, 0x7FFE, 0xFFFF, 0x0000, 0x03C0, 0x0180],
+        [0x0180, 0x07E0, 0x0FF0, 0x0FF0, 0x1FF8, 0x1FF8, 0x1FF8, 0x1FF8, 0x3FFC, 0x3FFC, 0x7FFE, 0xFFFF, 0xFFFF, 0x03C0, 0x03C0, 0x0000],
     ];
 
     private readonly ushort[] _rows;
     private readonly LightColor _color, _ground;
     private readonly float _points, _height;
 
-    public Picture(FrameInfo f) : base(f, f.Param[7])
+    public Picture(FrameInfo f) : base(f, (Sides)f.Param[7], (Sides)f.Param[7] == Sides.AllSides ? Wrap01(f.T * PerTurnS) : 0f)
     {
         _rows = Pictures[f.Param[1]];
         _color = f.Color(2);
@@ -569,16 +580,25 @@ internal sealed class RunningText : FlatScene
     private readonly LightColor _color, _ground;
     private readonly float _points, _height, _start;
 
-    public RunningText(FrameInfo f) : base(f, f.Param[5])
+    public RunningText(FrameInfo f) : this(f, Font.ColumnsOf(f.Text), Font.Rows / f.Percent(3)) { }
+
+    // The text comes in from the right and is gone on the left before it starts again.
+    private RunningText(FrameInfo f, byte[] columns, float points) : this(f, columns, points, 2f * Tools.Pi * f.Map.BaseRadius * points) { }
+
+    private RunningText(FrameInfo f, byte[] columns, float points, float room)
+        : this(f, columns, points, room, FloorInt(f.T * 6f / (columns.Length + room))) { }
+
+    // Round the tree the letters enter and leave at one place, where nobody can read them. For "all sides" that
+    // place moves on by a quarter of a turn from one run to the next.
+    private RunningText(FrameInfo f, byte[] columns, float points, float room, int run)
+        : base(f, (Sides)f.Param[5] == Sides.AllSides ? Sides.Around : (Sides)f.Param[5], (Sides)f.Param[5] == Sides.AllSides ? 0.25f * (run & 3) : 0f)
     {
         _color = f.Color(1);
         _ground = f.Color(2);
-        _points = Font.Rows / f.Percent(3);
+        _points = points;
         _height = f.Percent(4);
-        _columns = Font.ColumnsOf(f.Text);
-        // The text comes in from the right and is gone on the left before it starts again.
-        float room = 2f * Tools.Pi * f.Map.BaseRadius * _points, length = _columns.Length + room;
-        _start = f.T * 6f - length * FloorInt(f.T * 6f / length) - 0.5f * room;
+        _columns = columns;
+        _start = f.T * 6f - (columns.Length + room) * run - 0.5f * room;
     }
 
     protected override float Point(int column, int row) =>

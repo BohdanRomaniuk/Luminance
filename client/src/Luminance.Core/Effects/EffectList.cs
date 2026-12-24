@@ -6,7 +6,7 @@ namespace Luminance.Core.Effects;
 internal static class EffectList
 {
     private const int LastPalette = 14;
-    private const string Sides = "front and back|front only|around";
+    private const string Sides = "front and back|front only|around|all sides";
 
     private static EffectParam Speed(int initial = 100) => new("speed", "Speed", ParamKind.Range, 10, 300, initial, "%");
     private static EffectParam SpeedBothWays(int initial = 100) => new("speed", "Speed", ParamKind.Range, -300, 300, initial, "%");
@@ -74,10 +74,10 @@ internal static class EffectList
 
         new("picture", "Picture", "Pictures", 2, f => new Picture(f), Speed(),
             Choice("picture", "Picture", "heart|star|snowflake|tree|smiley|bell"), Color("color", "Colour", 0xFF0A14),
-            Color("ground", "Ground", 0x080204), Percent("size", "Size", 20, 100, 60), Percent("height", "Height", 0, 100, 42),
+            Color("ground", "Ground", 0x080204), Percent("size", "Size", 20, 100, 46), Percent("height", "Height", 0, 100, 27),
             Percent("pulse", "Pulse", 0, 50, 15), Choice("sides", "Seen from", Sides)),
         new("text", "Text", "Pictures", 2, f => new RunningText(f), Speed(), Color("color", "Colour", 0xFFB43C),
-            Color("ground", "Ground", 0x080008), Percent("size", "Size", 20, 90, 50), Percent("height", "Height", 0, 100, 38),
+            Color("ground", "Ground", 0x080008), Percent("size", "Size", 20, 90, 40), Percent("height", "Height", 0, 100, 26),
             Choice("sides", "Seen from", Sides)),
     ];
 }

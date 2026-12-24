@@ -32,7 +32,7 @@ enum class EffectId : uint8_t {
   Twinkle,        // coloured bulbs glowing up and fading away
   Glitter,        // sparks over a dim background
   Fireworks,      // rockets bursting into spheres
-  Picture,        // a simple picture on the front, or round the tree
+  Picture,        // a simple picture on the front, round the tree or turning
   Text,           // a text running over the tree
   Count
 };
@@ -116,6 +116,9 @@ struct Scene {
   uint8_t choice = 0;
   uint8_t balls = 0;
   Ball ball[kMaxBalls];
+  uint8_t sides = 0;       // of a flat picture: from where it can be seen, and how far it has been
+  float turned = 0.0f;     // turned round the trunk, in turns
+  float turnedCos = 1.0f, turnedSin = 0.0f;
   uint16_t columns = 0;    // of the running text
   uint8_t column[kMaxTextColumns];
 };

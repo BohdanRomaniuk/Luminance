@@ -183,7 +183,7 @@ const UK = {
   'Size of the patches': 'Розмір плям', 'Density': 'Густота', 'Sparks': 'Іскри', 'Background': 'Тло', 'Height': 'Висота', 'Pulse': 'Пульс', 'Seen from': 'Видно',
   'up': 'вгору', 'down': 'вниз', 'around': 'по колу', 'left to right': 'зліва направо', 'inside out': 'від стовбура назовні',
   'heart': 'серце', 'star': 'зірка', 'snowflake': 'сніжинка', 'tree': 'ялинка', 'smiley': 'усмішка', 'bell': 'дзвоник',
-  'front and back': 'спереду й ззаду', 'front only': 'лише спереду',
+  'front and back': 'спереду й ззаду', 'front only': 'лише спереду', 'all sides': 'з усіх боків',
   // ... and palettes
   'Rainbow': 'Веселка', 'Party': 'Свято', 'Christmas': 'Різдво', 'Red and white': 'Червоне й біле', 'Emerald': 'Смарагд', 'Sunset': 'Захід сонця',
   'Pink splash': 'Рожевий сплеск', 'Landscape': 'Пейзаж', 'Lagoon': 'Лагуна', 'Violet': 'Фіалка', 'Northern lights': 'Північне сяйво', 'Frost': 'Іній',

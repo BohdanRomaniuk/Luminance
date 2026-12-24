@@ -537,30 +537,42 @@ Color fireworks(const Scene& s, const LedPos& p) {
 
 // ---------------------------------------------------------------- pictures
 
-// 16 x 16 points, one number per row from the top, highest bit on the left.
+// 16 x 16 points, one number per row from the top, highest bit on the left. Drawn boldly: on a
+// tree with 300 LEDs a line of one point falls between them.
 constexpr uint8_t kPicturePoints = 16;
 constexpr uint16_t kPictures[][kPicturePoints] = {
     // heart
-    {0x0000, 0x1C38, 0x3E7C, 0x7FFE, 0x7FFE, 0x7FFE, 0x7FFE, 0x7FFE, 0x3FFC, 0x1FF8, 0x0FF0, 0x07E0, 0x03C0, 0x0180,
+    {0x0000, 0x3C3C, 0x7E7E, 0x7E7E, 0xFFFF, 0xFFFF, 0xFFFF, 0x7FFE, 0x3FFC, 0x1FF8, 0x0FF0, 0x07E0, 0x03C0, 0x0180,
      0x0000, 0x0000},
     // star
-    {0x0180, 0x0180, 0x03C0, 0x03C0, 0x07E0, 0xFFFF, 0x7FFE, 0x3FFC, 0x1FF8, 0x1FF8, 0x1FF8, 0x3FFC, 0x3E7C, 0x781E,
-     0x700E, 0x4002},
+    {0x0180, 0x0180, 0x03C0, 0x03C0, 0x07E0, 0xFFFF, 0xFFFF, 0x7FFE, 0x1FF8, 0x1FF8, 0x3FFC, 0x3FFC, 0x7E7E, 0x781E,
+     0xE007, 0x0000},
     // snowflake
-    {0x0180, 0x05A0, 0x43C2, 0x6186, 0x318C, 0x1998, 0x4DB2, 0xFFFF, 0xFFFF, 0x4DB2, 0x1998, 0x318C, 0x6186, 0x43C2,
-     0x05A0, 0x0180},
-    // tree
-    {0x0180, 0x03C0, 0x0180, 0x03C0, 0x07E0, 0x0FF0, 0x03C0, 0x07E0, 0x0FF0, 0x1FF8, 0x07E0, 0x0FF0, 0x1FF8, 0x3FFC,
+    {0x0180, 0x0180, 0x0180, 0x6186, 0x718E, 0x7DBE, 0x1FF8, 0x07E0, 0x07E0, 0x1FF8, 0x7DBE, 0x718E, 0x6186, 0x0180,
      0x0180, 0x0180},
+    // tree
+    {0x0180, 0x03C0, 0x07E0, 0x0FF0, 0x07E0, 0x0FF0, 0x1FF8, 0x3FFC, 0x0FF0, 0x1FF8, 0x3FFC, 0x7FFE, 0xFFFF, 0x0180,
+     0x0180, 0x0000},
     // smiley
-    {0x07E0, 0x1818, 0x2004, 0x4002, 0x4C32, 0x8C31, 0x8C31, 0x8001, 0x8001, 0x9009, 0x8811, 0x4422, 0x43C2, 0x2004,
-     0x1818, 0x07E0},
+    {0x0FF0, 0x3FFC, 0x7FFE, 0x7FFE, 0xF3CF, 0xE187, 0xE187, 0xF3CF, 0xFFFF, 0xFFFF, 0xE007, 0xE007, 0x700E, 0x7C3E,
+     0x3FFC, 0x0FF0},
     // bell
-    {0x0180, 0x03C0, 0x07E0, 0x0FF0, 0x0FF0, 0x0FF0, 0x1FF8, 0x1FF8, 0x1FF8, 0x1FF8, 0x3FFC, 0x7FFE, 0xFFFF, 0x0000,
-     0x03C0, 0x0180}};
+    {0x0180, 0x07E0, 0x0FF0, 0x0FF0, 0x1FF8, 0x1FF8, 0x1FF8, 0x1FF8, 0x3FFC, 0x3FFC, 0x7FFE, 0xFFFF, 0xFFFF, 0x03C0,
+     0x03C0, 0x0000}};
 constexpr uint8_t kPictureCount = sizeof(kPictures) / sizeof(kPictures[0]);
 
-constexpr const char kSides[] = "front and back|front only|around";
+// From where a picture can be seen. Small copies side by side would melt into a band, so for "all
+// sides" it stays large and turns slowly: everybody has it straight ahead twice in a turn.
+enum Sides : uint8_t { kFrontAndBack, kFrontOnly, kAround, kAllSides };
+constexpr const char kSidesWords[] = "front and back|front only|around|all sides";
+constexpr float kPerTurnS = 1.0f / 16.0f;
+
+void lay(int32_t sides, float turned, Scene& s) {
+  s.sides = uint8_t(sides);
+  s.turned = turned;
+  s.turnedCos = std::cos(kTau * turned);
+  s.turnedSin = std::sin(kTau * turned);
+}
 
 // Where an LED lies on a flat picture: `u` to the right and `v` up, in heights of the tree.
 // Behind the tree left and right change places, so that a picture can be read from there too.
@@ -568,14 +580,14 @@ struct Place {
   float u, v;
   bool shown;
 };
-Place onPicture(const LedPos& p, uint8_t sides, const TreeShape& shape, uint8_t dims) {
-  if ((p.flags & kUnknown) != 0 && dims > 1) return {0.0f, 0.0f, false};  // sharp pictures: no guessed places
-  if (sides == 2) {  // laid round the tree at half its height, the edges meet at the back
-    const float turn = p.turn < 0.5f ? p.turn : p.turn - 1.0f;
-    return {turn * kTau * shape.radiusAt(0.5f), p.y, true};
+Place onPicture(const LedPos& p, const Scene& s, const TreeShape& shape) {
+  if ((p.flags & kUnknown) != 0 && shape.dims > 1) return {0.0f, 0.0f, false};  // sharp pictures: no guessed places
+  if (s.sides == kAround) {  // laid round the tree at half its height, the edges meet at the back
+    return {(wrap01(p.turn - s.turned + 0.5f) - 0.5f) * kTau * shape.radiusAt(0.5f), p.y, true};
   }
-  const bool back = dims > 2 && p.z < 0.0f;
-  return {back ? -p.x : p.x, p.y, !(back && sides == 1)};
+  const float x = p.x * s.turnedCos - p.z * s.turnedSin, z = p.x * s.turnedSin + p.z * s.turnedCos;
+  const bool back = (shape.dims > 2 || s.sides == kAllSides) && z < 0.0f;
+  return {back ? -x : x, p.y, !(back && s.sides == kFrontOnly)};
 }
 
 // Between 0 and 1, blended from the four nearest points of a picture.
@@ -594,10 +606,10 @@ constexpr ParamInfo kPicture[] = {
     {"picture", "Picture", ParamKind::Choice, 0, kPictureCount - 1, 0, "heart|star|snowflake|tree|smiley|bell"},
     {"color", "Colour", ParamKind::Color, 0, 0xFFFFFF, 0xFF0A14, ""},
     {"ground", "Ground", ParamKind::Color, 0, 0xFFFFFF, 0x080204, ""},
-    {"size", "Size", ParamKind::Range, 20, 100, 60, "%"},
-    {"height", "Height", ParamKind::Range, 0, 100, 42, "%"},
+    {"size", "Size", ParamKind::Range, 20, 100, 46, "%"},
+    {"height", "Height", ParamKind::Range, 0, 100, 27, "%"},
     {"pulse", "Pulse", ParamKind::Range, 0, 50, 15, "%"},
-    {"sides", "Seen from", ParamKind::Choice, 0, 2, 0, kSides}};
+    {"sides", "Seen from", ParamKind::Choice, 0, kAllSides, kFrontAndBack, kSidesWords}};
 void preparePicture(const FrameInfo& f, Scene& s) {
   s.choice = uint8_t(f.param[1]);
   s.a = fromHex(f.param[2]);
@@ -605,10 +617,10 @@ void preparePicture(const FrameInfo& f, Scene& s) {
   const float beat = 1.0f - percent(f.param[6]) * (0.5f - 0.5f * std::cos(kTau * f.t * 0.5f));
   s.k[0] = float(kPicturePoints) / (percent(f.param[4]) * beat);  // points per height of the tree
   s.k[1] = percent(f.param[5]);
-  s.balls = uint8_t(f.param[7]);
+  lay(f.param[7], f.param[7] == kAllSides ? wrap01(f.t * kPerTurnS) : 0.0f, s);
 }
 Color picture(const FrameInfo& f, const Scene& s, const LedPos& p) {
-  const Place at = onPicture(p, s.balls, f.map->shape(), f.map->shape().dims);
+  const Place at = onPicture(p, s, f.map->shape());
   if (!at.shown) return Color{};
   const uint16_t* rows = kPictures[s.choice];
   const auto point = [rows](int32_t column, int32_t row) {
@@ -622,23 +634,27 @@ Color picture(const FrameInfo& f, const Scene& s, const LedPos& p) {
 constexpr ParamInfo kText[] = {kSpeed,
                                {"color", "Colour", ParamKind::Color, 0, 0xFFFFFF, 0xFFB43C, ""},
                                {"ground", "Ground", ParamKind::Color, 0, 0xFFFFFF, 0x080008, ""},
-                               {"size", "Size", ParamKind::Range, 20, 90, 50, "%"},
-                               {"height", "Height", ParamKind::Range, 0, 100, 38, "%"},
-                               {"sides", "Seen from", ParamKind::Choice, 0, 2, 0, kSides}};
+                               {"size", "Size", ParamKind::Range, 20, 90, 40, "%"},
+                               {"height", "Height", ParamKind::Range, 0, 100, 26, "%"},
+                               {"sides", "Seen from", ParamKind::Choice, 0, kAllSides, kFrontAndBack, kSidesWords}};
 void prepareText(const FrameInfo& f, Scene& s) {
   s.a = fromHex(f.param[1]);
   s.b = fromHex(f.param[2]);
   s.k[0] = float(kGlyphRows) / percent(f.param[3]);  // points per height of the tree
   s.k[1] = percent(f.param[4]);
-  s.balls = uint8_t(f.param[5]);
   s.columns = uint16_t(textColumns(f.text, s.column, kMaxTextColumns));
   // The text comes in from the right and is gone on the left before it starts again.
   const float room = 2.0f * kPi * f.map->shape().baseRadius * s.k[0];
   s.k[2] = float(s.columns) + room;
-  s.k[3] = f.t * 6.0f - s.k[2] * float(floorInt(f.t * 6.0f / s.k[2])) - 0.5f * room;
+  const int32_t run = floorInt(f.t * 6.0f / s.k[2]);
+  s.k[3] = f.t * 6.0f - s.k[2] * float(run) - 0.5f * room;
+  // Round the tree the letters enter and leave at one place, where nobody can read them. For "all
+  // sides" that place moves on by a quarter of a turn from one run to the next.
+  const bool all = f.param[5] == kAllSides;
+  lay(all ? int32_t(kAround) : f.param[5], all ? 0.25f * float(run & 3) : 0.0f, s);
 }
 Color text(const FrameInfo& f, const Scene& s, const LedPos& p) {
-  const Place at = onPicture(p, s.balls, f.map->shape(), f.map->shape().dims);
+  const Place at = onPicture(p, s, f.map->shape());
   if (!at.shown) return Color{};
   const auto point = [&s](int32_t column, int32_t row) {
     if (column < 0 || column >= int32_t(s.columns) || row < 0 || row >= kGlyphRows) return 0.0f;

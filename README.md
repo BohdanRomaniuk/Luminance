@@ -128,7 +128,7 @@ what the app and the controller say to each other.
 | Moving | *Colour waves*, a *Colour wipe*, *Rising rings*, *Ripples* that start anywhere on the tree, and a *Sweeping plane* that cuts through it at a new angle each time. |
 | Nature | *Snowfall*, a *Meteor shower*, *Fire*, *Aurora* and *Lava*. |
 | Sparkle | *Twinkle*, *Glitter* and *Fireworks*. |
-| Pictures | A *Picture*: heart, star, snowflake, tree, smiley or bell. A *Text* of your own, in Latin or Cyrillic letters. |
+| Pictures | A *Picture*: heart, star, snowflake, tree, smiley or bell. A *Text* of your own, in Latin or Cyrillic letters. Both can be set so that they are legible from every side of the tree. |
 
 Every effect has its own sliders, for speed, colours, width or the number of turns.
 

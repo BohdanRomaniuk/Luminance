@@ -321,6 +321,7 @@ internal static class Ukrainian
         ["bell"] = "дзвоник",
         ["front and back"] = "спереду й ззаду",
         ["front only"] = "лише спереду",
+        ["all sides"] = "з усіх боків",
         ["Rainbow"] = "Веселка",
         ["Party"] = "Свято",
         ["Christmas"] = "Різдво",

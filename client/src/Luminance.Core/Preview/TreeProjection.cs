@@ -1,4 +1,6 @@
-namespace Luminance.Core.Mapping;
+using Luminance.Core.Mapping;
+
+namespace Luminance.Core.Preview;
 
 /// <summary>
 /// Shows the tree of a map in a picture, from any side: where every LED is drawn, and which one a finger has
@@ -7,9 +9,9 @@ namespace Luminance.Core.Mapping;
 public sealed class TreeProjection
 {
     private const float Distance = 3f;       // of the eye from the trunk, in heights of the tree
-    private const float Filled = 0.88f;      // share of the picture the tree may take
+    private const float Filled = 0.85f;      // share of the picture the tree may take; the rest is for the glow
 
-    private float _scale = 1f, _sin, _cos = 1f, _tiltSin, _tiltCos = 1f;
+    private float _sin, _cos = 1f, _tiltSin, _tiltCos = 1f, _middleX, _middleY;
 
     /// <summary>A place in the picture.</summary>
     /// <param name="Near">Size compared to the trunk: more than 1 in front of it, less behind it.</param>
@@ -24,11 +26,17 @@ public sealed class TreeProjection
     public float Width { get; private set; } = 1f;
     public float Height { get; private set; } = 1f;
 
+    /// <summary>Points of the picture for the height of the tree, measured at the trunk.</summary>
+    public float Scale { get; private set; } = 1f;
+
     /// <summary>Size of a typical LED spot in the picture.</summary>
     public float Dot { get; private set; } = 1f;
 
     /// <summary>Chooses the size of the picture and the side.</summary>
-    public void Set(LedMap map, float width, float height, float turn, float tilt = 0f)
+    /// <param name="zoom">1 shows the whole tree.</param>
+    /// <param name="shiftX">Moves the tree to the right, in points of the picture.</param>
+    /// <param name="shiftY">Moves the tree down.</param>
+    public void Set(LedMap map, float width, float height, float turn, float tilt = 0f, float zoom = 1f, float shiftX = 0f, float shiftY = 0f)
     {
         (Width, Height) = (Math.Max(width, 1f), Math.Max(height, 1f));
         Turn = turn - MathF.Floor(turn);
@@ -37,8 +45,9 @@ public sealed class TreeProjection
         (_tiltSin, _tiltCos) = MathF.SinCos(MathF.Tau * Tilt);
         // The lowest branches are nearer to the eye than the trunk and therefore look wider.
         float radius = Math.Max(map.BaseRadius, 0.1f), nearest = Distance / (Distance - radius);
-        _scale = Filled * MathF.Min(Height / (_tiltCos + 2f * radius * MathF.Abs(_tiltSin)), Width / (2f * radius * nearest));
-        Dot = Math.Clamp(0.3f * map.Spacing, 0.008f, 0.022f) * _scale;
+        Scale = zoom * Filled * MathF.Min(Height / (_tiltCos + 2f * radius * MathF.Abs(_tiltSin)), Width / (2f * radius * nearest));
+        Dot = Math.Clamp(0.3f * map.Spacing, 0.008f, 0.022f) * Scale;
+        (_middleX, _middleY) = (0.5f * Width + shiftX, 0.5f * Height + shiftY);
     }
 
     public Spot Project(in LedPosition led) => Project(led.X, led.Y, led.Z);
@@ -50,8 +59,11 @@ public sealed class TreeProjection
         float raised = up * _tiltCos - towards * _tiltSin;
         towards = up * _tiltSin + towards * _tiltCos;
         float near = Distance / (Distance - towards);
-        return new Spot(0.5f * Width + _scale * near * right, 0.5f * Height - _scale * near * raised, near);
+        return new Spot(_middleX + Scale * near * right, _middleY - Scale * near * raised, near);
     }
+
+    /// <summary>What is seen at a place of the picture as far away as the trunk: how far to the right of it, and how high.</summary>
+    public (float Across, float Up) Unproject(float x, float y) => ((x - _middleX) / Scale, (_middleY - y) / Scale / _tiltCos + 0.5f);
 
     /// <summary>The LED at a place of the picture, or null if there is none within reach. Of two close to each other the front one.</summary>
     public int? Find(LedMap map, float x, float y, float reach)
@@ -78,7 +90,7 @@ public sealed class TreeProjection
     public LedPosition Move(in LedPosition led, float x, float y)
     {
         float near = Project(led).Near, towards = Distance - Distance / near;
-        float right = (x - 0.5f * Width) / (_scale * near), raised = (0.5f * Height - y) / (_scale * near);
+        float right = (x - _middleX) / (Scale * near), raised = (_middleY - y) / (Scale * near);
         float up = raised * _tiltCos + towards * _tiltSin;
         towards = towards * _tiltCos - raised * _tiltSin;
         LedFlags flags = led.Flags & LedFlags.Off | LedFlags.ByHand;

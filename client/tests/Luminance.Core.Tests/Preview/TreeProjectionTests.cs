@@ -1,6 +1,7 @@
 using Luminance.Core.Mapping;
+using Luminance.Core.Preview;
 
-namespace Luminance.Core.Tests.Mapping;
+namespace Luminance.Core.Tests.Preview;
 
 public sealed class TreeProjectionTests
 {

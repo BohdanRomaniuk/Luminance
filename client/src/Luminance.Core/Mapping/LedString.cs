@@ -20,7 +20,7 @@ internal sealed class LedString
     private readonly Cone _cone;
     private readonly float _wire;            // the longest distance between two neighbours
 
-    /// <param name="measured">Places of the LEDs seen from two sides or more, null for the others.</param>
+    /// <param name="measured">Positions of the LEDs seen from two sides or more, null for the others.</param>
     /// <param name="sides">From how many sides each LED was seen.</param>
     /// <param name="rays">The lines of sight to each LED.</param>
     /// <param name="cone">The cone the string is wound round.</param>

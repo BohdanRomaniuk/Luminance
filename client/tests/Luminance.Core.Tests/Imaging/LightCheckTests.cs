@@ -34,8 +34,8 @@ public sealed class LightCheckTests
     [Theory]
     [InlineData(1)]
     [InlineData(-1)]
-    [InlineData(8)]
-    [InlineData(-8)]
+    [InlineData(30)]
+    [InlineData(-30)]
     public void The_window_of_a_room_does_not_go_on_because_a_hand_trembles(int pixels)
     {
         Photo dark = Room(windowEnds: 130);

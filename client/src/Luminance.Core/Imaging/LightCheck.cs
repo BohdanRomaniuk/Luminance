@@ -9,8 +9,9 @@ public static class LightCheck
     private const int Clearly = 50;          // steps of 255 between the photos that noise does not reach
     private const float Faint = 0.25f;       // of the light a pixel can take
     private const float Broad = 40f;         // burnt out pixels of one LED at the usual focal length
-    private const int Square = 8;            // pixels; so far at least a hand may move between two photos
-    private const int EnoughSquares = 8;     // that light up, about four LEDs
+    private const int Square = 16;           // pixels
+    private const int Around = 2;            // squares in each direction; so far a hand may move between two photos
+    private const int EnoughSquares = 5;     // that light up: more than some device in the room that blinks
 
     /// <summary>Whether something shines in a photo that was dark in the one before.</summary>
     /// <remarks>
@@ -35,9 +36,9 @@ public static class LightCheck
         {
             int limit = now[3 * (row * columns + column) + color] - Clearly;
             if (before[3 * (row * columns + column) + color] >= limit) return false;    // nearly always
-            for (int r = Math.Max(row - 1, 0); r <= Math.Min(row + 1, rows - 1); ++r)
+            for (int r = Math.Max(row - Around, 0); r <= Math.Min(row + Around, rows - 1); ++r)
             {
-                for (int c = Math.Max(column - 1, 0); c <= Math.Min(column + 1, columns - 1); ++c)
+                for (int c = Math.Max(column - Around, 0); c <= Math.Min(column + Around, columns - 1); ++c)
                 {
                     if (before[3 * (r * columns + c) + color] >= limit) return false;
                 }

@@ -114,7 +114,7 @@ public sealed class TremblingHandTests
     {
         using var controller = new DemoController(leds: 100);
         await using IScanLink link = await controller.StartScanAsync();
-        var camera = new DemoCamera(controller, new CameraSettings { Shake = 3f, Room = 0.02f }) { Delay = TimeSpan.FromMilliseconds(250) };
+        var camera = new DemoCamera(controller, new CameraSettings { Shake = 6f, Room = 0.02f }) { Delay = TimeSpan.FromMilliseconds(250) };
         var scanner = new Scanner(link, camera);
         await scanner.PrepareAsync();
         Assert.Equal(ViewQuality.Good, (await scanner.TakeViewAsync()).Reading.Quality);

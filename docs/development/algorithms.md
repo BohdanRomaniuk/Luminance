@@ -51,10 +51,12 @@ Every picture is then taken from the first frame that began at *since + offset* 
 
 A hand trembles, and lamps and windows then move in the picture. `LightCheck.Shines` must not take that
 for the light of the LEDs, because the offset would be too small and every photograph too early. It
-compares squares of 8 pixels, and a square counts only if it is clearly brighter than itself and its
-eight neighbours were in the dark. In 40 simulated rooms with a tremble of 2 pixels it is never mistaken,
-while a comparison pixel by pixel is so in 30. Something else may still light up at the wrong moment.
-An offset is therefore kept for the next views only if the photographs taken with it could be read.
+compares squares of 16 pixels. A square counts only if it is clearly brighter than every square within
+two steps of it was in the dark, so the phone may move by 32 pixels, or 1.3 degrees, between the two
+photographs. Five such squares are enough. In 96 simulated rooms with a tremble of 9 pixels this is never
+mistaken, whereas a comparison pixel by pixel fails in three quarters of all rooms already at 2 pixels.
+Something else may still light up at the wrong moment. An offset is therefore kept for the next views
+only if the photographs taken with it could be read.
 
 Every picture stays for at least 0.2 seconds (`LeastPerPicture`), for the safety of people with
 photosensitive epilepsy ([decision 9](decisions.md#9-how-fast-may-the-pictures-change)). The firmware

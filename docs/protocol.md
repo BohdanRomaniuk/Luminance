@@ -206,8 +206,8 @@ The numbers are written in the extended ternary Golay code. It consists of 729 w
 symbols, any two of which differ in at least six places. A word may therefore be read with one
 wrong and one missing symbol, or with three missing ones, and is still recognised without doubt
 (twice the errors plus the missing symbols must not exceed three). LED *i* receives word *i* of a
-fixed order in which every colour appears at least twice in each of the first 606 words. In code
-picture *k* the symbols are shifted by *k* modulo 3, so that a string with an exchanged colour order
+fixed order in which every colour appears at least twice in each of the first 606 words. Every code
+picture uses the three colours in an order of its own, so that a string with an exchanged colour order
 does not produce valid words for wrong numbers.
 
 The generation of the table is defined by `client/src/Luminance.Core/Code/GolayCode.cs`; its

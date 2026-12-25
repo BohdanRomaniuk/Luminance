@@ -24,9 +24,9 @@ public sealed class ScannerTests
         await using IScanLink link = await controller.StartScanAsync();
         var scanner = new Scanner(link, new DemoCamera(controller));
         await scanner.PrepareAsync();
-        await link.SetLevelsAsync(9, 7, 5);
         await scanner.ShowFoundAsync(new HashSet<int> { 0, 3 });
-        Assert.Equal([0, 7, 0, 9, 0, 0, 9, 0, 0, 0, 7, 0, 9, 0, 0], controller.ColorsAt(controller.Now));
+        Assert.Equal([20, 12, 20], scanner.Levels);
+        Assert.Equal([0, 12, 0, 20, 0, 0, 20, 0, 0, 0, 12, 0, 20, 0, 0], controller.ColorsAt(controller.Now));
     }
 
     [Fact]

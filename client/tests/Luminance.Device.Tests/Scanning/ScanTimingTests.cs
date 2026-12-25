@@ -73,6 +73,65 @@ public sealed class BusyNetworkTests : ScanTimingTests
     public Task Answers_that_arrive_late_do_no_harm() => CheckAsync(90, hiccups: 100, wifi: 250);
 }
 
+public sealed class SafetyTests
+{
+    /// <summary>Notes how long a picture had been on the LEDs when the next change was ordered.</summary>
+    private sealed class WatchedLink(IScanLink inner) : IScanLink
+    {
+        private readonly Stopwatch _shown = new();
+        private (int, int, int) _levels;
+        public List<TimeSpan> Lasted { get; } = [];
+        public int Leds => inner.Leds;
+        public int Pictures => inner.Pictures;
+        public int Level => inner.Level;
+        public Task LoadAsync(int picture, byte[] bits, CancellationToken cancel) => inner.LoadAsync(picture, bits, cancel);
+
+        public Task SetLevelsAsync(int red, int green, int blue, CancellationToken cancel)
+        {
+            if (_levels != (red, green, blue)) Note();
+            _levels = (red, green, blue);
+            return inner.SetLevelsAsync(red, green, blue, cancel);
+        }
+
+        public async Task<TimeSpan> ShowAsync(int picture, CancellationToken cancel)
+        {
+            Note();
+            TimeSpan since = await inner.ShowAsync(picture, cancel);
+            _shown.Restart();
+            return since;
+        }
+
+        public ValueTask DisposeAsync() => inner.DisposeAsync();
+
+        private void Note()
+        {
+            if (_shown.IsRunning) Lasted.Add(_shown.Elapsed);
+        }
+    }
+
+    [Fact]
+    public async Task The_lights_never_change_faster_than_five_times_a_second()
+    {
+        using var controller = new DemoController(leds: 60);
+        await using var link = new WatchedLink(await controller.StartScanAsync());
+        // The faster the phone, the less there is to wait for.
+        var scanner = new Scanner(link, new DemoCamera(controller) { Delay = TimeSpan.FromMilliseconds(40) });
+        await scanner.PrepareAsync();
+        await scanner.HoldAsync();
+        var found = new HashSet<int>();
+        for (int view = 0; view < 2; ++view)    // from the second one on the clocks are known, and little is waited for
+        {
+            await scanner.ShowFoundAsync(found);
+            found.UnionWith((await scanner.TakeViewAsync()).Reading.Leds.Keys);
+        }
+        await scanner.ShowFoundAsync(found);
+
+        Assert.True(link.Lasted.Count > 2 * ScanSeries.Pictures);
+        // A timer of the computer may end a few thousandths early.
+        Assert.All(link.Lasted, time => Assert.True(time > Scanner.LeastPerPicture - TimeSpan.FromMilliseconds(5), $"{time.TotalMilliseconds:F0} ms"));
+    }
+}
+
 public sealed class StoppedCameraTests
 {
     /// <summary>A camera that stops after some frames.</summary>

@@ -105,8 +105,8 @@ were written, so everything had to be testable on a computer.
 - **Choice:** at most five times a second (`Scanner.LeastPerPicture`), with a warning before the scan.
 - **Reason:** faster changes of large areas can be dangerous for people with photosensitive epilepsy.
 - **Reconsider** only downwards. The firmware has no limit of its own, so every client has to keep to
-  this one. The application itself may exceed it for a moment at the beginning of a view, when it
-  [compares the clocks](algorithms.md#2-matching-photographs-with-pictures).
+  this one. In the application a [single place](algorithms.md#2-matching-photographs-with-pictures)
+  sees to it.
 
 ### 10. Which photograph belongs to which picture?
 

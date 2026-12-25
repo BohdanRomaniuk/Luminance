@@ -56,6 +56,7 @@ public sealed class Scanner
     private readonly ScanSeries _series;
     private readonly Photo?[] _photos = new Photo?[ScanSeries.Pictures];
     private readonly float[] _levels;        // of red, green and blue
+    private readonly Stopwatch _shown = Stopwatch.StartNew();    // since the LEDs show what they show now
     private Photo? _dark, _lit, _whole;
 
     // Added to a time of the controller, gives the time of the camera from which on frames are good.
@@ -117,7 +118,7 @@ public sealed class Scanner
     /// To be called at least every half minute while no view is taken: otherwise the controller believes that
     /// the phone has gone away, and shows its effect again.
     /// </summary>
-    public Task HoldAsync(CancellationToken cancel = default) => SetLevelsAsync(cancel);
+    public Task HoldAsync(CancellationToken cancel = default) => SendLevelsAsync(cancel);
 
     /// <summary>
     /// Between two views: the LEDs found so far light up green, those that are missing red. So
@@ -129,7 +130,7 @@ public sealed class Scanner
         for (int led = 0; led < _series.Leds; ++led)
             bits[led >> 2] |= (byte)((int)(found.Contains(led) ? ScanColor.Green : ScanColor.Red) << ((led & 3) * 2));
         await _link.LoadAsync(FoundPicture, bits, cancel).ConfigureAwait(false);
-        await _link.ShowAsync(FoundPicture, cancel).ConfigureAwait(false);
+        await ShowAsync(FoundPicture, cancel).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -139,7 +140,6 @@ public sealed class Scanner
     /// <returns>The part of the photos with the tree.</returns>
     private async Task<PhotoArea> AdjustAsync(CancellationToken cancel)
     {
-        await SetLevelsAsync(cancel).ConfigureAwait(false);
         await CompareClocksAsync(cancel).ConfigureAwait(false);
 
         bool isRed = true;    // the photo that is there already
@@ -161,12 +161,26 @@ public sealed class Scanner
                 right[color] = factor == 1f || MathF.Round(next) == MathF.Round(level);
                 _levels[color] = next;
             }
-            await SetLevelsAsync(cancel).ConfigureAwait(false);
         }
         return LightCheck.AreaOfTree(_dark!, _lit!);
     }
 
-    private Task SetLevelsAsync(CancellationToken cancel) => _link.SetLevelsAsync(Levels[0], Levels[1], Levels[2], cancel);
+    private Task SendLevelsAsync(CancellationToken cancel) => _link.SetLevelsAsync(Levels[0], Levels[1], Levels[2], cancel);
+
+    /// <summary>
+    /// Shows a picture, but not before the LEDs have shown the last one for <see cref="LeastPerPicture"/>. Every change
+    /// passes through here, that of the brightness too: it arrives together with the next picture.
+    /// </summary>
+    /// <returns>Since when the LEDs show the picture, by the clock of the controller.</returns>
+    private async Task<TimeSpan> ShowAsync(int picture, CancellationToken cancel)
+    {
+        TimeSpan left = LeastPerPicture - _shown.Elapsed;
+        if (left > TimeSpan.Zero) await Task.Delay(left, cancel).ConfigureAwait(false);
+        await SendLevelsAsync(cancel).ConfigureAwait(false);
+        TimeSpan since = await _link.ShowAsync(picture, cancel).ConfigureAwait(false);
+        _shown.Restart();
+        return since;
+    }
 
     /// <summary>
     /// Switches from darkness to red and watches in which frame the light arrives. If it arrives in none, the LEDs
@@ -176,12 +190,12 @@ public sealed class Scanner
     {
         while (true)
         {
-            TimeSpan since = await _link.ShowAsync((int)ScanColor.Dark, cancel).ConfigureAwait(false);
+            TimeSpan since = await ShowAsync((int)ScanColor.Dark, cancel).ConfigureAwait(false);
             if (_offset is null) await Task.Delay(Settling, cancel).ConfigureAwait(false);
             CameraFrame frame = await NextAsync(_offset is { } known ? since + known : TimeSpan.MinValue, _dark, cancel).ConfigureAwait(false);
             _dark = frame.Photo;
 
-            since = await _link.ShowAsync((int)ScanColor.Red, cancel).ConfigureAwait(false);
+            since = await ShowAsync((int)ScanColor.Red, cancel).ConfigureAwait(false);
             var watch = Stopwatch.StartNew();
             while (watch.Elapsed < LongestDelay)
             {
@@ -199,18 +213,14 @@ public sealed class Scanner
             }
             if (_levels.All(level => level >= _link.Level)) throw new NoLightException();
             for (int color = 0; color < 3; ++color) _levels[color] = Math.Min(_levels[color] * 4f, _link.Level);
-            await SetLevelsAsync(cancel).ConfigureAwait(false);
         }
     }
 
     /// <summary>Shows a picture and takes a photo of it.</summary>
     private async Task<Photo> TakeAsync(int picture, Photo? reuse, CancellationToken cancel)
     {
-        TimeSpan since = await _link.ShowAsync(picture, cancel).ConfigureAwait(false);
-        var watch = Stopwatch.StartNew();
-        CameraFrame frame = await NextAsync(since + _offset!.Value, reuse, cancel).ConfigureAwait(false);
-        if (watch.Elapsed < LeastPerPicture) await Task.Delay(LeastPerPicture - watch.Elapsed, cancel).ConfigureAwait(false);
-        return frame.Photo;
+        TimeSpan since = await ShowAsync(picture, cancel).ConfigureAwait(false);
+        return (await NextAsync(since + _offset!.Value, reuse, cancel).ConfigureAwait(false)).Photo;
     }
 
     private async Task<CameraFrame> NextAsync(TimeSpan from, Photo? reuse, CancellationToken cancel)

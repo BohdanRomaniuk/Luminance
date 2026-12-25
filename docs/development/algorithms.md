@@ -49,10 +49,11 @@ arrived, so the frame after it counts. Its time minus that of the controller is 
 frame can only make the offset too large, never too small; so the least offset of all views is kept.
 Every picture is then taken from the first frame that began at *since + offset* or later.
 
-Each picture taken with `TakeAsync` lasts at least 0.2 seconds (`LeastPerPicture`), for the safety of
-people with photosensitive epilepsy ([decision 9](decisions.md#9-how-fast-may-the-pictures-change)). The
-dark and the first red picture, with which the clocks are compared, may be shorter. The firmware
-enforces no limit.
+Every picture stays for at least 0.2 seconds (`LeastPerPicture`), for the safety of people with
+photosensitive epilepsy ([decision 9](decisions.md#9-how-fast-may-the-pictures-change)). The firmware
+enforces no limit. Every change of the LEDs therefore passes through `ShowAsync` of the scanner, which
+waits until the time is over and sends a new brightness only together with the next picture
+(`SafetyTests`).
 
 The exposure of the camera is fixed, so the brightness of the LEDs is adapted to it, separately for each
 colour (`AdjustAsync`). It begins at 20 of 255, for green at 12, because green looks brighter to a

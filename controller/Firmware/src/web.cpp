@@ -72,22 +72,59 @@ constexpr int32_t kApiVersion = 1;
 constexpr time_t kEarliestValidTime = 1700000000;  // before this the clock has not been set
 
 // The library's server deals with one connection at a time and waits five seconds for one that
-// says nothing. Browsers like to open such connections in advance, and everybody else would
-// have to wait. Here a silent one gives way as soon as somebody else is at the door.
+// says nothing. Browsers like to open such connections in advance, and on a weak Wi-Fi a request
+// can be late, so everybody else would have to wait. Here a silent one steps aside until it speaks.
 class Server : public WebServer {
  public:
-  Server() : WebServer(80) {}
+  Server() : WebServer(kPort) { _server = NetworkServer(kPort, kQueue); }
   void poll() {
-    if (_currentStatus == HC_WAIT_READ && millis() - _statusChange > kPatienceMs && !_currentClient.available() &&
-        _server.hasClient()) {
-      _currentClient.stop();
-      _currentStatus = HC_NONE;
-    }
+    if (_currentStatus == HC_WAIT_READ && !_currentClient.available()) stepAside();
+    if (_currentStatus == HC_NONE) callIn();
     handleClient();
   }
 
  private:
-  static constexpr uint32_t kPatienceMs = 150;
+  struct Silent {
+    NetworkClient client;
+    uint32_t since = 0;
+  };
+  static constexpr uint16_t kPort = 80;
+  // A browser opens up to six connections at once. The library lets only four wait at the door,
+  // and the others would try again after a second. More than six the network library cannot hold.
+  static constexpr uint8_t kQueue = 6;
+  static constexpr uint32_t kLongestSilenceMs = 5000;
+  Silent aside_[4];
+
+  // The present one makes room. If no place is free, the one that has waited longest has to go.
+  void stepAside() {
+    Silent* place = aside_;
+    for (Silent& s : aside_) {
+      if (!s.client.connected()) {
+        place = &s;
+        break;
+      }
+      if (int32_t(s.since - place->since) < 0) place = &s;
+    }
+    place->client.stop();
+    place->client = _currentClient;
+    place->since = _statusChange;
+    closeClient();
+    _currentStatus = HC_NONE;
+  }
+
+  // Whoever has begun to speak meanwhile is next.
+  void callIn() {
+    for (Silent& s : aside_) {
+      if (s.client.available()) {
+        _currentClient = s.client;
+        _currentStatus = HC_WAIT_READ;
+        _statusChange = millis();
+        s.client = NetworkClient();
+        return;
+      }
+      if (!s.client.connected() || millis() - s.since > kLongestSilenceMs) s.client.stop();
+    }
+  }
 };
 
 Server server;

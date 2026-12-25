@@ -91,6 +91,7 @@ summary{cursor:pointer;margin:10px 0}
 <h2 data-t>Effect</h2>
 <label><span data-t>Effect</span><select id="effect" onchange="chooseEffect(this.value)"></select></label>
 <div id="params"></div>
+<input id="photo" type="file" accept="image/*" onchange="addFilm(this)" hidden>
 <div class="row"><button class="plain" data-t onclick="resetEffect()">Back to the original values</button></div>
 </section>
 
@@ -280,7 +281,7 @@ async function call(path, body, method) {
   const file = body instanceof FormData;
   const options = !body && !method ? {cache: 'no-store'} : {method: method || 'POST', headers: HEAD, body: file || !body ? body : new URLSearchParams(body)};
   if (AbortSignal.timeout) options.signal = AbortSignal.timeout(file ? 30000 : 8000);  // not known to old browsers
-  const response = await fetch(path, options);
+  const response = await fetch(path, options).catch(() => { throw new Error(t('No answer from the controller…')); });
   if (!response.ok) throw new Error(t(await response.text()) || t('Error {0}', response.status));
   return response.json();
 }
@@ -457,6 +458,9 @@ function resetEffect() {
 // ---- own pictures ----
 // The controller has a number of places for them, and shows an example for a place that is empty.
 const thumbs = {};  // small pictures by the number the controller gives them
+let adding = false;  // a picture is on its way
+const taken = slot => films.films.some(f => f.slot === slot);
+const free = () => [...Array(films.slots).keys()].find(slot => !taken(slot));
 
 function buildFilms(parent, param) {
   const strip = document.createElement('div');
@@ -471,16 +475,10 @@ function buildFilms(parent, param) {
     strip.append(b);
     return b;
   };
-  const taken = slot => films.films.some(f => f.slot === slot);
-  const free = [...Array(films.slots).keys()].find(slot => !taken(slot));
   for (const f of films.films) thumbnail(f, add('', 'Picture', () => chooseFilm(f.slot), f.slot === param.value));
-  if (free !== undefined) {
-    add('\u26C4', 'Example', () => chooseFilm(free), !taken(param.value));
-    const file = document.createElement('input');
-    file.type = 'file';
-    file.accept = 'image/*';
-    const plus = add('+', 'Add a picture', () => file.click());
-    file.onchange = () => { if (file.files[0]) { plus.disabled = true; plus.textContent = '\u2026'; addFilm(file.files[0], free); } };
+  if (free() !== undefined) {
+    add('\u26C4', 'Example', () => chooseFilm(free()), !taken(param.value));
+    add(adding ? '\u2026' : '+', 'Add a picture', () => $('photo').click()).disabled = adding;
   }
   if (taken(param.value)) {
     const row = document.createElement('div'), b = document.createElement('button');
@@ -527,21 +525,31 @@ function chooseFilm(slot) {
   buildParams();
 }
 
-async function addFilm(file, slot) {
+async function addFilm(input) {
+  const photo = input.files[0], slot = free();
+  input.value = '';  // so that the same photo can be chosen again
+  if (!photo || adding || slot === undefined) return;
+  adding = true;
+  buildParams();
   try {
-    const data = new FormData();
-    data.append('film', new Blob([filmFile(filmPoints(await smallPicture(file)))]));
+    const file = filmFile(filmPoints(await smallPicture(photo))), id = new DataView(file.buffer).getUint32(12, true), data = new FormData();
+    data.append('film', new Blob([file]));
     await call('/api/film?slot=' + slot, data);
-    films = await call('/api/films');
-    chooseFilm(slot);
+    films.films = [...films.films.filter(f => f.slot !== slot), {slot, id}].sort((a, b) => a.slot - b.slot);
+    thumbs[id] = drawFilm(file.buffer).toDataURL();
     toast(t('Saved'));
-  } catch (e) { toast(e.message, true); buildParams(); }
+  } catch (e) { toast(e.message, true); }
+  adding = false;
+  if (taken(slot)) chooseFilm(slot); else buildParams();
 }
 
 async function deleteFilm(slot) {
   if (!confirm(t('Delete this picture?'))) return;
-  await call('/api/film?slot=' + slot, undefined, 'DELETE').then(() => toast(t('Saved'))).catch(e => toast(e.message, true));
-  films = await call('/api/films').catch(() => films);
+  try {
+    await call('/api/film?slot=' + slot, undefined, 'DELETE');
+    films.films = films.films.filter(f => f.slot !== slot);
+    toast(t('Saved'));
+  } catch (e) { toast(e.message, true); }
   buildParams();
 }
 

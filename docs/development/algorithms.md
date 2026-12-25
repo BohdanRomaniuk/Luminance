@@ -129,9 +129,10 @@ becomes strict step by step; at first only the cameras move, then the LEDs as we
 measures how exact the observations really were (`Roughness`, 1 to 8), because branches move and lenses
 distort, and repeats the last step with this measure.
 
-The first view is the front of the map. A single view is not solved, because it does not say how thick
-the tree is; the first guess remains, and the depth is marked as guessed. For four views the tests
-demand a typical error below 1.5 % of the height and below 8 % for 90 % of the LEDs.
+The first view is the front of the map. If that view was left out, the front is found from the next one
+and the turn that the phone measured between them. A single view is not solved, because it does not say
+how thick the tree is; the first guess remains, and the depth is marked as guessed. For four views the
+tests demand a typical error below 1.5 % of the height and below 8 % for 90 % of the LEDs.
 
 ## 5. The string, and LEDs nobody has seen
 

@@ -61,9 +61,11 @@ public static class MapBuilder
             usable.RemoveAt(wrong.View);
         }
 
-        // The first view is the front: turn everything until the phone stood in the direction of z.
-        Vector3 front = solver.CameraPlace(0);
-        var turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -MathF.Atan2(front.X, front.Z));
+        // The first view is the front: turn everything until the phone stood in the direction of z. If that view was left
+        // out, the phone itself knows roughly how far it was from there to the next one.
+        Vector3 place = solver.CameraPlace(0);
+        float way = usable[0].View.Viewpoint.Turn - views[0].Viewpoint.Turn ?? 0f;
+        var turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Tau * way - MathF.Atan2(place.X, place.Z));
 
         var measured = new Vector3?[leds];
         var sides = new int[leds];

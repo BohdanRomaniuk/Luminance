@@ -24,8 +24,8 @@ public sealed record Viewpoint(float Focal)
     public Vector3? Up { get; init; }
 
     /// <summary>
-    /// Where the phone stood round the tree in turns, measured from the first view; positive to the right.
-    /// Only a help for the start of the calculation; null if unknown.
+    /// How far round the tree the phone stood by its own sensors, in turns; positive to the right. Only the difference
+    /// between two views means something. A help for the start of the calculation; null if unknown.
     /// </summary>
     public float? Turn { get; init; }
 

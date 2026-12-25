@@ -101,6 +101,21 @@ public class MapBuilderTests
     }
 
     [Fact]
+    public void FrontStaysWhereTheFirstViewWasTaken()
+    {
+        // Somebody moves the tree after the first view. That view is left out, but its side is still the front for the user.
+        VirtualTree before = VirtualTree.Create(Leds, 7), tree = VirtualTree.Create(Leds, 6);
+        MapResult result = MapBuilder.Build(Leds, [From(before, 0f, 1), From(tree, 0.2f, 2), From(tree, 0.45f, 3), From(tree, 0.7f, 4)], 1);
+        Assert.Null(result.Places[0]);
+        Assert.Equal(0.2f, result.Places[1]!.Value.Turn, 0.01f);
+        Assert.True(Errors(result.Map, tree, 0f)[Leds / 2] < 0.015f);
+
+        // The sensors of the phone count from anywhere.
+        static ScannedView From(VirtualTree tree, float turn, int seed) =>
+            Scene.Perfect(tree, turn, seed) is var view ? view with { Viewpoint = view.Viewpoint with { Turn = 2.9f + turn } } : null!;
+    }
+
+    [Fact]
     public void ReflectionBelowTheTreeDoesNotBendTheMap()
     {
         VirtualTree tree = VirtualTree.Create(Leds, 8);

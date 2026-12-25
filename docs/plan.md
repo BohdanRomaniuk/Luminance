@@ -133,7 +133,7 @@ used instead.
 | Logic of the firmware | Tests on the computer | All 75 tests pass |
 | Firmware except for Wi-Fi and LED signal | Run in the ESP32 emulator of Espressif, which has neither; requests, scan, own pictures, updates, a power cut and the web page | All 114 checks of the requests and all 68 checks of the page pass |
 | Joining the home network | The firmware ran in the emulator with its real Wi-Fi code. Only the driver of the radio was replaced, by a routine that imitates six routers, three of them with the name of the home network | The controller joins the strongest of the three, changes to the next one when it disappears, and returns by itself after a restart and after a loss of the network. It recognises a wrong password and an unknown name. After four minutes without the home network it opens its own, protected network, and closes it when the home network is back |
-| Colour code, geometry, effects, own pictures, preview | Tests with simulated trees and photographs | All 136 tests pass |
+| Colour code, geometry, effects, own pictures, preview | Tests with simulated trees and photographs | All 137 tests pass |
 | Connection and scan | Tests with a slow phone, a slow network, a lost connection and a silent camera | All 66 tests pass |
 | Pages of the application | Tests of their behaviour | All 51 tests pass |
 | Application on a phone | A virtual phone with Android 11. The simulated tree was scanned from two sides, single LEDs were corrected, and effects, colours, texts and settings were changed. Pictures were drawn with the finger and made from a photograph and an animated GIF. The pages were viewed in English and Ukrainian | Works |

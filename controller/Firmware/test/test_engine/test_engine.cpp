@@ -223,6 +223,54 @@ void test_params_are_limited() {
   TEST_ASSERT_EQUAL_INT32(0, engine.params(EffectId::Solid).value[7]);
 }
 
+void test_a_film_is_asked_for_only_while_it_shows() {
+  fresh();
+  solid(0x202020);
+  run(3000);
+  TEST_ASSERT_EQUAL_INT8(-1, engine.filmWanted());
+  engine.setParam(EffectId::Film, kFilmSlotParam, 5);
+  TEST_ASSERT_EQUAL_INT8(-1, engine.filmWanted());
+  change(Setting::Effect, int32_t(EffectId::Film));
+  TEST_ASSERT_EQUAL_INT8(5, engine.filmWanted());
+  engine.setParam(EffectId::Film, 2, 0);  // a black ground
+  run(3000);
+  TEST_ASSERT_EQUAL_UINT32(0, light());  // the file has not been read yet
+  engine.setFilm(Film(kSampleFilm));
+  run(100);
+  TEST_ASSERT_TRUE(light() > 1000);
+  solid(0x202020);
+  run(100);
+  TEST_ASSERT_EQUAL_INT8(5, engine.filmWanted());  // still needed for blending into the next effect
+  run(3000);
+  TEST_ASSERT_EQUAL_INT8(-1, engine.filmWanted());
+}
+
+void test_a_drawing_stands_in_front_for_a_while() {
+  fresh();
+  engine.setParam(EffectId::Film, 2, 0);
+  change(Setting::Effect, int32_t(EffectId::Film));
+  run(3000);
+  TEST_ASSERT_EQUAL_INT8(0, engine.filmWanted());
+  TEST_ASSERT_EQUAL_UINT32(0, light());
+  engine.showDrawing(Film(kSampleFilm), now, 2000);
+  TEST_ASSERT_EQUAL_INT8(-1, engine.filmWanted());  // the memory is needed for the drawing
+  run(100);
+  TEST_ASSERT_TRUE(engine.state().overlay == Overlay::Drawing);
+  TEST_ASSERT_TRUE(light() > 1000);
+  uint8_t before[sizeof rgb];
+  std::memcpy(before, rgb, sizeof rgb);
+  for (int i = 0; i < 9; ++i) {  // drawn again and again: the snowman lifts his hat all the same
+    run(200);
+    engine.showDrawing(Film(kSampleFilm), now, 2000);
+  }
+  run(100);
+  TEST_ASSERT_TRUE(std::memcmp(before, rgb, sizeof rgb) != 0);
+  run(2000);
+  TEST_ASSERT_TRUE(engine.state().overlay == Overlay::None);
+  TEST_ASSERT_EQUAL_INT8(0, engine.filmWanted());
+  TEST_ASSERT_EQUAL_UINT32(0, light());
+}
+
 }  // namespace
 
 void setUp() {}
@@ -241,5 +289,7 @@ int main() {
   RUN_TEST(test_band_rises);
   RUN_TEST(test_text_is_cut_between_letters);
   RUN_TEST(test_params_are_limited);
+  RUN_TEST(test_a_film_is_asked_for_only_while_it_shows);
+  RUN_TEST(test_a_drawing_stands_in_front_for_a_while);
   return UNITY_END();
 }

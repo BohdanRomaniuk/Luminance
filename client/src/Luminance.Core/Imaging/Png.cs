@@ -11,12 +11,6 @@ public static class Png
 {
     private const int Pixel = 3;
     private static readonly byte[] Signature = [0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A];
-    private static readonly uint[] CrcTable = [.. Enumerable.Range(0, 256).Select(i =>
-    {
-        uint c = (uint)i;
-        for (int bit = 0; bit < 8; ++bit) c = (c & 1) != 0 ? (c >> 1) ^ 0xedb88320 : c >> 1;
-        return c;
-    })];
 
     public static void Write(Photo photo, Stream to)
     {
@@ -113,10 +107,7 @@ public static class Png
         to.Write(number);
         to.Write(kind);
         to.Write(data);
-        uint crc = uint.MaxValue;
-        foreach (byte b in kind) crc = CrcTable[(crc ^ b) & 255] ^ (crc >> 8);
-        foreach (byte b in data) crc = CrcTable[(crc ^ b) & 255] ^ (crc >> 8);
-        BinaryPrimitives.WriteUInt32BigEndian(number, ~crc);
+        BinaryPrimitives.WriteUInt32BigEndian(number, Crc32.Of(kind, data));
         to.Write(number);
     }
 }

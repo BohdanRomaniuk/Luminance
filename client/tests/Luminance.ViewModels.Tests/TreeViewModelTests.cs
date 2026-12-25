@@ -40,7 +40,7 @@ public sealed class TreeViewModelTests
         Assert.True(_tree.HasAnswered);
         Assert.Equal((true, true, 50.0, "Candy cane", "Demo"), (_tree.IsOnline, _tree.IsOn, _tree.Brightness, _tree.State, _tree.Name));
         Assert.Equal(["Colours", "Turning", "Moving", "Nature", "Sparkle", "Pictures"], _tree.Groups.Select(g => g.Name));
-        Assert.Equal(22, _tree.Groups.Sum(g => g.Effects.Count));
+        Assert.Equal(23, _tree.Groups.Sum(g => g.Effects.Count));
         Assert.Equal("candycane", _tree.Current?.Key);
         Assert.True(Item("candycane").IsCurrent);
         Assert.True(Item("solid").IsFavourite);

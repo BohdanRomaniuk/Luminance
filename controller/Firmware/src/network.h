@@ -37,6 +37,9 @@ void setTimeZone(const String& rule);
 // The time from a phone, for houses without internet. Ignored once the internet has answered.
 void setTime(int64_t utc);
 
+// One of the user's own pictures has been stored or deleted; it may be the one that is shown.
+void filmChanged();
+
 // Restart in about a second, leaving time to answer the request.
 void restartSoon();
 

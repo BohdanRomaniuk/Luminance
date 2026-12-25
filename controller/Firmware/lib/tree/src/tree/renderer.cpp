@@ -19,6 +19,7 @@ FrameInfo frameOf(const LedMap& map, const Look& look) {
   frame.map = &map;
   frame.param = look.param;
   frame.text = look.text;
+  frame.film = look.film;
   return frame;
 }
 

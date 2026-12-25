@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include "tree/color.h"
+#include "tree/film.h"
 #include "tree/font.h"
 #include "tree/led_map.h"
 #include "tree/palettes.h"
@@ -34,6 +35,7 @@ enum class EffectId : uint8_t {
   Fireworks,      // rockets bursting into spheres
   Picture,        // a simple picture on the front, round the tree or turning
   Text,           // a text running over the tree
+  Film,           // a picture of the user's own, still or moving
   Count
 };
 constexpr uint8_t kEffectCount = uint8_t(EffectId::Count);
@@ -97,7 +99,11 @@ struct FrameInfo {
   const LedMap* map = nullptr;  // the whole tree
   const int32_t* param = nullptr;
   const char* text = "";        // for the running text
+  const Film* film = nullptr;   // the user's own picture; without one its place stays ground
 };
+
+// Which of the stored films the effect Film shows: the number of that parameter.
+constexpr uint8_t kFilmSlotParam = 1;
 
 // What an effect works out once per picture instead of once per LED. It follows from
 // FrameInfo alone. There is no history: any picture can be drawn on its own, on the
@@ -119,6 +125,7 @@ struct Scene {
   uint8_t sides = 0;       // of a flat picture: from where it can be seen, and how far it has been
   float turned = 0.0f;     // turned round the trunk, in turns
   float turnedCos = 1.0f, turnedSin = 0.0f;
+  Film::Moment moment;     // of a film
   uint16_t columns = 0;    // of the running text
   uint8_t column[kMaxTextColumns];
 };

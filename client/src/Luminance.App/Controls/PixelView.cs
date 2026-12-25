@@ -13,7 +13,9 @@ public enum TouchPhase
 
 /// <param name="First">Place of the first finger in units of the layout.</param>
 /// <param name="Second">Of the second one, if there is one.</param>
-public readonly record struct PixelTouch(TouchPhase Phase, Point First, Point? Second = null);
+/// <param name="Before">Where the first finger has been since the last report: the phone looks for it more often than it
+/// draws the page.</param>
+public readonly record struct PixelTouch(TouchPhase Phase, Point First, Point? Second = null, IReadOnlyList<Point>? Before = null);
 
 public enum TouchUse
 {

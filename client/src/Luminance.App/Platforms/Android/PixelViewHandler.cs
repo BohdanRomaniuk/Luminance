@@ -125,6 +125,9 @@ internal sealed class PixelSurface(Context context, PixelView view) : Android.Vi
             if (first is null) first = place;
             else second ??= place;
         }
-        view.OnTouch(new PixelTouch(phase, first ?? default, second));
+        IReadOnlyList<Point>? before = phase != TouchPhase.Move || e.HistorySize == 0
+            ? null
+            : [.. Enumerable.Range(0, e.HistorySize).Select(h => new Point(e.GetHistoricalX(0, h) / _density, e.GetHistoricalY(0, h) / _density))];
+        view.OnTouch(new PixelTouch(phase, first ?? default, second, before));
     }
 }

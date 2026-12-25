@@ -12,6 +12,7 @@ struct Look {
   EffectId effect = EffectId::Solid;
   const int32_t* param = nullptr;
   const char* text = "";
+  const Film* film = nullptr;
   float t = 0.0f;           // its effect clock
   uint32_t seed = 0;
   float brightness = 0.0f;  // 0..1

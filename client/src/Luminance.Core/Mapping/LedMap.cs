@@ -214,18 +214,5 @@ public sealed class LedMap
 
     private static short Coordinate(float value) => (short)Math.Clamp(MathF.Round(value * Unit), short.MinValue, short.MaxValue);
 
-    private static uint Checksum(ReadOnlySpan<byte> file)
-    {
-        uint crc = uint.MaxValue;
-        foreach (byte b in file[..28]) crc = Step(crc, b);
-        foreach (byte b in file[HeaderSize..]) crc = Step(crc, b);
-        return ~crc;
-
-        static uint Step(uint crc, byte value)
-        {
-            crc ^= value;
-            for (int bit = 0; bit < 8; ++bit) crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xedb88320 : crc >> 1;
-            return crc;
-        }
-    }
+    private static uint Checksum(ReadOnlySpan<byte> file) => Crc32.Of(file[..28], file[HeaderSize..]);
 }

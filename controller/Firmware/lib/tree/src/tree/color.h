@@ -12,6 +12,8 @@ struct Color {
 
 inline Color scale(Color c, float k) { return {c.r * k, c.g * k, c.b * k}; }
 
+inline float mix(float a, float b, float t) { return a + (b - a) * t; }
+
 inline Color mix(Color a, Color b, float t) {
   return {a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t};
 }

@@ -1,5 +1,6 @@
 using System.Text;
 using Luminance.Core.Effects;
+using Luminance.Core.Films;
 using Luminance.Core.Mapping;
 using static Luminance.Device.Tests.FakeServer;
 
@@ -107,6 +108,59 @@ public sealed class HttpControllerTests : IDisposable
         Assert.StartsWith("multipart/form-data", _server.Requests[1].ContentType);
         LedMap? back = await _controller.GetMapAsync();
         Assert.Equal(map.ToFile(), back?.ToFile());
+    }
+
+    [Fact]
+    public async Task Own_pictures_travel_as_files_and_come_back()
+    {
+        var stored = new Dictionary<string, byte[]>();
+        _server.Answer = request =>
+        {
+            switch (request.Method)
+            {
+                case "GET":
+                    return stored.TryGetValue(request.Path, out byte[]? file) ? new Reply(200, "application/octet-stream", file) : Reply.Error(404, "There is no picture in this place.");
+                case "DELETE":
+                    stored.Remove(request.Path);
+                    return Reply.Ok;
+                default:
+                    int start = request.Body.AsSpan().IndexOf("LFLM"u8);
+                    stored[request.Path] = request.Body[start..(start + Film.Sample.ToFile().Length)];
+                    return Reply.Ok;
+            }
+        };
+
+        Assert.Null(await _controller.GetFilmAsync(3));
+        await _controller.SendFilmAsync(3, Film.Sample);
+        Assert.Equal(Film.Sample.Id, (await _controller.GetFilmAsync(3))?.Id);
+        await _controller.ShowDrawingAsync(Film.Sample, 20);
+        await _controller.DeleteFilmAsync(3);
+        Assert.Null(await _controller.GetFilmAsync(3));
+
+        Assert.Equal(["GET /api/film?slot=3", "POST /api/film?slot=3", "GET /api/film?slot=3", "POST /api/drawing?seconds=20", "DELETE /api/film?slot=3", "GET /api/film?slot=3"],
+            _server.Requests.Select(r => $"{r.Method} {r.Path}"));
+        Assert.All(_server.Requests.Where(r => r.Method != "GET"), r => Assert.Equal("luminance", r.Header));
+    }
+
+    [Fact]
+    public async Task The_list_of_own_pictures_of_the_firmware_is_understood()
+    {
+        _server.Answer = _ => Reply.Sample("films");
+        FilmList list = await _controller.GetFilmsAsync();
+        Assert.Equal(Film.Slots, list.Slots);
+        Assert.Equal([1, 4], list.Films.Select(f => f.Slot));
+        Film sample = Film.Sample;
+        Assert.Equal(new FilmEntry(4, sample.Id, sample.ToFile().Length, sample.Width, sample.Height, sample.Frames.Count), list.Films[1]);
+    }
+
+    [Fact]
+    public async Task A_damaged_picture_is_no_picture()
+    {
+        byte[] file = Film.Sample.ToFile();
+        file[100] ^= 1;
+        _server.Answer = _ => new Reply(200, "application/octet-stream", file);
+        var e = await Assert.ThrowsAsync<ControllerException>(() => _controller.GetFilmAsync(0));
+        Assert.Equal(ControllerProblem.NotUnderstood, e.Problem);
     }
 
     [Fact]

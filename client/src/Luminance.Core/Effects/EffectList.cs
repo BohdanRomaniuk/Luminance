@@ -1,3 +1,4 @@
+using Luminance.Core.Films;
 using static Luminance.Core.Effects.ParamKind;
 
 namespace Luminance.Core.Effects;
@@ -79,5 +80,8 @@ internal static class EffectList
         new("text", "Text", "Pictures", 2, f => new RunningText(f), Speed(), Color("color", "Colour", 0xFFB43C),
             Color("ground", "Ground", 0x080008), Percent("size", "Size", 20, 90, 40), Percent("height", "Height", 0, 100, 26),
             Choice("sides", "Seen from", Sides)),
+        new("film", "Own pictures", "Pictures", 2, f => new OwnPicture(f), Speed(), Range("film", "Picture", 0, Film.Slots - 1, 0),
+            Color("ground", "Ground", 0x080204), Percent("size", "Size", 20, 100, 46), Percent("height", "Height", 0, 100, 27),
+            Percent("soft", "Softness", 0, 100, 50), Choice("sides", "Seen from", Sides)),
     ];
 }

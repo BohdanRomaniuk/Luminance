@@ -17,6 +17,7 @@ enum class Overlay : uint8_t {
   Locate,    // one LED bright, all others almost dark: where is number n?
   Identify,  // all LEDs breathe in white: which of several trees is this one?
   Order,     // first LED red, second green, third blue, last one white: colour order and number of LEDs
+  Drawing,   // the picture that is just being drawn in the app, laid on the tree like the stored ones
 };
 
 struct EngineInput {
@@ -50,6 +51,11 @@ class Engine {
   const char* text() const { return text_; }
   void setText(const char* text);
 
+  // The user's own pictures are in files. The engine says which one it needs now (-1: none), and is
+  // given it as soon as it has been read; until then its place stays ground.
+  int8_t filmWanted() const;
+  void setFilm(const Film& film) { film_ = film; }
+
   // The positions of the LEDs. guessMap() is used while there is no scan.
   const LedMap& map() const { return map_; }
   void guessMap() { map_.guess(uint16_t(settings_.get(Setting::Leds)), uint8_t(settings_.get(Setting::Windings))); }
@@ -58,6 +64,7 @@ class Engine {
   }
 
   void showOverlay(Overlay overlay, uint16_t led, uint32_t nowMs, uint32_t forMs);
+  void showDrawing(const Film& drawing, uint32_t nowMs, uint32_t forMs);
 
   // Timer and favourites. Returns true if this changed a setting (on, effect) that has to be stored.
   bool tick(const EngineInput& input);
@@ -82,6 +89,7 @@ class Engine {
   Settings settings_;
   ParamValues params_[kEffectCount];
   char text_[kMaxTextBytes] = "";
+  Film film_;
   LedMap map_;
   Renderer renderer_;
   PowerLimiter power_;
@@ -97,6 +105,8 @@ class Engine {
   Overlay overlay_ = Overlay::None;
   uint16_t overlayLed_ = 0;
   uint32_t overlayStartMs_ = 0, overlayForMs_ = 0;
+  Film drawing_;
+  Running drawingRun_;
 
   uint32_t shownSinceMs_ = 0;  // for the favourites
   int8_t timerWants_ = -1;     // what the clock asked for last: 0 off, 1 on, -1 not known

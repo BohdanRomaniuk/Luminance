@@ -1,3 +1,4 @@
+using Luminance.Core.Films;
 using Luminance.Core.Mapping;
 
 namespace Luminance.Core.Effects;
@@ -23,7 +24,23 @@ public sealed class EffectPlayer
     /// <summary>In the order of <see cref="Effect.Params"/>.</summary>
     public int[] Values { get; }
     public string Text { get; set; } = "";
+
+    /// <summary>The user's own picture, for the effect that shows it.</summary>
+    public Film? Film { get; set; }
     public uint Seed { get; }
+
+    /// <summary>A value by the key of its parameter; 0 if the effect has no such parameter.</summary>
+    public int this[string key]
+    {
+        get
+        {
+            for (int i = 0; i < Values.Length; ++i)
+            {
+                if (Effect.Params[i].Key == key) return Values[i];
+            }
+            return 0;
+        }
+    }
 
     /// <summary>Sets a value by the key of its parameter; held within its limits. Unknown keys are ignored.</summary>
     public void Set(string key, int value)
@@ -42,6 +59,6 @@ public sealed class EffectPlayer
         _last = now;
         _clock += passed * Effect.ClockRate(Values);
         _clock -= Effect.ClockWrap * Math.Floor(_clock / Effect.ClockWrap);
-        Effect.Draw(map, (float)_clock, Seed, Values, Text, colors);
+        Effect.Draw(map, (float)_clock, Seed, Values, Text, Film, colors);
     }
 }

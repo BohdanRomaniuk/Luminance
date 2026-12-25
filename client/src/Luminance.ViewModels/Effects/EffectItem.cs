@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using Luminance.Core.Films;
 using Luminance.Device;
 
 namespace Luminance.ViewModels.Effects;
@@ -6,6 +7,9 @@ namespace Luminance.ViewModels.Effects;
 /// <summary>An effect in the list.</summary>
 public sealed partial class EffectItem(int number, EffectState state) : ObservableObject
 {
+    /// <summary>Key of the effect that shows the user's own pictures, and of the parameter that chooses among them.</summary>
+    internal const string FilmKey = "film";
+
     /// <summary>Place in the list of the controller; a bit of the setting "favourites".</summary>
     public int Number { get; } = number;
     public string Key { get; } = state.Key;
@@ -14,6 +18,16 @@ public sealed partial class EffectItem(int number, EffectState state) : Observab
     /// <summary>With the present values of its parameters.</summary>
     [ObservableProperty]
     public partial EffectState State { get; set; } = state;
+
+    /// <summary>Whether this is the effect that shows the user's own pictures.</summary>
+    public bool IsFilm => Key == FilmKey;
+
+    /// <summary>Place of the picture that effect shows.</summary>
+    internal int FilmPlace => State.Params.FirstOrDefault(p => p.Key == FilmKey)?.Value ?? 0;
+
+    /// <summary>The picture itself. Null for all other effects, and until it has been fetched.</summary>
+    [ObservableProperty]
+    public partial Film? Film { get; set; }
 
     /// <summary>Whether the tree shows it.</summary>
     [ObservableProperty]

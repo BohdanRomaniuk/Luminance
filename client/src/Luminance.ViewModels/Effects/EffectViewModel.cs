@@ -17,7 +17,9 @@ public sealed partial class EffectViewModel : ObservableObject, IDisposable
     {
         Tree = tree;
         _item = item;
-        Params = [.. item.State.Params.Select(p => ParamViewModel.For(p, tree.Catalogue?.Palettes ?? [], (key, value) => tree.ChangeEffect(item, key, value)))];
+        Params = [.. item.State.Params.Select(p => item.IsFilm && p.Key == EffectItem.FilmKey
+            ? new FilmParam(p, tree.Films, Change)
+            : ParamViewModel.For(p, tree.Catalogue?.Palettes ?? [], Change))];
         _following = true;
         Message = tree.Catalogue?.Text ?? "";
         IsFavourite = item.IsFavourite;
@@ -28,6 +30,9 @@ public sealed partial class EffectViewModel : ObservableObject, IDisposable
     public TreeViewModel Tree { get; }
     public string Name => _item.Name;
     public IReadOnlyList<ParamViewModel> Params { get; }
+
+    /// <summary>The row of the user's own pictures, for the effect that shows them.</summary>
+    public FilmParam? Films => Params.OfType<FilmParam>().FirstOrDefault();
 
     /// <summary>Whether this is the effect that writes.</summary>
     public bool HasText => _item.Key == "text";
@@ -52,8 +57,20 @@ public sealed partial class EffectViewModel : ObservableObject, IDisposable
         if (!_following) Tree.ChangeFavourite(_item, value);
     }
 
+    private void Change(string key, int value) => Tree.ChangeEffect(_item, key, value);
+
     [RelayCommand]
     private void Reset() => Tree.ResetEffect(_item);
+
+    /// <summary>Begins to draw: on a stored picture, on a copy of the example, or on an empty sheet.</summary>
+    public SketchViewModel Draw(FilmItem from) => new(Tree, _item, from.Tile == FilmTile.Stored ? from.Slot : null, from.Film);
+
+    /// <summary>Deletes the picture that is chosen.</summary>
+    [RelayCommand]
+    private async Task DeleteFilmAsync()
+    {
+        if (Films?.Chosen is { Tile: FilmTile.Stored } item) await Tree.TryDeleteFilmAsync(item.Slot);
+    }
 
     // Changed elsewhere: on the page of the controller, or by "Reset".
     private void OnItemChanged(object? sender, PropertyChangedEventArgs e)
@@ -65,5 +82,9 @@ public sealed partial class EffectViewModel : ObservableObject, IDisposable
         }
     }
 
-    public void Dispose() => _item.PropertyChanged -= OnItemChanged;
+    public void Dispose()
+    {
+        _item.PropertyChanged -= OnItemChanged;
+        Films?.Dispose();
+    }
 }

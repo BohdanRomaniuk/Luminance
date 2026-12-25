@@ -76,7 +76,7 @@
                                                     </DataTrigger>
                                                 </Border.Triggers>
                                                 <Grid RowDefinitions="116,Auto" RowSpacing="4">
-                                                    <controls:EffectThumbnail State="{Binding State}" IsAnimated="{Binding IsCurrent}" InputTransparent="True" />
+                                                    <controls:EffectThumbnail State="{Binding State}" Film="{Binding Film}" IsAnimated="{Binding IsCurrent}" InputTransparent="True" />
                                                     <Image Source="heart_on.png" IsVisible="{Binding IsInTurn}" WidthRequest="14" HeightRequest="14" HorizontalOptions="End" VerticalOptions="Start" Margin="0,0,6,0" />
                                                     <Label Grid.Row="1" Text="{Binding Name}" FontSize="13" HorizontalTextAlignment="Center" LineBreakMode="TailTruncation" />
                                                 </Grid>

@@ -40,7 +40,7 @@ public partial class TreesPage : WatchingPage
         for (int i = 0; ; i = (i + 1) % Shown.Length)
         {
             Effect effect = Effect.ByKey(Shown[i])!;
-            picture.Play(new EffectState { Key = effect.Key, Params = [.. effect.Params.Select(p => new ParamState { Key = p.Key, Value = p.Initial })] }, "");
+            picture.Play(new EffectState { Key = effect.Key, Params = [.. effect.Params.Select(p => new ParamState { Key = p.Key, Value = p.Initial })] }, "", null);
             await Task.Delay(TimeSpan.FromSeconds(7), cancel);
         }
     }

@@ -47,6 +47,13 @@ public sealed class ScanViewModelTests
         Assert.Equal((ScanPhase.Enough, "The tree is seen from all sides"), (page.Phase, page.Headline));
         Assert.InRange(page.Places.Count, 4, 6);
 
+        // Nobody has to go on, but another view makes the map more exact.
+        Assert.StartsWith("You can finish now.", page.Instruction);
+        int enough = page.Places.Count;
+        camera.Turn += 0.12f;
+        await page.TakeCommand.ExecuteAsync(null);
+        Assert.Equal((null, enough + 1, ScanPhase.Enough), (page.Problem, page.Places.Count, page.Phase));
+
         await page.FinishCommand.ExecuteAsync(null);
         Assert.True(finished);
         Assert.Equal(page.Places.Count, record!.Views);

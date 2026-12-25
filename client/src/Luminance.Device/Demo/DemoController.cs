@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Luminance.Core.Effects;
+using Luminance.Core.Films;
 using Luminance.Core.Mapping;
 using Luminance.Core.Simulation;
 
@@ -35,6 +36,9 @@ public sealed class DemoController : IController
     private LedMap? _map;
     private DemoScanLink? _link;
     private (TestPicture Picture, int Led, TimeSpan Since, TimeSpan Until) _test;
+    private readonly Film?[] _films = new Film?[Film.Slots];
+    private readonly EffectPlayer _drawing = new(Effect.ByKey("film")!);
+    private TimeSpan _drawingUntil;
     private (string Name, JoinState Attempt, TimeSpan Until) _wifi = ("Home", JoinState.Connected, TimeSpan.Zero);
 
     /// <param name="seed">Another number gives another tree.</param>
@@ -43,6 +47,7 @@ public sealed class DemoController : IController
         _seed = seed;
         _settings["leds"] = leds;
         Tree = VirtualTree.Create(leds, seed);
+        UseFilms();
     }
 
     public string Address => "demo";
@@ -69,7 +74,9 @@ public sealed class DemoController : IController
         var light = new LightColor[map.Count];
         TestPicture test = now < _test.Until ? _test.Picture : TestPicture.None;
         float brightness = _settings["brightness"] / 100f;
-        if (test == TestPicture.None && _settings["on"] != 0) _players[_settings["effect"]].Draw(map, now, light);
+        EffectPlayer player = _players[_settings["effect"]];
+        if (now < _drawingUntil) _drawing.Draw(map, now, light);
+        else if (test == TestPicture.None && _settings["on"] != 0) player.Draw(map, now, light);
         for (int led = 0; led < light.Length; ++led)
         {
             light[led] = test switch
@@ -98,7 +105,7 @@ public sealed class DemoController : IController
         {
             Api = 1, Id = "demo", Name = _name, Host = "demo", Version = "demo", Rev = _rev, Uptime = (long)Now.TotalSeconds,
             ClockSet = true, On = _settings["on"] != 0, Effect = Effect.All[_settings["effect"]].Key, Brightness = _settings["brightness"],
-            Showing = _link is not null ? "scan" : Now < _test.Until ? _test.Picture.ToString().ToLowerInvariant() : "none",
+            Showing = _link is not null ? "scan" : Now < _drawingUntil ? "drawing" : Now < _test.Until ? _test.Picture.ToString().ToLowerInvariant() : "none",
             Leds = _settings["leds"], LayoutId = _map?.Id ?? 0, LayoutDims = _map?.View ?? MapView.Guessed,
             Milliamps = 150 + colors.Length / 3 + (int)(colors.Sum(c => c) * 55f / 765f), LimitMa = _settings["supplyMa"], Limited = limited,
             Fps = 50, Wifi = Wifi() with { OwnPassword = null },
@@ -173,12 +180,50 @@ public sealed class DemoController : IController
             _text = choice.Text;
             foreach (EffectPlayer p in _players) p.Text = _text;
         }
-        (_settings["effect"], _settings["on"], _test) = (number, 1, default);
+        (_settings["effect"], _settings["on"], _test, _drawingUntil) = (number, 1, default, default);
+        UseFilms();
         return ++_rev;
     });
 
-    public Task ShowTestAsync(TestPicture picture, int led = 0, int seconds = 10, CancellationToken cancel = default) =>
-        Locked(() => _test = (picture, led, Now, Now + TimeSpan.FromSeconds(seconds)));
+    public Task ShowTestAsync(TestPicture picture, int led = 0, int seconds = 10, CancellationToken cancel = default) => Locked(() =>
+    {
+        _drawingUntil = default;
+        return _test = (picture, led, Now, Now + TimeSpan.FromSeconds(seconds));
+    });
+
+    public Task<FilmList> GetFilmsAsync(CancellationToken cancel = default) => Locked(() => new FilmList
+    {
+        Rev = _rev, Slots = _films.Length,
+        Films = [.. _films.Index().Where(f => f.Item is not null).Select(f => new FilmEntry(f.Index, f.Item!.Id, f.Item.ToFile().Length, f.Item.Width, f.Item.Height, f.Item.Frames.Count))],
+    });
+
+    public Task<Film?> GetFilmAsync(int slot, CancellationToken cancel = default) => Locked(() => slot >= 0 && slot < _films.Length ? _films[slot] : null);
+
+    public Task SendFilmAsync(int slot, Film film, CancellationToken cancel = default) => Locked(() => Keep(slot, Film.FromFile(film.ToFile())));
+
+    public Task DeleteFilmAsync(int slot, CancellationToken cancel = default) => Locked(() => Keep(slot, null));
+
+    private int Keep(int slot, Film? film)
+    {
+        if (slot < 0 || slot >= _films.Length) throw new ControllerException(ControllerProblem.Refused, "There is no such place for a picture.");
+        _films[slot] = film;
+        UseFilms();
+        return ++_rev;
+    }
+
+    // Each player of the effect "film" shows the picture its parameter stands for, or the example.
+    private void UseFilms()
+    {
+        EffectPlayer player = _players.First(p => p.Effect == _drawing.Effect);
+        player.Film = _films[player["film"]] ?? Film.Sample;
+    }
+
+    public Task ShowDrawingAsync(Film film, int seconds = 60, CancellationToken cancel = default) => Locked(() =>
+    {
+        _players.First(p => p.Effect == _drawing.Effect).Values.CopyTo(_drawing.Values, 0);
+        _drawing.Film = Film.FromFile(film.ToFile());
+        return _drawingUntil = Now + TimeSpan.FromSeconds(seconds);
+    });
 
     public Task<LedMap?> GetMapAsync(CancellationToken cancel = default) => Locked(() => _map);
 
@@ -228,7 +273,9 @@ public sealed class DemoController : IController
             {
                 if (key != "leds") _settings[key] = initial;
             }
+            Array.Clear(_films);
         }
+        UseFilms();
         return ++_rev;
     });
 

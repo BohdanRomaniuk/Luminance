@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using Luminance.Core.Films;
 using Luminance.Core.Mapping;
 
 namespace Luminance.Device;
@@ -10,7 +11,7 @@ namespace Luminance.Device;
 /// <summary>A real controller, reached over the network.</summary>
 public sealed class HttpController : IController
 {
-    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(6);
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(6), PatienceForFiles = TimeSpan.FromSeconds(20);
     private const int Attempts = 2;
 
     private readonly HttpClient _http;
@@ -72,34 +73,22 @@ public sealed class HttpController : IController
     public Task ShowTestAsync(TestPicture picture, int led = 0, int seconds = 10, CancellationToken cancel = default) => ChangeAsync("api/show",
         new Dictionary<string, string> { ["what"] = Name(picture), ["led"] = Number(led), ["seconds"] = Number(seconds) }, cancel);
 
-    public async Task<LedMap?> GetMapAsync(CancellationToken cancel = default)
-    {
-        byte[]? file = await SendAsync(() => new HttpRequestMessage(HttpMethod.Get, "api/layout"), async (answer, c) =>
-        {
-            if (answer.StatusCode == HttpStatusCode.NotFound) return null;
-            await ThrowIfRefusedAsync(answer, c).ConfigureAwait(false);
-            return await answer.Content.ReadAsByteArrayAsync(c).ConfigureAwait(false);
-        }, cancel).ConfigureAwait(false);
-        try
-        {
-            return file is null ? null : LedMap.FromFile(file);
-        }
-        catch (InvalidDataException e)
-        {
-            throw new ControllerException(ControllerProblem.NotUnderstood, e.Message, e);
-        }
-    }
+    public Task<LedMap?> GetMapAsync(CancellationToken cancel = default) => ReadFileAsync("api/layout", file => LedMap.FromFile(file), cancel);
 
-    public Task SendMapAsync(LedMap map, CancellationToken cancel = default)
-    {
-        byte[] file = map.ToFile();
-        return SendAsync(() =>
-        {
-            var part = new ByteArrayContent(file);
-            part.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
-            return Change("api/layout", new MultipartFormDataContent { { part, "layout", "tree.lmap" } });
-        }, ConfirmAsync, cancel);
-    }
+    public Task SendMapAsync(LedMap map, CancellationToken cancel = default) => SendFileAsync("api/layout", map.ToFile(), "tree.lmap", cancel);
+
+    public Task<FilmList> GetFilmsAsync(CancellationToken cancel = default) => ReadAsync("api/films", Answers.Default.FilmList, cancel);
+
+    public Task<Film?> GetFilmAsync(int slot, CancellationToken cancel = default) => ReadFileAsync($"api/film?slot={Number(slot)}", file => Film.FromFile(file), cancel);
+
+    public Task SendFilmAsync(int slot, Film film, CancellationToken cancel = default) =>
+        SendFileAsync($"api/film?slot={Number(slot)}", film.ToFile(), "picture.film", cancel);
+
+    public Task DeleteFilmAsync(int slot, CancellationToken cancel = default) =>
+        SendAsync(() => Change($"api/film?slot={Number(slot)}", null, HttpMethod.Delete), ConfirmAsync, cancel);
+
+    public Task ShowDrawingAsync(Film film, int seconds = 60, CancellationToken cancel = default) =>
+        SendFileAsync($"api/drawing?seconds={Number(seconds)}", film.ToFile(), "picture.film", cancel);
 
     public Task<byte[]> GetLiveAsync(CancellationToken cancel = default) => SendAsync(() => new HttpRequestMessage(HttpMethod.Get, "api/live"), async (answer, c) =>
     {
@@ -139,9 +128,9 @@ public sealed class HttpController : IController
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
     private static string Name<T>(T value) where T : struct, Enum => value.ToString().ToLowerInvariant();
 
-    private static HttpRequestMessage Change(string path, HttpContent content)
+    private static HttpRequestMessage Change(string path, HttpContent? content, HttpMethod? method = null)
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = content };
+        var request = new HttpRequestMessage(method ?? HttpMethod.Post, path) { Content = content };
         // Without this header the controller changes nothing: a page on the internet cannot send it.
         request.Headers.Add("X-Requested-With", "luminance");
         return request;
@@ -155,6 +144,32 @@ public sealed class HttpController : IController
 
     private Task ChangeAsync(string path, IReadOnlyDictionary<string, string> form, CancellationToken cancel) =>
         SendAsync(() => Change(path, new FormUrlEncodedContent(form)), ConfirmAsync, cancel);
+
+    /// <returns>Null if the controller has no such file.</returns>
+    private async Task<T?> ReadFileAsync<T>(string path, Func<byte[], T> parse, CancellationToken cancel) where T : class
+    {
+        byte[]? file = await SendAsync(() => new HttpRequestMessage(HttpMethod.Get, path), async (answer, c) =>
+        {
+            if (answer.StatusCode == HttpStatusCode.NotFound) return null;
+            await ThrowIfRefusedAsync(answer, c).ConfigureAwait(false);
+            return await answer.Content.ReadAsByteArrayAsync(c).ConfigureAwait(false);
+        }, cancel, PatienceForFiles).ConfigureAwait(false);
+        try
+        {
+            return file is null ? null : parse(file);
+        }
+        catch (InvalidDataException e)
+        {
+            throw new ControllerException(ControllerProblem.NotUnderstood, e.Message, e);
+        }
+    }
+
+    private Task SendFileAsync(string path, byte[] file, string name, CancellationToken cancel) => SendAsync(() =>
+    {
+        var part = new ByteArrayContent(file);
+        part.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+        return Change(path, new MultipartFormDataContent { { part, "file", name } });
+    }, ConfirmAsync, cancel, PatienceForFiles);
 
     private static async Task<bool> ConfirmAsync(HttpResponseMessage answer, CancellationToken cancel)
     {
@@ -184,7 +199,8 @@ public sealed class HttpController : IController
     /// Sends a request, a second time if there is no answer: the Wi-Fi of the controller sometimes loses one.
     /// All requests may arrive twice without harm.
     /// </summary>
-    private async Task<T> SendAsync<T>(Func<HttpRequestMessage> make, Func<HttpResponseMessage, CancellationToken, Task<T>> read, CancellationToken cancel)
+    private async Task<T> SendAsync<T>(Func<HttpRequestMessage> make, Func<HttpResponseMessage, CancellationToken, Task<T>> read, CancellationToken cancel,
+        TimeSpan? patience = null)
     {
         await _turn.WaitAsync(cancel).ConfigureAwait(false);
         try
@@ -192,7 +208,7 @@ public sealed class HttpController : IController
             for (int attempt = 1; ; ++attempt)
             {
                 using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-                limit.CancelAfter(Patience);
+                limit.CancelAfter(patience ?? Patience);
                 try
                 {
                     using HttpRequestMessage request = make();

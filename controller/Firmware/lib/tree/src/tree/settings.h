@@ -11,12 +11,12 @@ namespace tree {
 // small piece of code each. Keys must stay at 15 characters or fewer (storage limit).
 #define TREE_SETTINGS(X)                                                                         \
   X(On,            "on",          0,   1,     1)     /* 0: dark                               */ \
-  X(Effect,        "effect",      0,   21,    3)     /* see enum EffectId: Candy cane         */ \
+  X(Effect,        "effect",      0,   22,    3)     /* see enum EffectId: Candy cane         */ \
   X(Brightness,    "brightness",  1,   100,   50)    /* percent                               */ \
   X(BlendMs,       "blendMs",     0,   5000,  1200)  /* one effect turning into the next      */ \
   X(Rotate,        "rotate",      0,   1,     0)     /* 1: the favourites one after another   */ \
   X(RotateS,       "rotateS",     5,   3600,  60)    /* seconds each one is shown             */ \
-  X(Favourites,    "favourites",  0,   0x3FFFFF, 0x7FFFF) /* a bit for each effect            */ \
+  X(Favourites,    "favourites",  0,   0x7FFFFF, 0x7FFFF) /* a bit for each effect            */ \
   X(Timer,         "timer",       0,   1,     0)     /* 1: on and off at the times below      */ \
   X(TimerOn,       "timerOn",     0,   1439,  960)   /* minutes after midnight, local: 16:00  */ \
   X(TimerOff,      "timerOff",    0,   1439,  1380)  /* 23:00                                 */ \

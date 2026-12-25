@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Luminance.Core.Effects;
+using Luminance.Core.Films;
 using Luminance.Core.Mapping;
 using Luminance.Core.Preview;
 using Luminance.Device;
@@ -17,6 +18,9 @@ public sealed class EffectThumbnail : PixelView
     public static readonly BindableProperty StateProperty =
         BindableProperty.Create(nameof(State), typeof(EffectState), typeof(EffectThumbnail), null, propertyChanged: OnStateChanged);
 
+    public static readonly BindableProperty FilmProperty =
+        BindableProperty.Create(nameof(Film), typeof(Film), typeof(EffectThumbnail), null, propertyChanged: OnStateChanged);
+
     private readonly TreePainter _painter = new() { Background = new LightColor(21, 28, 34) };
     private readonly TreeProjection _projection = new();
     private readonly LightColor[] _colors = new LightColor[Map.Count];
@@ -29,12 +33,20 @@ public sealed class EffectThumbnail : PixelView
         set => SetValue(StateProperty, value);
     }
 
+    /// <summary>For the effect that shows a picture of the user's own.</summary>
+    public Film? Film
+    {
+        get => (Film?)GetValue(FilmProperty);
+        set => SetValue(FilmProperty, value);
+    }
+
     private static void OnStateChanged(BindableObject view, object oldValue, object newValue)
     {
         var thumbnail = (EffectThumbnail)view;
-        if (newValue is EffectState state && Effect.ByKey(state.Key) is { } effect)
+        if (thumbnail.State is { } state && Effect.ByKey(state.Key) is { } effect)
         {
             if (thumbnail._player?.Effect != effect) thumbnail._player = new EffectPlayer(effect) { Text = "2026" };
+            thumbnail._player.Film = thumbnail.Film;
             foreach (ParamState p in state.Params) thumbnail._player.Set(p.Key, p.Value);
         }
         else
@@ -53,7 +65,7 @@ public sealed class EffectThumbnail : PixelView
         }
         else
         {
-            var still = new EffectPlayer(player.Effect) { Text = player.Text };
+            var still = new EffectPlayer(player.Effect) { Text = player.Text, Film = player.Film };
             player.Values.CopyTo(still.Values, 0);
             still.Draw(Map, TimeSpan.Zero, _colors);
             still.Draw(Map, Moment, _colors);

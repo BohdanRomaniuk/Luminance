@@ -3,14 +3,15 @@
 The application for the phone. It finds a Luminance controller, brings it into the home Wi-Fi,
 photographs the Christmas tree to learn where every LED hangs, and controls the effects.
 
-It is written in C# with .NET MAUI, for Android first. The iPhone needs its own version of three
-small parts, the camera, the Wi-Fi and the surface for the preview; everything else is shared.
+It is written in C# with .NET MAUI, for Android first. The iPhone needs its own version of four small
+parts: the camera, the Wi-Fi, the surface for the preview and the reading of photos. Everything else
+is shared.
 
 ## Projects
 
 | Folder | Content |
 |---|---|
-| `src/Luminance.Core` | Colour code, search for light spots, geometry, effects, drawing of the preview. Knows neither phone nor network |
+| `src/Luminance.Core` | Colour code, search for light spots, geometry, effects, own pictures, drawing of the preview. Knows neither phone nor network |
 | `src/Luminance.Device` | Connection to the controller, the procedure of a scan, and a simulated controller with a simulated tree and camera |
 | `src/Luminance.ViewModels` | What the pages show and do, and all texts in English and Ukrainian. Runs and is tested without a phone |
 | `src/Luminance.App` | Pages, controls, and the parts that Android does in its own way (`Platforms/Android`) |
@@ -60,6 +61,19 @@ On the computer, `Luminance.Lab` does the same and compares the result with the 
 ```
 dotnet run -c Release --project tools/Luminance.Lab -- demo 300 4
 ```
+
+## Own pictures
+
+The effect *Own pictures* shows what the user has drawn or taken from a photo. A picture has 16 points
+on its longer side; several of them, one after another, make a film. While somebody draws, the
+controller shows the unfinished picture in place of the effect, so the tree follows the finger. Only
+*Save* stores it.
+
+A photo or an animated GIF is prepared in `Luminance.Core/Films`: `FilmMaker` recognises an even
+background and leaves it out, cuts the picture to its subject, and brightens it, because dark colours
+hardly show on LEDs. `GifReader` reads the pictures of a GIF without the help of the phone, so that
+its result can be tested on the computer. The file that the controller stores is described in
+[`docs/protocol.md`](../docs/protocol.md).
 
 ## When a scan goes wrong
 

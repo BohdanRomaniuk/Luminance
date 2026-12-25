@@ -4,14 +4,15 @@ Firmware for an ESP32 and a string of WS2812B LEDs on a Christmas tree. It knows
 hangs, once the phone application has photographed the tree, and draws its effects in space: a
 band of light climbs the tree evenly, a helix winds round it, snow falls from the top.
 
-- **22 effects and 15 palettes**, 50 pictures per second, each effect with its own sliders.
+- **23 effects and 15 palettes**, 50 pictures per second, each effect with its own sliders.
+- **16 places for pictures of your own**, still or moving, sent by the application or by the page.
 - **A map of the tree** with the position of every LED, sent by the application and kept through
   a power cut. Without a map the firmware assumes an even winding round a cone, so the tree is
   presentable from the first minute.
 - **Set-up like WLED**: the controller opens its own Wi-Fi network, the phone shows the page by
   itself, a wrong password is reported at once.
-- **One web page** for everything except the scan: effects, brightness, timer, Wi-Fi, firmware
-  updates. In English and Ukrainian.
+- **One web page** for everything except the scan and the drawing: effects, brightness, timer, Wi-Fi,
+  firmware updates. In English and Ukrainian.
 - **A limit for the power supply**, always active.
 - Works with the **WLED application** and with programs that speak its JSON interface.
 
@@ -99,7 +100,7 @@ The password of the protected network is a random one that each controller inven
 start. The page and the application show it. Note that during the first set-up the network is open:
 somebody nearby who listens at that very moment could read the password of the home network.
 
-**BOOT** held for 12 seconds and then let go erases everything: Wi-Fi, settings, map.
+**BOOT** held for 12 seconds and then let go erases everything: Wi-Fi, settings, map, pictures.
 
 ## Effects
 
@@ -110,11 +111,17 @@ somebody nearby who listens at that very moment could read the password of the h
 | Moving | Colour waves, Colour wipe, Rising rings, Ripples, Sweeping plane |
 | Nature | Snowfall, Meteor shower, Fire, Aurora, Lava |
 | Sparkle | Twinkle, Glitter, Fireworks |
-| Pictures | Picture, Text |
+| Pictures | Picture, Text, Own pictures |
 
 The effects are calculated from the position of each LED, not from its number. That is why they
-look the same on a string of 100 and of 600 LEDs. *Picture* and *Text* need a scanned
+look the same on a string of 100 and of 600 LEDs. The three effects with pictures need a scanned
 map; the text knows Latin and Cyrillic letters.
+
+*Own pictures* shows what you have drawn in the application or taken from a photo. The page can also
+add a photo: it looks for the subject, leaves out an even background and turns the rest into 16
+points. The simpler the subject, the better: between the LEDs a detail of less than three points is
+lost. A place without a picture shows a snowman as an example. A picture or film takes up to 32 KB;
+all of them together have the 0.9 MB of flash memory that the map shares with them.
 
 Under *By itself* the favourites can follow one another, and the tree can be switched on and off by
 the clock. The time comes from the internet, or from the phone if there is none.
@@ -129,7 +136,7 @@ src/network.cpp       Wi-Fi, on the other core; src/radio.cpp talks to the drive
 src/web.cpp           the requests of the page and the application
 src/wled_app.cpp      the part of the WLED interface that its application needs
 src/led_output.cpp    sends the pictures to the string over SPI with DMA
-src/storage.cpp       settings and the map in the flash memory
+src/storage.cpp       settings, the map and the pictures of the user in the flash memory
 src/web_page.h        the page
 test/                 the tests of lib/tree, which run on the PC
 ```

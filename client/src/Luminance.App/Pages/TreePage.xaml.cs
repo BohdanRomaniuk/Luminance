@@ -62,11 +62,18 @@ public partial class TreePage : WatchingPage
         }
     }
 
-    private void OnEffectTapped(object? sender, TappedEventArgs e) => _model.ShowCommand.Execute((EffectItem)((BindableObject)sender!).BindingContext);
-
-    private async void OnAdjustClicked(object? sender, EventArgs e)
+    private async void OnEffectTapped(object? sender, TappedEventArgs e)
     {
-        if (_model.Current is { } effect) await Navigation.PushAsync(new EffectPage(new EffectViewModel(_model, effect)));
+        var item = (EffectItem)((BindableObject)sender!).BindingContext;
+        if (item == _model.Current && _model.IsOn) await AdjustAsync();    // the button for it may be out of sight
+        else _model.ShowCommand.Execute(item);
+    }
+
+    private async void OnAdjustClicked(object? sender, EventArgs e) => await AdjustAsync();
+
+    private async Task AdjustAsync()
+    {
+        if (_model.Current is { } effect && Navigation.NavigationStack.LastOrDefault() == this) await Navigation.PushAsync(new EffectPage(new EffectViewModel(_model, effect)));
     }
 
     private async void OnMapClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new MapPage(_model));

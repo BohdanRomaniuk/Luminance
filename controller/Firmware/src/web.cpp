@@ -34,6 +34,11 @@
 //   POST /api/scan        on=1|0: scan mode; the pictures come over /ws, see tree/scan.h
 //   GET  /api/layout      the file with the LED positions, see tree/led_map.h
 //   POST /api/layout      a new one, as a file upload
+//   GET  /api/films       which of the places for the user's own pictures are taken
+//   GET  /api/film        slot=NUMBER: a picture as a file, see tree/film.h
+//   POST /api/film        slot=NUMBER in the address: store one, as a file upload
+//   DELETE /api/film      slot=NUMBER in the address
+//   POST /api/drawing     seconds= in the address: only show a picture for a while, as a file upload
 //   GET  /api/live        the colours the LEDs show, 3 bytes for each
 //   GET  /api/networks    Wi-Fi networks in reach; search=1 looks for them again
 //   GET  /api/wifi        the connection, and the controller's own network
@@ -89,9 +94,21 @@ Server server;
 
 enum class Upload : uint8_t { None, Refused, Running, Received, Failed };
 Upload firmwareState = Upload::None;
-Upload layoutState = Upload::None;
-LayoutFile layoutFile;  // the one that is arriving
-const char* layoutProblem = "";
+
+struct Problem {
+  int code = 0;  // of the answer; 0: all is well
+  const char* text = "";
+};
+
+// A file that is arriving.
+struct Arriving {
+  Upload state = Upload::None;
+  Problem problem;
+  FileData file;  // unless it goes straight to the flash memory
+  size_t room = 0;
+};
+Arriving layoutUpload, filmUpload, drawingUpload;
+storage::FilmWriter filmWriter;
 
 void sendJson(const Json& json) { server.send(200, kJson, json.text()); }
 void sendOk() { server.send(200, kJson, "{\"ok\":true}"); }
@@ -147,6 +164,7 @@ const char* overlayName(tree::Overlay overlay) {
     case tree::Overlay::Locate:   return "led";
     case tree::Overlay::Identify: return "identify";
     case tree::Overlay::Order:    return "order";
+    case tree::Overlay::Drawing:  return "drawing";
     case tree::Overlay::None:     break;
   }
   return "none";
@@ -445,66 +463,179 @@ void handleScan() {
   sendJson(json);
 }
 
+// Called repeatedly while a file arrives: `start` when it begins, `add` for each piece of it. The
+// answer has to wait for the end of the request (see received()): until then the server still holds
+// the headers of the answer before.
+template <typename Start, typename Add>
+void receive(Arriving& upload, Start start, Add add) {
+  HTTPUpload& part = server.upload();
+  Problem problem;
+  switch (part.status) {
+    case UPLOAD_FILE_START:
+      upload = Arriving();
+      upload.state = Upload::Refused;
+      if (!changeAllowed()) return;
+      upload.state = Upload::Running;
+      problem = start();
+      break;
+    case UPLOAD_FILE_WRITE:
+      if (upload.state == Upload::Running) problem = add(part.buf, part.currentSize);
+      break;
+    case UPLOAD_FILE_END:
+      if (upload.state == Upload::Running) upload.state = Upload::Received;
+      break;
+    case UPLOAD_FILE_ABORTED:
+      upload = Arriving();
+      break;
+  }
+  if (problem.code == 0) return;
+  upload = Arriving();
+  upload.state = Upload::Failed;
+  upload.problem = problem;
+}
+
+// The same for a file that is collected in memory. The length of the request, which is a little
+// larger than the file, says how much is needed.
+void receiveInMemory(Arriving& upload, size_t longest) {
+  receive(
+      upload,
+      [&]() -> Problem {
+        const int length = server.clientContentLength();
+        upload.room = length > 0 && size_t(length) < longest ? size_t(length) : longest;
+        if (roomInMemory(upload.room)) upload.file.data.reset(new (std::nothrow) uint8_t[upload.room]);
+        return upload.file.data != nullptr ? Problem{} : Problem{503, "Not enough memory."};
+      },
+      [&](const uint8_t* piece, size_t length) -> Problem {
+        if (upload.file.length + length > upload.room) return {400, "The file is too long."};
+        std::memcpy(upload.file.data.get() + upload.file.length, piece, length);
+        upload.file.length += length;
+        return {};
+      });
+}
+
+// Whether a file has arrived, once the whole request is here. Answers the request itself when it
+// returns false.
+bool received(Arriving& upload) {
+  const Upload outcome = upload.state;
+  upload.state = Upload::None;
+  if (outcome == Upload::Received) return true;
+  if (outcome == Upload::Refused) {
+    sendRefusal();
+  } else if (outcome == Upload::Failed) {
+    sendError(upload.problem.code, upload.problem.text);
+  } else if (outcome == Upload::Running) {
+    sendError(400, "The file did not arrive completely.");
+  } else if (mayChange()) {
+    sendError(400, "No file in the request.");
+  }
+  return false;
+}
+
 void handleGetLayout() {
   if (!mayRead()) return;
-  const LayoutFile file = storage::layout();
+  const FileData file = storage::layout();
   if (file.length == 0) return sendError(404, "There is no map yet.");
   server.send_P(200, kBytes, reinterpret_cast<const char*>(file.data.get()), file.length);
 }
 
-// Called repeatedly while the file with the LED positions arrives. The answer has to wait for
-// handleLayoutDone(): until the request is complete, the server still holds the headers of the
-// answer before.
-void handleLayoutData() {
-  HTTPUpload& part = server.upload();
-  switch (part.status) {
-    case UPLOAD_FILE_START:
-      layoutProblem = "";
-      layoutFile = LayoutFile();
-      if (!changeAllowed()) {
-        layoutState = Upload::Refused;
-        break;
-      }
-      layoutFile.data.reset(new (std::nothrow) uint8_t[tree::kMaxMapFile]);
-      layoutState = layoutFile.data != nullptr ? Upload::Running : Upload::Failed;
-      if (layoutState == Upload::Failed) layoutProblem = "Not enough memory.";
-      break;
-    case UPLOAD_FILE_WRITE:
-      if (layoutState != Upload::Running) break;
-      if (layoutFile.length + part.currentSize > tree::kMaxMapFile) {
-        layoutState = Upload::Failed;
-        layoutProblem = "The file is too long.";
-      } else {
-        std::memcpy(layoutFile.data.get() + layoutFile.length, part.buf, part.currentSize);
-        layoutFile.length += part.currentSize;
-      }
-      break;
-    case UPLOAD_FILE_END:
-      if (layoutState == Upload::Running) layoutState = Upload::Received;
-      break;
-    case UPLOAD_FILE_ABORTED:
-      layoutState = Upload::None;
-      layoutFile = LayoutFile();
-      break;
-  }
-}
+void handleLayoutData() { receiveInMemory(layoutUpload, tree::kMaxMapFile); }
 
-// Called once, after the whole request has been received.
 void handleLayoutDone() {
-  const Upload outcome = layoutState;
-  layoutState = Upload::None;
-  if (outcome == Upload::Refused) return sendRefusal();
-  if (outcome == Upload::None) {
-    if (mayChange()) sendError(400, "No file in the request.");
-    return;
-  }
-  LayoutFile file = std::move(layoutFile);
-  layoutFile = LayoutFile();
-  if (outcome != Upload::Received) return sendError(400, *layoutProblem != '\0' ? layoutProblem : "The file did not arrive completely.");
+  if (!received(layoutUpload)) return;
+  FileData file = std::move(layoutUpload.file);
   const tree::MapError error = tree::checkMap(file.data.get(), file.length);
   if (error != tree::MapError::None) return sendError(400, tree::mapErrorText(error));
   if (!storage::setLayout(file.data.get(), file.length)) return sendError(500, "The map could not be stored.");
   shared.giveLayout(std::move(file));
+  sendOk();
+}
+
+// The place meant by a request, -1 if there is no such place.
+int8_t filmSlot() {
+  int32_t slot = -1;
+  if (!tree::parseInt(server.arg("slot").c_str(), slot)) return -1;
+  return slot >= 0 && slot < tree::kFilmSlots ? int8_t(slot) : -1;
+}
+
+constexpr char kNoSuchPlace[] = "There is no such place for a picture.";
+constexpr char kNotStored[] = "The picture could not be stored.";
+
+void handleFilms() {
+  if (!mayRead()) return;
+  Json json(1200);
+  json.object();
+  json.add("rev", shared.version());
+  json.add("slots", uint32_t(tree::kFilmSlots));
+  json.add("longest", uint32_t(tree::kMaxFilmFile));  // bytes
+  json.array("films");
+  for (uint8_t slot = 0; slot < tree::kFilmSlots; ++slot) {
+    const storage::FilmEntry& film = storage::filmEntry(slot);
+    if (film.bytes == 0) continue;
+    const tree::FilmHeader& header = film.header;
+    json.object();
+    json.add("slot", uint32_t(slot)).add("id", header.crc).add("bytes", uint32_t(film.bytes));
+    json.add("width", uint32_t(header.width)).add("height", uint32_t(header.height)).add("frames", uint32_t(header.frames));
+    json.endObject();
+  }
+  json.endArray();
+  json.endObject();
+  sendJson(json);
+}
+
+void handleGetFilm() {
+  if (!mayRead()) return;
+  const int8_t slot = filmSlot();
+  File file = slot >= 0 ? storage::openFilm(uint8_t(slot)) : File();
+  if (!file) return sendError(404, "There is no picture in this place.");
+  server.streamFile(file, kBytes);
+}
+
+// A picture goes piece by piece to the flash memory: there may not be room for it in the other one
+// beside the picture that is shown.
+void handleFilmData() {
+  receive(
+      filmUpload,
+      []() -> Problem {
+        if (filmSlot() < 0) return {400, kNoSuchPlace};
+        if (server.clientContentLength() > int(tree::kMaxFilmFile) + 1024) return {400, "The file is too long."};
+        return filmWriter.begin() ? Problem{} : Problem{500, kNotStored};
+      },
+      [](const uint8_t* piece, size_t length) { return filmWriter.add(piece, length) ? Problem{} : Problem{500, kNotStored}; });
+}
+
+void handleFilmDone() {
+  if (!received(filmUpload)) return filmWriter.cancel();
+  const tree::FilmError error = filmWriter.problem();
+  if (error != tree::FilmError::None) {
+    filmWriter.cancel();
+    return sendError(400, tree::filmErrorText(error));
+  }
+  if (!filmWriter.finish(uint8_t(filmSlot()))) return sendError(500, kNotStored);
+  network::filmChanged();
+  sendOk();
+}
+
+void handleDeleteFilm() {
+  if (!mayChange()) return;
+  const int8_t slot = filmSlot();
+  if (slot < 0) return sendError(400, kNoSuchPlace);
+  storage::forgetFilm(uint8_t(slot));
+  network::filmChanged();
+  sendOk();
+}
+
+void handleDrawingData() { receiveInMemory(drawingUpload, tree::kMaxFilmFile); }
+
+void handleDrawingDone() {
+  if (!received(drawingUpload)) return;
+  Drawing drawing;
+  drawing.file = std::move(drawingUpload.file);
+  const tree::FilmError error = tree::checkFilm(drawing.file.data.get(), drawing.file.length);
+  if (error != tree::FilmError::None) return sendError(400, tree::filmErrorText(error));
+  int32_t seconds = 0;
+  tree::parseInt(server.arg("seconds").c_str(), seconds);
+  drawing.forMs = uint32_t(seconds <= 0 ? 60 : seconds < 600 ? seconds : 600) * 1000u;
+  shared.giveDrawing(std::move(drawing));
   sendOk();
 }
 
@@ -571,7 +702,7 @@ void handleReset() {
     network::forgetHome();
   } else if (what == "layout") {
     storage::forgetLayout();
-    shared.giveLayout(LayoutFile());
+    shared.giveLayout(FileData());
     sendOk();
   } else if (what == "effects") {
     shared.change([](Choices& choices) {
@@ -680,6 +811,11 @@ void begin() {
   server.on("/api/scan", HTTP_POST, handleScan);
   server.on("/api/layout", HTTP_GET, handleGetLayout);
   server.on("/api/layout", HTTP_POST, handleLayoutDone, handleLayoutData);
+  server.on("/api/films", HTTP_GET, handleFilms);
+  server.on("/api/film", HTTP_GET, handleGetFilm);
+  server.on("/api/film", HTTP_POST, handleFilmDone, handleFilmData);
+  server.on("/api/film", HTTP_DELETE, handleDeleteFilm);
+  server.on("/api/drawing", HTTP_POST, handleDrawingDone, handleDrawingData);
   server.on("/api/live", HTTP_GET, handleLive);
   server.on("/api/networks", HTTP_GET, handleNetworks);
   server.on("/api/wifi", HTTP_GET, handleGetWifi);

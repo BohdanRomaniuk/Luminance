@@ -15,6 +15,7 @@
     <!-- Colours the firmware calculated: both sides are compared with the same file. -->
     <None Include="..\..\..\shared\*" LinkBase="shared" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Code\vectors.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Films\*.gif" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

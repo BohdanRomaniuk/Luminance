@@ -54,6 +54,10 @@ button:disabled{opacity:.5}
 .swatch{height:8px;border-radius:4px;flex:1 1 100%}
 #favs{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 #favs label{justify-content:flex-start;flex-wrap:nowrap;margin:5px 0;font-size:14px}
+#films{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:12px 0}
+#films button{aspect-ratio:1;padding:6px;background:#050709;border-color:var(--line);font-size:28px;line-height:1;display:grid;place-items:center;overflow:hidden}
+#films button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#films img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 summary{cursor:pointer;margin:10px 0}
 #lang{display:flex;gap:4px;flex:none}
 #lang button{padding:2px 9px;font-size:13px;background:transparent;border-color:var(--line);color:var(--dim)}
@@ -182,6 +186,9 @@ const UK = {
   'Number of flakes': 'Кількість сніжинок', 'Columns': 'Стовпці', 'Height of the flames': 'Висота полум’я', 'Detail': 'Деталі', 'Curtains': 'Завіси',
   'Size of the patches': 'Розмір плям', 'Density': 'Густота', 'Sparks': 'Іскри', 'Background': 'Тло', 'Height': 'Висота', 'Pulse': 'Пульс', 'Seen from': 'Видно',
   'up': 'вгору', 'down': 'вниз', 'around': 'по колу', 'left to right': 'зліва направо', 'inside out': 'від стовбура назовні',
+  'Own pictures': 'Власні малюнки', 'Example': 'Приклад', 'Add a picture': 'Додати малюнок', 'Delete this picture': 'Видалити цей малюнок', 'Delete this picture?': 'Видалити цей малюнок?',
+  'Simple subjects on an even background look best; of an animation only the first picture is taken. The app can also draw and animate.':
+    'Найкраще виглядають прості предмети на рівному тлі; з анімації береться лише перший кадр. У застосунку можна також малювати й анімувати.',
   'heart': 'серце', 'star': 'зірка', 'snowflake': 'сніжинка', 'tree': 'ялинка', 'smiley': 'усмішка', 'bell': 'дзвоник',
   'front and back': 'спереду й ззаду', 'front only': 'лише спереду', 'all sides': 'з усіх боків',
   // ... and palettes
@@ -190,7 +197,7 @@ const UK = {
   'Candle': 'Свічка', 'Blue and yellow': 'Синє й жовте',
 
   // state
-  'Off': 'Вимкнено', 'Scan in progress': 'Триває сканування', 'Test picture': 'Перевірка', 'No answer from the controller…': 'Контролер не відповідає…',
+  'Off': 'Вимкнено', 'Scan in progress': 'Триває сканування', 'A picture is being drawn': 'Малюється малюнок', 'Test picture': 'Перевірка', 'No answer from the controller…': 'Контролер не відповідає…',
   'About {0} A of {1} A': 'Близько {0} А з {1} А', ', dimmed to stay within the power supply': ', приглушено до можливостей блока живлення',
   'This effect needs the positions of the LEDs. Scan the tree with the app.': 'Цьому ефекту потрібне розташування світлодіодів. Відскануйте ялинку в застосунку.',
   'The timer waits for the time.': 'Таймер чекає на точний час.',
@@ -225,8 +232,10 @@ const UK = {
   'Saved': 'Збережено', 'Restarting…': 'Перезапуск…', 'Choose the firmware file first': 'Спочатку виберіть файл прошивки', 'Uploading {0} %': 'Передавання: {0} %',
   'Installed. Restarting…': 'Встановлено. Перезапуск…', 'Update failed': 'Не вдалося оновити', 'Upload failed': 'Не вдалося передати файл', 'Error {0}': 'Помилка {0}',
   'Forget the home network?': 'Забути домашню мережу?', 'Forget the scan of the tree?': 'Забути сканування ялинки?',
-  'Settings, Wi-Fi and the scan of the tree will be erased. Continue?': 'Налаштування, Wi-Fi і сканування ялинки буде стерто. Продовжити?',
+  'Settings, Wi-Fi, the scan of the tree and your pictures will be erased. Continue?': 'Налаштування, Wi-Fi, сканування ялинки й ваші малюнки буде стерто. Продовжити?',
   'The controller’s network now needs the password {0}. Write it down before you continue.': 'Тепер мережа контролера потребує пароля {0}. Запишіть його, перш ніж продовжити.',
+  'This file cannot be read as a picture.': 'Цей файл не вдалося прочитати як зображення.', 'The picture is empty.': 'Зображення порожнє.',
+  'The picture could not be stored.': 'Не вдалося зберегти малюнок.', 'The picture was damaged on the way.': 'Малюнок пошкоджено під час передавання.',
   'Changes are only accepted from the Luminance page or app.': 'Зміни приймаються лише зі сторінки або застосунку Luminance.',
   'The network name must have 1 to 32 characters.': 'Назва мережі має містити від 1 до 32 символів.', 'A Wi-Fi password has 8 to 63 characters.': 'Пароль Wi-Fi має містити від 8 до 63 символів.',
   'The firmware file did not arrive completely.': 'Файл прошивки надійшов не повністю.', 'No firmware file in the request.': 'У запиті немає файлу прошивки.', 'Could not start the update.': 'Не вдалося розпочати оновлення.',
@@ -267,9 +276,10 @@ function toast(text, bad) {
 }
 
 // ---- talking to the controller ----
-async function call(path, body) {
-  const options = body === undefined ? {cache: 'no-store'} : {method: 'POST', headers: HEAD, body: new URLSearchParams(body)};
-  if (AbortSignal.timeout) options.signal = AbortSignal.timeout(8000);  // not known to old browsers
+async function call(path, body, method) {
+  const file = body instanceof FormData;
+  const options = !body && !method ? {cache: 'no-store'} : {method: method || 'POST', headers: HEAD, body: file || !body ? body : new URLSearchParams(body)};
+  if (AbortSignal.timeout) options.signal = AbortSignal.timeout(file ? 30000 : 8000);  // not known to old browsers
   const response = await fetch(path, options);
   if (!response.ok) throw new Error(t(await response.text()) || t('Error {0}', response.status));
   return response.json();
@@ -301,7 +311,7 @@ function set(body) {
 }
 const saveText = (key, value) => post('/api/settings', {[key]: value}, t('Saved')).then(r => { if (r) { settings = r; values = r.values; rev = r.rev; buildSettings(); } });
 
-let status = null, settings = null, values = {}, effects = null, networks = null, rev = 0;
+let status = null, settings = null, values = {}, effects = null, networks = null, films = null, rev = 0;
 
 // ---- settings ----
 // [section, key, label, kind, unit, step]
@@ -397,6 +407,7 @@ function buildParams() {
   $('effect').value = values.effect;
   box.textContent = '';
   for (const p of e.params) {
+    if (e.key === 'film' && p.key === 'film') { buildFilms(box, p); continue; }
     let input;
     const unit = p.unit === '/10' ? v => decimal(v / 10) : p.unit ? v => v + ' ' + p.unit : v => v;
     if (p.kind === 'choice' || p.kind === 'palette') {
@@ -441,6 +452,210 @@ function resetEffect() {
   for (const p of current().params) p.value = p.initial;
   buildParams();
   send({reset: 1});
+}
+
+// ---- own pictures ----
+// The controller has a number of places for them, and shows an example for a place that is empty.
+const thumbs = {};  // small pictures by the number the controller gives them
+
+function buildFilms(parent, param) {
+  const strip = document.createElement('div');
+  strip.id = 'films';
+  parent.append(strip);
+  const add = (content, name, click, on) => {
+    const b = document.createElement('button');
+    b.append(content);
+    b.title = b.ariaLabel = t(name);
+    b.className = on ? 'on' : '';
+    b.onclick = click;
+    strip.append(b);
+    return b;
+  };
+  const taken = slot => films.films.some(f => f.slot === slot);
+  const free = [...Array(films.slots).keys()].find(slot => !taken(slot));
+  for (const f of films.films) thumbnail(f, add('', 'Picture', () => chooseFilm(f.slot), f.slot === param.value));
+  if (free !== undefined) {
+    add('\u26C4', 'Example', () => chooseFilm(free), !taken(param.value));
+    const file = document.createElement('input');
+    file.type = 'file';
+    file.accept = 'image/*';
+    const plus = add('+', 'Add a picture', () => file.click());
+    file.onchange = () => { if (file.files[0]) { plus.disabled = true; plus.textContent = '\u2026'; addFilm(file.files[0], free); } };
+  }
+  if (taken(param.value)) {
+    const row = document.createElement('div'), b = document.createElement('button');
+    row.className = 'row';
+    b.className = 'plain';
+    b.textContent = t('Delete this picture');
+    b.onclick = () => deleteFilm(param.value);
+    row.append(b);
+    parent.append(row);
+  }
+  const hint = document.createElement('p');
+  hint.className = 'dim';
+  hint.textContent = t('Simple subjects on an even background look best; of an animation only the first picture is taken. The app can also draw and animate.');
+  parent.append(hint);
+}
+
+async function thumbnail(film, button) {
+  try {
+    thumbs[film.id] ??= drawFilm(await (await fetch('/api/film?slot=' + film.slot, {cache: 'no-store'})).arrayBuffer()).toDataURL();
+    const picture = new Image();  // each place has its own, even if two hold the same film
+    picture.src = thumbs[film.id];
+    button.append(picture);
+  } catch (e) {}  // the button stays empty but can be pressed
+}
+
+// The first picture of a film file, see tree/film.h.
+function drawFilm(file) {
+  const view = new DataView(file), c = document.createElement('canvas'), pixels = c.getContext('2d');
+  const colors = 16, points = colors + 3 * view.getUint8(7) + 2 * view.getUint16(8, true);
+  c.width = view.getUint8(5);
+  c.height = view.getUint8(6);
+  for (let i = 0; i < c.width * c.height; i++) {
+    const n = view.getUint8(points + i), eye = k => 255 * Math.pow(view.getUint8(colors + 3 * n - 3 + k) / 255, .45) | 0;
+    if (n) { pixels.fillStyle = `rgb(${eye(0)},${eye(1)},${eye(2)})`; pixels.fillRect(i % c.width, i / c.width | 0, 1, 1); }
+  }
+  return c;
+}
+
+function chooseFilm(slot) {
+  const e = current();
+  if (e.key !== 'film') return;  // another effect has been chosen meanwhile
+  e.params.find(p => p.key === 'film').value = slot;
+  send({film: slot});
+  buildParams();
+}
+
+async function addFilm(file, slot) {
+  try {
+    const data = new FormData();
+    data.append('film', new Blob([filmFile(filmPoints(await smallPicture(file)))]));
+    await call('/api/film?slot=' + slot, data);
+    films = await call('/api/films');
+    chooseFilm(slot);
+    toast(t('Saved'));
+  } catch (e) { toast(e.message, true); buildParams(); }
+}
+
+async function deleteFilm(slot) {
+  if (!confirm(t('Delete this picture?'))) return;
+  await call('/api/film?slot=' + slot, undefined, 'DELETE').then(() => toast(t('Saved'))).catch(e => toast(e.message, true));
+  films = await call('/api/films').catch(() => films);
+  buildParams();
+}
+
+// The picture with at most 96 pixels along its longer side. Large steps would leave out pixels.
+async function smallPicture(file) {
+  const image = new Image();
+  image.src = URL.createObjectURL(file);
+  try { await image.decode(); } catch (e) { throw new Error(t('This file cannot be read as a picture.')); }
+  let from = image, w = image.naturalWidth, h = image.naturalHeight;
+  do {
+    const step = Math.max(.5, Math.min(1, 96 / Math.max(w, h))), c = document.createElement('canvas');
+    c.width = w = Math.max(1, Math.round(w * step));
+    c.height = h = Math.max(1, Math.round(h * step));
+    c.getContext('2d').drawImage(from, 0, 0, w, h);
+    from = c;
+  } while (Math.max(w, h) > 96);
+  URL.revokeObjectURL(image.src);
+  return from.getContext('2d').getImageData(0, 0, w, h);
+}
+
+// Makes 16 points along the longer side out of it, as amounts of light. What the tree can show is
+// coarse, so an even background is left out and the subject made as large and bright as possible.
+// The app does the same, see FilmMaker.
+function filmPoints({data, width: w, height: h}) {
+  const SIDE = 16, at = (x, y) => 4 * (y * w + x), border = [];
+  let empty = 0;
+  for (let i = 3; i < data.length; i += 4) empty += data[i] < 128;
+  for (let x = 0; x < w; x++) border.push(at(x, 0), at(x, h - 1));
+  for (let y = 0; y < h; y++) border.push(at(0, y), at(w - 1, y));
+  if (empty <= w * h / 50) {
+    const middleOf = pixels => [0, 1, 2].map(k => pixels.map(i => data[i + k]).sort((a, b) => a - b)[pixels.length >> 1]);
+    let middle = middleOf(border);
+    const off = i => Math.max(...middle.map((m, k) => Math.abs(data[i + k] - m)));
+    const even = border.filter(i => off(i) < 26);
+    // The rest of the border may belong to a subject that touches it.
+    if (even.length >= .6 * border.length) {
+      middle = middleOf(even);
+      const usual = even.map(off).sort((a, b) => a - b)[Math.floor(.85 * (even.length - 1))];
+      // The more even the border, the less may the background differ: a white beard on white
+      // paper is only told apart by its faint edge. Pixels at the edge are partly background.
+      const open = border, same = Math.min(26, Math.max(8, 3 * usual)), edge = [];
+      while (open.length) {
+        const i = open.pop(), x = i / 4 % w, y = i / 4 / w | 0;
+        if (!data[i + 3]) continue;
+        if (off(i) >= same) { if (off(i) < 100) edge.push(i); continue; }
+        data[i + 3] = 0;
+        empty++;
+        if (x > 0) open.push(i - 4);
+        if (x < w - 1) open.push(i + 4);
+        if (y > 0) open.push(i - 4 * w);
+        if (y < h - 1) open.push(i + 4 * w);
+      }
+      for (const i of edge) data[i + 3] = 0;
+    }
+  }
+  // the subject, or the square in the middle of a picture without a background
+  let left = w, top = h, right = 0, bottom = 0;
+  if (empty <= w * h / 50) {
+    const side = Math.min(w, h);
+    [left, top] = [(w - side) / 2, (h - side) / 2];
+    [right, bottom] = [left + side, top + side];
+  } else {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (data[at(x, y) + 3] > 127) {
+      [left, top, right, bottom] = [Math.min(left, x), Math.min(top, y), Math.max(right, x + 1), Math.max(bottom, y + 1)];
+    }
+  }
+  if (right <= left) throw new Error(t('The picture is empty.'));
+  const cell = Math.max(right - left, bottom - top) / SIDE, count = length => Math.max(1, Math.ceil(length / cell - .25));
+  const width = count(right - left), height = count(bottom - top);
+  left += (right - left - width * cell) / 2;
+  top += (bottom - top - height * cell) / 2;
+
+  const light = v => Math.pow(v / 255, 2.2), cells = [];
+  for (let n = 0; n < width * height; n++) {
+    let sum = [0, 0, 0], opaque = 0;
+    for (let s = 0; s < 64; s++) {
+      const x = Math.floor(left + (n % width + (s % 8 + .5) / 8) * cell), y = Math.floor(top + ((n / width | 0) + ((s >> 3) + .5) / 8) * cell);
+      if (x < 0 || y < 0 || x >= w || y >= h || data[at(x, y) + 3] < 128) continue;
+      sum = sum.map((v, k) => v + light(data[at(x, y) + k]));
+      opaque++;
+    }
+    cells.push({opaque, light: sum.map(v => v / opaque)});
+  }
+  // Points that are at least half covered; fewer will do for a drawing of thin lines.
+  let least = 64, points;
+  do { least /= 2; points = cells.map(c => c.opaque >= least ? c.light : null); } while (least > 4 && points.filter(p => p).length < cells.length / 8);
+  if (!points.some(p => p)) throw new Error(t('The picture is empty.'));
+  const brightest = points.filter(p => p).map(p => Math.max(...p)).sort((a, b) => a - b), gain = Math.min(6, Math.max(1, 1 / brightest[Math.floor(.97 * (brightest.length - 1))]));
+  return {width, height, points: points.map(p => {
+    if (!p) return null;
+    const grey = gain * (.2126 * p[0] + .7152 * p[1] + .0722 * p[2]);
+    return p.map(v => Math.min(1, Math.max(0, grey + 1.35 * (gain * v - grey))));
+  })};
+}
+
+function filmFile({width, height, points}) {
+  // As many shades as go into 255 colours; the steps are smaller where it is dark, as for the eye.
+  let colors, shades = 128;
+  const color = p => p.map(v => Math.round(255 * (Math.round(Math.sqrt(v) * shades) / shades) ** 2)).join();
+  do { shades /= 2; colors = [...new Set(points.filter(p => p).map(color))]; } while (colors.length > 255);
+  const start = 16 + 3 * colors.length + 2, file = new Uint8Array(start + points.length), view = new DataView(file.buffer);
+  file.set([76, 70, 76, 77, 1, width, height, colors.length]);  // "LFLM", version
+  view.setUint16(8, 1, true);  // one picture...
+  file.set(colors.join().split(',').map(Number), 16);
+  view.setUint16(start - 2, 1000, true);  // ... of one second
+  points.forEach((p, i) => file[start + i] = p ? colors.indexOf(color(p)) + 1 : 0);
+  let crc = ~0;
+  file.forEach((v, i) => {
+    if (i >= 12 && i < 16) return;
+    crc ^= v;
+    for (let k = 0; k < 8; k++) crc = crc >>> 1 ^ (crc & 1 && 0xEDB88320);
+  });
+  view.setUint32(12, ~crc, true);
+  return file;
 }
 
 // ---- the picture ----
@@ -539,7 +754,7 @@ function showStatus(s) {
   $('title').textContent = document.title = s.name;
   $('sub').textContent = s.clockSet ? new Date(s.time * 1000).toLocaleString(locale(), {dateStyle: 'medium', timeStyle: 'short'}) : s.host;
   showLight();
-  if (s.showing !== 'none') $('state').textContent = t(s.showing === 'scan' ? 'Scan in progress' : 'Test picture');
+  if (s.showing !== 'none') $('state').textContent = t({scan: 'Scan in progress', drawing: 'A picture is being drawn'}[s.showing] || 'Test picture');
   const notes = [t('About {0} A of {1} A', decimal(s.mA / 1000), decimal(s.limitMa / 1000)) + (s.limited ? t(', dimmed to stay within the power supply') : '') + '.'];
   if (effects && current().dims > s.layoutDims) notes.push(t('This effect needs the positions of the LEDs. Scan the tree with the app.'));
   if (s.timerWaiting) notes.push(t('The timer waits for the time.'));
@@ -571,6 +786,7 @@ async function loadAll() {
     settings = await call('/api/settings');
     values = settings.values;
     effects = await call('/api/effects');
+    films = await call('/api/films');
     rev = settings.rev;  // only now: as long as anything is missing, refresh() asks again
     const typing = document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName) && document.activeElement.type !== 'range';
     if (!typing) { buildSettings(); buildEffects(); }
@@ -626,7 +842,7 @@ function forgetWifi() { if (confirm(t('Forget the home network?'))) post('/api/r
 // ---- the rest ----
 function show(what) { post('/api/show', {what}); }
 function restart() { post('/api/restart', {}, t('Restarting…')); }
-function forgetAll() { if (confirm(t('Settings, Wi-Fi and the scan of the tree will be erased. Continue?'))) post('/api/reset', {what: 'all'}, t('Restarting…')); }
+function forgetAll() { if (confirm(t('Settings, Wi-Fi, the scan of the tree and your pictures will be erased. Continue?'))) post('/api/reset', {what: 'all'}, t('Restarting…')); }
 
 function update() {
   const file = $('fw').files[0];

@@ -73,16 +73,33 @@ values, `shared/effects.txt`, ensures that both calculations agree.
 At most five pictures are shown in a second, because faster changes can be dangerous for people with
 photosensitive epilepsy. The application warns of the flashing before it begins.
 
+Four sides are the usual number, and the application then offers to finish. Whoever has the patience can
+take further views from between the others. The following table shows what they gain. It is the average
+of six simulated trees of 180 cm with 500 LEDs each, calculated from simulated photographs.
+
+| Views | LEDs seen from two sides or more | Typical error | Error of 90 % of the LEDs |
+|---|---|---|---|
+| 4 | 83 % | 1.3 cm | below 3.2 cm |
+| 5 | 94 % | 1.4 cm | below 2.4 cm |
+| 6 | 97 % | 1.4 cm | below 2.1 cm |
+| 8 | 99 % | 0.9 cm | below 1.2 cm |
+
+A detail of a picture has to be about 15 cm wide before it is recognised among the LEDs of such a tree.
+Compared with this, an error of 3 cm is small, so that four sides suffice for all effects.
+
 ## 4. Decisions
 
 | Decision | Reason | Compared with the proposal |
 |---|---|---|
-| All views are calculated together (bundle adjustment) | The simple method was unreliable with four views at right angles. With this one they are sufficient, and nobody has to go round the tree in eight steps | Planned for step 7, already in use |
+| All views are calculated together (bundle adjustment) | The simple method was unreliable with four views at right angles. With this one they are sufficient, and nobody has to go round the tree in eight steps | Planned for step 7, in use since step 3 |
 | Frames and pictures are matched by time stamps | A busy phone or a slow Wi-Fi delays frames by an unknown time. In a test on the computer, waiting for a fixed time failed in two of five cases | New |
 | The LEDs are driven through the SPI unit of the ESP32 with direct memory access | A picture is stored completely before it is sent, so that neither Wi-Fi nor flash memory can interrupt it | Same principle, own code instead of the library `led_strip` |
 | The preview is drawn by a routine of the project | SkiaSharp has no release for .NET 11 yet. The own routine needs no further library and also runs on the computer, where it is tested | Instead of SkiaSharp |
 | What the pages do is a project of its own | It can be tested without a phone | New |
 | The own network of the controller is open only during the first set-up. Later it has a password that differs from device to device | A password in the source code is known to everyone | As proposed |
+| A picture of the user's own is a small raster of 16 points on its longer side, and the controller places it on the tree | Between the LEDs a detail of less than three points is lost, so a finer raster would gain nothing. A picture takes a few hundred bytes and stays right after a new scan | The proposal planned films with a colour for every LED, which take 1.8 KB for each picture with 600 LEDs |
+| While somebody draws, the controller shows the unfinished picture, but does not store it | The tree is the only place where the user can judge whether the picture is recognised | New |
+| The phone reads animated GIFs with a routine of the project | The usual decoder of Android returns only the first picture of an animation. The own routine returns all of them, is the same on every phone and is tested on the computer | New |
 | The application contains a simulated tree | The whole procedure can be tried and tested without hardware | New |
 
 One risk remains deliberately. During the first set-up the password of the home network is transmitted
@@ -102,8 +119,8 @@ The criteria are those of the proposal.
 | 4. First complete path | A band of light rises evenly on the real tree | Reached in the simulation |
 | 5. Three to four views, map round the cone, 22 effects | Stripes wind round the tree without a seam at the back | Written. Checked in the preview |
 | 6. Complete application: set-up, effects with sliders, preview, correction of single LEDs, English and Ukrainian | Another person sets up the string without help | Written. Tried on a virtual phone |
-| 7. Refinement: eight views, films | Pictures and text are legible from any side of the tree | The exact method is in use, the rest is open |
-| 8. iPhone | The same scan works on an iPhone | Open. Camera, Wi-Fi and the surface for the preview need a version for iOS |
+| 7. Refinement: eight views, films | Pictures and text are legible from any side of the tree | Written. Pictures and text can be repeated round the tree, the user draws pictures and films or takes them from a photograph, and up to eight views are possible. How well a picture is recognised has to be judged on the real tree |
+| 8. iPhone | The same scan works on an iPhone | Open. Camera, Wi-Fi, the surface for the preview and the reading of photos need a version for iOS |
 
 ## 6. Verification without hardware
 
@@ -112,13 +129,13 @@ used instead.
 
 | Subject | Method | Result |
 |---|---|---|
-| Logic of the firmware | Tests on the computer | All 65 tests pass |
-| Firmware except for Wi-Fi and LED signal | Run in the ESP32 emulator of Espressif, which has neither; requests, scan, updates and web page | All 59 checks of the requests and all 45 checks of the page pass |
-| Colour code, geometry, effects, preview | Tests with simulated trees and photographs | All 92 tests pass |
-| Connection and scan | Tests with a slow phone, a slow network, a lost connection and a silent camera | All 61 tests pass |
-| Pages of the application | Tests of their behaviour | All 38 tests pass |
-| Application on a phone | A virtual phone with Android 11. The simulated tree was scanned from two sides, single LEDs were corrected, and effects, colours, texts and settings were changed. The pages were viewed in English and Ukrainian | Works |
-| Application and firmware | The virtual phone was connected with the emulated controller | Changes arrive in both directions, and a corrected LED is stored |
+| Logic of the firmware | Tests on the computer | All 75 tests pass |
+| Firmware except for Wi-Fi and LED signal | Run in the ESP32 emulator of Espressif, which has neither; requests, scan, own pictures, updates, a power cut and the web page | All 114 checks of the requests and all 68 checks of the page pass |
+| Colour code, geometry, effects, own pictures, preview | Tests with simulated trees and photographs | All 136 tests pass |
+| Connection and scan | Tests with a slow phone, a slow network, a lost connection and a silent camera | All 65 tests pass |
+| Pages of the application | Tests of their behaviour | All 51 tests pass |
+| Application on a phone | A virtual phone with Android 11. The simulated tree was scanned from two sides, single LEDs were corrected, and effects, colours, texts and settings were changed. Pictures were drawn with the finger and made from a photograph and an animated GIF. The pages were viewed in English and Ukrainian | Works |
+| Application and firmware | The virtual phone was connected with the emulated controller | Changes arrive in both directions, and a corrected LED is stored. A drawing is shown while it is made, and the picture stored afterwards agrees with it point by point |
 | Firmware and scan | The program for experiments scans the emulated controller from four sides. The photographs are simulated from the colours the controller really shows | 494 of 500 LEDs are recognised. On a tree of 180 cm they are typically 1.0 cm and in 90 % of the cases less than 2.9 cm from their true place, and the band of light rises evenly |
 | Camera, application and firmware | The camera of the virtual phone shows a test picture without LEDs | The photographs arrive upright, with the right colours and in step with the controller. The application reports that it cannot read any colours |
 | Photographs of a scan that failed | A recorded scan was shared from the virtual phone and calculated again on the computer | The computer finds the same LEDs and reports the failed view as unreadable |

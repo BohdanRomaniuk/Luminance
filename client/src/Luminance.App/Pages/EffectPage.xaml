@@ -15,6 +15,7 @@
 
     <ContentPage.Resources>
         <controls:LedColorConverter x:Key="LedColor" />
+        <controls:NotConverter x:Key="Not" />
 
         <DataTemplate x:Key="Range" x:DataType="effects:RangeParam">
             <VerticalStackLayout Spacing="2">
@@ -93,7 +94,39 @@
             </VerticalStackLayout>
         </DataTemplate>
 
-        <pages:ParamTemplates x:Key="Templates" Range="{StaticResource Range}" Color="{StaticResource Color}" Choice="{StaticResource Choice}" Palette="{StaticResource Palette}" />
+        <DataTemplate x:Key="Films" x:DataType="effects:FilmParam">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding Name}" />
+                <controls:TileLayout Columns="4" Spacing="8" BindableLayout.ItemsSource="{Binding Items}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="effects:FilmItem">
+                            <Border Style="{StaticResource Panel}" Padding="6" StrokeShape="RoundRectangle 12" SemanticProperties.Description="{Binding Name}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnFilmTapped" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsChosen}" Value="True">
+                                        <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                        <Setter Property="StrokeThickness" Value="2" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Grid HeightRequest="62" InputTransparent="True">
+                                    <controls:FilmView Film="{Binding Film}" IsVisible="{Binding IsNew, Converter={StaticResource Not}}" />
+                                    <Image Source="plus.png" IsVisible="{Binding IsNew}" WidthRequest="28" HeightRequest="28" HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </controls:TileLayout>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Text="{app:T 'Change'}" Clicked="OnChangeFilmClicked" />
+                    <Button Grid.Column="1" Text="{app:T 'Delete'}" IsEnabled="{Binding CanDelete}" Clicked="OnDeleteFilmClicked" />
+                </Grid>
+                <Label Text="{app:T 'All places are taken. Delete a picture to make room for another.'}" IsVisible="{Binding IsFull}" Style="{StaticResource Note}" />
+            </VerticalStackLayout>
+        </DataTemplate>
+
+        <pages:ParamTemplates x:Key="Templates" Range="{StaticResource Range}" Color="{StaticResource Color}" Choice="{StaticResource Choice}" Palette="{StaticResource Palette}" Films="{StaticResource Films}" />
     </ContentPage.Resources>
 
     <Grid SafeAreaEdges="All" RowDefinitions="2*,3*">

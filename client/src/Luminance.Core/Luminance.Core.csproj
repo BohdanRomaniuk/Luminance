@@ -12,6 +12,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The example film; the firmware has the same one. -->
+    <EmbeddedResource Include="..\..\..\shared\sample.film" LogicalName="sample.film" />
     <InternalsVisibleTo Include="Luminance.Core.Tests" />
   </ItemGroup>
 

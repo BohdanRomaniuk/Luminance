@@ -2,6 +2,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Luminance.Core.Effects;
+using Luminance.Core.Films;
 using Luminance.Device;
 
 namespace Luminance.ViewModels.Effects;
@@ -138,3 +139,90 @@ public sealed class PaletteItem(int number, PaletteState state) : ChoiceItem(num
 /// <summary>One of the palettes.</summary>
 public sealed class PaletteParam(ParamState state, IReadOnlyList<PaletteState> palettes, Action<string, int> changed)
     : ChoiceParam(state, palettes.Select((p, i) => new PaletteItem(i, p)), changed);
+
+/// <summary>What a tile in the row of the user's own pictures stands for.</summary>
+public enum FilmTile
+{
+    Stored,
+
+    /// <summary>The snowman that a place without a picture shows.</summary>
+    Example,
+
+    /// <summary>No picture yet: touching it begins one.</summary>
+    New,
+}
+
+/// <summary>A tile in the row of the user's own pictures.</summary>
+/// <param name="slot">Place of the picture; -1 if it has none.</param>
+public sealed partial class FilmItem(FilmTile tile, int slot, string name) : ObservableObject
+{
+    public FilmTile Tile { get; } = tile;
+    public int Slot { get; } = slot;
+
+    /// <summary>For those who cannot see the picture.</summary>
+    public string Name { get; } = name;
+    public bool IsNew => Tile == FilmTile.New;
+
+    /// <summary>Null until it has been fetched.</summary>
+    [ObservableProperty]
+    public partial Film? Film { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsChosen { get; set; }
+}
+
+/// <summary>Which of the user's own pictures is shown.</summary>
+public sealed partial class FilmParam : ParamViewModel, IDisposable
+{
+    private readonly FilmShelf _shelf;
+
+    public FilmParam(ParamState state, FilmShelf shelf, Action<string, int> changed) : base(state, changed)
+    {
+        _shelf = shelf;
+        _shelf.Changed += Update;
+        Update();
+    }
+
+    /// <summary>The stored pictures; behind them, as long as there is room, the example and the tile for a new one.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<FilmItem> Items { get; private set; } = [];
+
+    public FilmItem? Chosen => Items.FirstOrDefault(i => i.IsChosen);
+
+    /// <summary>Whether the chosen picture is one that is stored, not the example.</summary>
+    public bool CanDelete => Chosen?.Tile == FilmTile.Stored;
+
+    public bool IsFull => _shelf.Places > 0 && _shelf.FreePlace is null;
+
+    [RelayCommand]
+    private void Choose(FilmItem item)
+    {
+        if (item.IsNew || item.IsChosen) return;
+        Change(item.Tile == FilmTile.Stored ? item.Slot : _shelf.FreePlace ?? Value);
+    }
+
+    private void Update()
+    {
+        List<FilmItem> items = [.. _shelf.Films.Select(f => Tile(FilmTile.Stored, f.Slot, Text.Of("Picture {0}", f.Slot + 1)))];
+        if (!IsFull) items.AddRange([Tile(FilmTile.Example, -1, Text.Of("Example")), Tile(FilmTile.New, -1, Text.Of("New picture"))]);
+        foreach (FilmItem item in items)
+        {
+            item.Film = item.Tile switch { FilmTile.Stored => _shelf.At(item.Slot), FilmTile.Example => Film.Sample, _ => null };
+        }
+        if (!items.SequenceEqual(Items)) Items = items;    // otherwise the tiles stay, only their pictures are new
+        OnPropertyChanged(nameof(IsFull));
+        OnValueChanged();
+
+        FilmItem Tile(FilmTile tile, int slot, string name) => Items.FirstOrDefault(i => i.Tile == tile && i.Slot == slot) ?? new FilmItem(tile, slot, name);
+    }
+
+    protected override void OnValueChanged()
+    {
+        bool stored = _shelf.Films.Any(f => f.Slot == Value);
+        foreach (FilmItem item in Items) item.IsChosen = item.Tile == FilmTile.Stored ? item.Slot == Value : item.Tile == FilmTile.Example && !stored;
+        OnPropertyChanged(nameof(Chosen));
+        OnPropertyChanged(nameof(CanDelete));
+    }
+
+    public void Dispose() => _shelf.Changed -= Update;
+}

@@ -65,6 +65,21 @@ void Engine::showOverlay(Overlay overlay, uint16_t led, uint32_t nowMs, uint32_t
   overlayForMs_ = forMs;
 }
 
+void Engine::showDrawing(const Film& drawing, uint32_t nowMs, uint32_t forMs) {
+  if (overlay_ != Overlay::Drawing) {  // one that changes while it is shown goes on where it was
+    drawingRun_ = Running();
+    drawingRun_.effect = EffectId::Film;
+  }
+  drawing_ = drawing;
+  showOverlay(Overlay::Drawing, 0, nowMs, forMs);
+}
+
+int8_t Engine::filmWanted() const {
+  if (overlay_ == Overlay::Drawing) return -1;  // it stands in front, and needs the memory
+  if (to_.effect != EffectId::Film && !(blending_ && from_.effect == EffectId::Film)) return -1;
+  return int8_t(params_[uint8_t(EffectId::Film)].value[kFilmSlotParam]);
+}
+
 void Engine::start(EffectId effect, uint32_t nowMs) {
   if (!blending_) from_ = to_;  // in the middle of a blend the older look simply gives way
   to_.effect = effect;
@@ -122,6 +137,7 @@ Look Engine::look(const Running& running) const {
   look.effect = running.effect;
   look.param = params_[uint8_t(running.effect)].value;
   look.text = text_;
+  look.film = &film_;
   look.t = float(running.clock);
   look.seed = running.seed;
   look.brightness = float(settings_.get(Setting::Brightness)) * 0.01f * power_.share();
@@ -147,6 +163,14 @@ void Engine::draw(uint32_t nowMs, uint8_t* rgb) {
   PowerModel model;
   model.supplyMa = float(settings_.get(Setting::SupplyMa));
 
+  if (overlay_ == Overlay::Drawing) {
+    advance(drawingRun_, seconds);
+    Look drawing = look(drawingRun_);
+    drawing.film = &drawing_;
+    renderer_.draw(map_, drawing, rgb);
+    power_.limit(rgb, leds, model, elapsedMs);
+    return;
+  }
   if (overlay_ != Overlay::None) {
     drawOverlay(nowMs, rgb);
     power_.limit(rgb, leds, model, elapsedMs);
@@ -211,6 +235,7 @@ void Engine::drawOverlay(uint32_t nowMs, uint8_t* rgb) const {
         if (led.index == 1) color = {0.0f, 120.0f, 0.0f};
         if (led.index == 2) color = {0.0f, 0.0f, 120.0f};
         break;
+      case Overlay::Drawing:
       case Overlay::None:
         break;
     }

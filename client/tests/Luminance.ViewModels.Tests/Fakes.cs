@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Luminance.Core.Films;
 using Luminance.Core.Mapping;
 using Luminance.Device;
 using Luminance.Device.Demo;
@@ -59,6 +60,10 @@ internal sealed class Wire(DemoController inner, string address = "192.168.1.50"
     public List<EffectChoice> Effects { get; } = [];
     public List<(TestPicture Picture, int Led)> Tests { get; } = [];
     public List<(string Name, string Password)> Joins { get; } = [];
+    public List<Film> Drawings { get; } = [];
+
+    /// <summary>Requests for films: "list", "get 3", "put 3", "delete 3".</summary>
+    public List<string> Films { get; } = [];
     public string Address => address;
 
     private async Task<T> Through<T>(Func<Task<T>> request)
@@ -111,6 +116,37 @@ internal sealed class Wire(DemoController inner, string address = "192.168.1.50"
 
     public Task<LedMap?> GetMapAsync(CancellationToken cancel = default) => Through(() => inner.GetMapAsync(cancel));
     public Task SendMapAsync(LedMap map, CancellationToken cancel = default) => Through(() => inner.SendMapAsync(map, cancel));
+
+    public Task<FilmList> GetFilmsAsync(CancellationToken cancel = default) => Through(() =>
+    {
+        Films.Add("list");
+        return Delayed(inner.GetFilmsAsync(cancel));
+    });
+
+    public Task<Film?> GetFilmAsync(int slot, CancellationToken cancel = default) => Through(() =>
+    {
+        Films.Add($"get {slot}");
+        return inner.GetFilmAsync(slot, cancel);
+    });
+
+    public Task SendFilmAsync(int slot, Film film, CancellationToken cancel = default) => Through(() =>
+    {
+        Films.Add($"put {slot}");
+        return inner.SendFilmAsync(slot, film, cancel);
+    });
+
+    public Task DeleteFilmAsync(int slot, CancellationToken cancel = default) => Through(() =>
+    {
+        Films.Add($"delete {slot}");
+        return inner.DeleteFilmAsync(slot, cancel);
+    });
+
+    public Task ShowDrawingAsync(Film film, int seconds = 60, CancellationToken cancel = default) => Through(() =>
+    {
+        Drawings.Add(film);
+        return inner.ShowDrawingAsync(film, seconds, cancel);
+    });
+
     public Task<byte[]> GetLiveAsync(CancellationToken cancel = default) => Through(() => inner.GetLiveAsync(cancel));
     public Task<NetworkList> GetNetworksAsync(bool search = false, CancellationToken cancel = default) => Through(() => inner.GetNetworksAsync(search, cancel));
     public Task<WifiState> GetWifiAsync(CancellationToken cancel = default) => Through(async () => Wifi ?? await inner.GetWifiAsync(cancel));

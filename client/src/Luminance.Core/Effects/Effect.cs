@@ -1,3 +1,4 @@
+using Luminance.Core.Films;
 using Luminance.Core.Mapping;
 
 namespace Luminance.Core.Effects;
@@ -27,7 +28,9 @@ public sealed record EffectParam(string Key, string Name, ParamKind Kind, int Lo
 /// <param name="T">Effect clock in seconds, from 0 to <see cref="Effect.ClockWrap"/>.</param>
 /// <param name="Seed">Differs from one run to the next.</param>
 /// <param name="Param">Values in the order of <see cref="Effect.Params"/>.</param>
-internal sealed record FrameInfo(float T, uint Seed, LedMap Map, int[] Param, string Text)
+/// <param name="Text">For the running text.</param>
+/// <param name="Film">The user's own picture; without one its place stays ground.</param>
+internal sealed record FrameInfo(float T, uint Seed, LedMap Map, int[] Param, string Text, Film? Film)
 {
     public float PerRadius { get; } = 1f / Map.BaseRadius;
     public float Percent(int index) => Param[index] * 0.01f;
@@ -92,9 +95,9 @@ public sealed class Effect
 
     /// <summary>One picture at full brightness, a colour for each LED of the map.</summary>
     /// <param name="t">Effect clock in seconds.</param>
-    public void Draw(LedMap map, float t, uint seed, int[] values, string text, Span<LightColor> colors)
+    public void Draw(LedMap map, float t, uint seed, int[] values, string text, Film? film, Span<LightColor> colors)
     {
-        Scene scene = _prepare(new FrameInfo(t, seed, map, values, text));
+        Scene scene = _prepare(new FrameInfo(t, seed, map, values, text, film));
         ReadOnlySpan<LedPosition> leds = map.Leds;
         for (int i = 0; i < leds.Length; ++i)
         {

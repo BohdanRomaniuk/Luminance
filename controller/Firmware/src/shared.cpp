@@ -1,9 +1,19 @@
 #include "shared.h"
 
+#include <esp_heap_caps.h>
+
 #include <cstring>
+
+#include "config.h"
 
 Shared shared;
 tree::Scan scan;
+
+bool roomInMemory(size_t bytes) {
+  // Not ESP.getFreeHeap(): that includes memory which can only be used for whole words.
+  return heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) >= bytes &&
+         heap_caps_get_free_size(MALLOC_CAP_8BIT) >= bytes + config::kSpareMemory;
+}
 
 Choices::Choices() {
   for (uint8_t i = 0; i < tree::kEffectCount; ++i) params[i] = tree::initialParams(tree::EffectId(i));
@@ -84,36 +94,4 @@ void Shared::setPicture(const uint8_t* rgb, uint16_t leds) {
   std::memcpy(picture_, rgb, size_t(leds) * 3);
   pictureLeds_ = leds;
   unlock();
-}
-
-void Shared::show(const ShowRequest& request) {
-  lock();
-  show_ = request;
-  showWaiting_ = true;
-  unlock();
-}
-
-bool Shared::takeShow(ShowRequest& request) {
-  if (!showWaiting_.load()) return false;
-  lock();
-  request = show_;
-  showWaiting_ = false;
-  unlock();
-  return true;
-}
-
-void Shared::giveLayout(LayoutFile file) {
-  lock();
-  layout_ = std::move(file);
-  layoutWaiting_ = true;
-  unlock();
-}
-
-bool Shared::takeLayout(LayoutFile& file) {
-  if (!layoutWaiting_.load()) return false;
-  lock();
-  file = std::move(layout_);
-  layoutWaiting_ = false;
-  unlock();
-  return true;
 }

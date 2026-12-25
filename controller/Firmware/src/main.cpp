@@ -30,7 +30,9 @@ constexpr uint32_t kStatusEveryMs = 200;
 tree::Engine* engine = nullptr;
 uint8_t picture[size_t(tree::kMaxLeds) * 3];
 uint32_t seenVersion = 0;
-LayoutFile layout;  // kept, because it is needed again when the number of LEDs changes
+FileData layout;   // kept, because it is needed again when the number of LEDs changes
+FilmFile film;     // the user's own picture that is shown now; the engine looks into these bytes
+Drawing drawing;   // the same for one that is just being drawn
 
 uint32_t nextFrameMs = 0;
 uint32_t framesInSecond = 0, secondStartMs = 0;
@@ -41,6 +43,27 @@ uint16_t leds() { return uint16_t(engine->settings().get(tree::Setting::Leds)); 
 void useLayout() {
   if (layout.length > 0 && engine->loadMap(layout.data.get(), layout.length) == tree::MapError::None) return;
   engine->guessMap();
+}
+
+// The pictures of the user are read by the network task, which has the flash memory to itself. Here
+// they are asked for when they are needed, and let go of when they are not: they are large.
+void useFilms(uint32_t nowMs) {
+  Drawing drawn;
+  if (shared.takeDrawing(drawn)) {
+    engine->showDrawing(tree::Film(drawn.file.data.get()), nowMs, drawn.forMs);
+    drawing = std::move(drawn);
+  } else if (drawing.file.length > 0 && engine->state().overlay != tree::Overlay::Drawing) {
+    drawing = Drawing();
+  }
+
+  static int8_t wanted = -1;
+  if (engine->filmWanted() != wanted) shared.orderFilm(wanted = engine->filmWanted());
+  FilmFile given;
+  const bool isNew = shared.takeFilm(given);
+  if (!isNew && (wanted >= 0 || film.slot < 0)) return;
+  if (given.slot != wanted) given = FilmFile();  // no longer needed
+  engine->setFilm(given.slot < 0 ? tree::Film() : tree::Film(given.file.length > 0 ? given.file.data.get() : tree::kSampleFilm));
+  film = std::move(given);
 }
 
 // Take over what the user has changed.
@@ -142,13 +165,14 @@ void loop() {
   const uint32_t nowMs = millis();
 
   if (shared.version() != seenVersion) useChoices(nowMs);
-  LayoutFile file;
+  FileData file;
   if (shared.takeLayout(file)) {
     layout = std::move(file);
     useLayout();
   }
   ShowRequest request;
   if (shared.takeShow(request)) engine->showOverlay(request.overlay, request.led, nowMs, request.forMs);
+  useFilms(nowMs);
 
   if (scan.tick(nowMs)) {
     // Scan mode: only the pictures the phone asks for.

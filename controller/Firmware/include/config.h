@@ -47,6 +47,12 @@ constexpr char kNtpServer1[] = "pool.ntp.org";
 constexpr char kNtpServer2[] = "time.google.com";
 constexpr char kNtpServer3[] = "time.cloudflare.com";
 
+// ---- Memory ----
+
+// What a picture of the user's own must leave over for the network, in bytes. The pictures are by far
+// the largest things in memory that come and go.
+constexpr uint32_t kSpareMemory = 24 * 1024;
+
 // ---- Storage ----
 
 // Changes are written to the flash memory this long after the last one, so that moving a

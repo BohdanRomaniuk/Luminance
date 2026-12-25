@@ -307,7 +307,9 @@ public sealed partial class ScanViewModel : PageViewModel, IAsyncDisposable
         else
         {
             Headline = Text.Of("The tree is seen from all sides");
-            Instruction = result.Coverage < 0.97 ? Text.Of("Red LEDs are still missing. One more view from their side finds them; otherwise they are placed between their neighbours.") : "";
+            Instruction = result.Coverage < 0.97
+                ? Text.Of("Red LEDs are still missing. One more view from their side finds them; otherwise they are placed between their neighbours.")
+                : Text.Of("You can finish now. Further views from between the others make the positions still more exact.");
         }
     }
 

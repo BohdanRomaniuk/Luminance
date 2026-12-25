@@ -1,5 +1,6 @@
 using System.Globalization;
 using Luminance.Core.Effects;
+using Luminance.Core.Films;
 using Luminance.Core.Mapping;
 
 namespace Luminance.Core.Tests.Effects;
@@ -34,7 +35,7 @@ public class EffectTests
             else
             {
                 int[] values = [.. head[3].Split(',').Select(int.Parse)];
-                Effect.ByKey(key)!.Draw(Map, t, uint.Parse(head[2]), values, Text, colors);
+                Effect.ByKey(key)!.Draw(Map, t, uint.Parse(head[2]), values, Text, Film.Sample, colors);
             }
 
             string[] expected = halves[1].Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -60,6 +61,22 @@ public class EffectTests
         }
     }
 
+    /// <summary>The app does not have the user's picture yet: its place shows the ground, nothing fails.</summary>
+    [Fact]
+    public void APictureThatIsNotThereYetIsOnlyGround()
+    {
+        Effect film = Effect.ByKey("film")!;
+        int[] values = film.InitialValues();
+        values[2] = 0x102030;
+        var colors = new LightColor[Map.Count];
+        film.Draw(Map, 1, 1, values, "", null, colors);
+        for (int i = 0; i < Map.Count; ++i)
+        {
+            bool dark = (Map[i].Flags & (LedFlags.Off | LedFlags.Unknown)) != 0;
+            Assert.Equal(dark ? LightColor.Black : LightColor.FromHex(0x102030), colors[i]);
+        }
+    }
+
     [Fact]
     public void DrawingFollowsTheMapAndLeavesBrokenLedsDark()
     {
@@ -67,7 +84,7 @@ public class EffectTests
         map = map.With([new LedPosition(7, 0, 0.5f, 0.1f, LedFlags.Off)], 9);
         var colors = new LightColor[50];
         Effect solid = Effect.ByKey("solid")!;
-        solid.Draw(map, 1, 1, solid.InitialValues(), "", colors);
+        solid.Draw(map, 1, 1, solid.InitialValues(), "", null, colors);
         Assert.Equal(LightColor.Black, colors[7]);
         Assert.NotEqual(LightColor.Black, colors[8]);
     }

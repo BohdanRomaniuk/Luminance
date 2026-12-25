@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- What the firmware 0.1.0 really answers. -->
+    <!-- What the firmware really answers. -->
     <None Update="Answers\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

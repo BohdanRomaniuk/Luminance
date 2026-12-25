@@ -1,4 +1,5 @@
 using Luminance.Core.Effects;
+using Luminance.Core.Films;
 using Luminance.Core.Mapping;
 using Luminance.Device;
 
@@ -18,7 +19,8 @@ public sealed class TreePicture
     /// <summary>Null for an effect this application does not know.</summary>
     public EffectPlayer? Player { get; private set; }
 
-    public void Play(EffectState? effect, string text)
+    /// <param name="film">For the effect that shows a picture of the user's own.</param>
+    public void Play(EffectState? effect, string text, Film? film)
     {
         if (effect is null || Effect.ByKey(effect.Key) is not { } known)
         {
@@ -26,7 +28,7 @@ public sealed class TreePicture
             return;
         }
         if (Player?.Effect != known) Player = new EffectPlayer(known, seed: (uint)Random.Shared.Next());
-        Player.Text = text;
+        (Player.Text, Player.Film) = (text, film);
         foreach (ParamState p in effect.Params) Player.Set(p.Key, p.Value);
     }
 

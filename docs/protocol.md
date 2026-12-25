@@ -4,9 +4,9 @@ This document describes everything that passes between the ESP32 (`controller/Fi
 phone (`client`). Both sides, and the PC program for experiments, are written against it. The
 version of the interface is 1; the controller reports it as `api` in its status.
 
-The interface has four parts: plain HTTP requests for settings and effects, binary messages on a
-WebSocket for the scan, a file with the positions of the LEDs, and the colour code that links a
-photograph to the numbers of the LEDs.
+The interface has five parts: plain HTTP requests for settings and effects, binary messages on a
+WebSocket for the scan, a file with the positions of the LEDs, a file for the user’s own pictures,
+and the colour code that links a photograph to the numbers of the LEDs.
 
 ## 1. Finding the controller
 
@@ -44,6 +44,9 @@ same household:
 | `POST /api/show` | A picture for checking: `what` = `band`, `led` (with `led`), `identify`, `order`, `none`; `seconds` |
 | `POST /api/scan` | `on=1` starts scan mode, `on=0` ends it (section 3) |
 | `GET /api/layout`, `POST /api/layout` | The positions of the LEDs (section 4); sent as a file upload |
+| `GET /api/films` | The places for own pictures and what is stored there (section 5) |
+| `GET /api/film`, `POST /api/film`, `DELETE /api/film` | The picture in the place `slot`; sent as a file upload |
+| `POST /api/drawing` | Show a picture for `seconds` without storing it, as a file upload |
 | `GET /api/live` | The colours the LEDs show, three bytes (red, green, blue) for each |
 | `GET /api/networks` | Wi-Fi networks in reach; `search=1` starts a new search |
 | `GET /api/wifi`, `POST /api/wifi` | State of the connection; try a home network with `name` and `password` |
@@ -52,8 +55,11 @@ same household:
 | `POST /api/restart` | Restart |
 | `POST /update` | New firmware, as a file upload |
 
-The number `rev` in the status rises with every change of a setting or an effect. A client that
-sees a value it did not cause itself reads settings and effects again.
+The parameters `slot` and `seconds` of these requests stand in the address, because the body holds
+the file.
+
+The number `rev` in the status rises with every change of a setting, an effect or an own picture. A
+client that sees a value it did not cause itself reads all of them again.
 
 ### Settings
 
@@ -146,7 +152,47 @@ The trunk stands at *x* = *z* = 0. The controller checks length, version, checks
 it stores a map, and it replaces the previous one only after the new file has been read back without
 an error.
 
-## 5. The colour code
+## 5. Own pictures
+
+The effect `film` shows a picture of the user’s own, still or moving. The controller has 16 places for
+them and shows an example, `shared/sample.film`, for a place that is empty. The parameter `film` of
+the effect is the number of the place.
+
+`GET /api/films` lists what is stored:
+
+```json
+{"rev":12,"slots":16,"longest":32768,"films":[{"slot":0,"id":3965157121,"bytes":1771,"width":16,"height":18,"frames":6}]}
+```
+
+`id` is the checksum of the file; a client that has seen the same number before need not read the
+picture again. A picture is a small raster that knows nothing of the LEDs, so it fits every tree and
+stays right after a new scan. Its file is at most 32,768 bytes long, all numbers are little-endian:
+
+| Offset | Type | Content |
+|---|---|---|
+| 0 | 4 characters | `LFLM` |
+| 4 | u8 | Version, 1 |
+| 5 | u8 | Width in points, *w*, from 1 to 32 |
+| 6 | u8 | Height in points, *h*, from 1 to 32 |
+| 7 | u8 | Number of colours, *c* |
+| 8 | u16 | Number of frames, *n*, from 1 to 1000 |
+| 10 | u16 | 0 |
+| 12 | u32 | CRC-32 of bytes 0 to 11 and all bytes from 16 |
+| 16 | *c* · 3 bytes | The colours: red, green and blue as the LEDs receive them |
+| | *n* · u16 | Duration of each frame in milliseconds, at least 10 |
+| | *n* · *w* · *h* bytes | The points of each frame, row by row from the top left: 0 is the ground of the effect, 1 the first colour |
+
+An LED gives half the light for half the value, which is not so for the pixels of a photograph. A
+client that makes a film from a photograph therefore converts its colours to amounts of light.
+
+The duration of a film is adapted slightly, so that it runs a whole number of times in one turn of the
+clock of the effects (4,096 seconds) and never jumps.
+
+`POST /api/drawing` serves an editor: the picture is only kept in memory and appears on the tree for
+`seconds` (60 if missing, at most 600) or until `POST /api/show` with `what=none`. Meanwhile
+`showing` in the status is `drawing`.
+
+## 6. The colour code
 
 One view of the scan consists of 16 pictures:
 
@@ -167,7 +213,7 @@ does not produce valid words for wrong numbers.
 The generation of the table is defined by `client/src/Luminance.Core/Code/GolayCode.cs`; its
 checksums are part of the tests.
 
-## 6. Equality of controller and preview
+## 7. Equality of controller and preview
 
 The application calculates the same effects as the controller in order to show a preview. The file
 `shared/effects.txt` holds the colours of all effects for a fixed tree (`shared/effects.lmap`) at

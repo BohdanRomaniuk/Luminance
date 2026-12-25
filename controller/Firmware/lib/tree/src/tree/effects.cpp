@@ -590,15 +590,13 @@ Place onPicture(const LedPos& p, const Scene& s, const TreeShape& shape) {
   return {back ? -x : x, p.y, !(back && s.sides == kFrontOnly)};
 }
 
-// Between 0 and 1, blended from the four nearest points of a picture.
+// Blended from the four nearest points of a picture.
 template <typename Point>
-float sample(float column, float row, const Point& point) {
+auto sample(float column, float row, const Point& point) -> decltype(point(0, 0)) {
   const float c = column - 0.5f, r = row - 0.5f;
   const int32_t c0 = floorInt(c), r0 = floorInt(r);
-  const float tc = c - float(c0), tr = r - float(r0);
-  const float top = point(c0, r0) * (1.0f - tc) + point(c0 + 1, r0) * tc;
-  const float bottom = point(c0, r0 + 1) * (1.0f - tc) + point(c0 + 1, r0 + 1) * tc;
-  return top + (bottom - top) * tr;
+  const float tc = c - float(c0);
+  return mix(mix(point(c0, r0), point(c0 + 1, r0), tc), mix(point(c0, r0 + 1), point(c0 + 1, r0 + 1), tc), r - float(r0));
 }
 
 constexpr ParamInfo kPicture[] = {
@@ -664,6 +662,36 @@ Color text(const FrameInfo& f, const Scene& s, const LedPos& p) {
   return mix(s.b, s.a, sample(column, row, point));
 }
 
+constexpr ParamInfo kFilm[] = {kSpeed,
+                               {"film", "Picture", ParamKind::Range, 0, kFilmSlots - 1, 0, ""},
+                               {"ground", "Ground", ParamKind::Color, 0, 0xFFFFFF, 0x080204, ""},
+                               {"size", "Size", ParamKind::Range, 20, 100, 46, "%"},
+                               {"height", "Height", ParamKind::Range, 0, 100, 27, "%"},
+                               {"soft", "Softness", ParamKind::Range, 0, 100, 50, "%"},
+                               {"sides", "Seen from", ParamKind::Choice, 0, kAllSides, kFrontAndBack, kSidesWords}};
+void prepareFilm(const FrameInfo& f, Scene& s) {
+  s.b = fromHex(f.param[2]);
+  if (f.film != nullptr) {
+    const uint8_t longer = f.film->width() > f.film->height() ? f.film->width() : f.film->height();
+    s.k[0] = float(longer) / percent(f.param[3]);  // points per height of the tree
+    s.moment = f.film->at(f.t, percent(f.param[5]));
+  }
+  s.k[1] = percent(f.param[4]);
+  lay(f.param[6], f.param[6] == kAllSides ? wrap01(f.t * kPerTurnS) : 0.0f, s);
+}
+Color film(const FrameInfo& f, const Scene& s, const LedPos& p) {
+  const Place at = onPicture(p, s, f.map->shape());
+  if (!at.shown) return Color{};
+  if (f.film == nullptr) return s.b;
+  const Film& own = *f.film;
+  const float column = 0.5f * float(own.width()) + at.u * s.k[0], row = 0.5f * float(own.height()) + (s.k[1] - at.v) * s.k[0];
+  const auto shown = [&](uint16_t frame) {
+    return sample(column, row, [&](int32_t c, int32_t r) { return own.point(frame, c, r, s.b); });
+  };
+  const Color now = shown(s.moment.now);
+  return s.moment.share > 0.0f ? mix(now, shown(s.moment.next), s.moment.share) : now;
+}
+
 // ---------------------------------------------------------------- the list
 
 template <size_t N>
@@ -696,6 +724,7 @@ constexpr EffectInfo kInfo[] = {
     effect("fireworks", "Fireworks", "Sparkle", 2, kFireworks),
     effect("picture", "Picture", "Pictures", 2, kPicture),
     effect("text", "Text", "Pictures", 2, kText),
+    effect("film", "Own pictures", "Pictures", 2, kFilm),
 };
 static_assert(sizeof(kInfo) / sizeof(kInfo[0]) == kEffectCount, "one line per effect");
 
@@ -754,6 +783,7 @@ void prepareScene(EffectId id, const FrameInfo& f, Scene& s) {
     case EffectId::Fireworks:     prepareFireworks(f, s); break;
     case EffectId::Picture:       preparePicture(f, s); break;
     case EffectId::Text:          prepareText(f, s); break;
+    case EffectId::Film:          prepareFilm(f, s); break;
     case EffectId::Count:         break;
   }
 }
@@ -782,6 +812,7 @@ Color effectColor(EffectId id, const FrameInfo& f, const Scene& s, const LedPos&
     case EffectId::Fireworks:     return fireworks(s, p);
     case EffectId::Picture:       return picture(f, s, p);
     case EffectId::Text:          return text(f, s, p);
+    case EffectId::Film:          return film(f, s, p);
     case EffectId::Count:         break;
   }
   return Color{};

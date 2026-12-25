@@ -58,6 +58,8 @@ void useCone(uint16_t leds = 200, uint8_t dims = 3) {
   TEST_ASSERT_TRUE(map.load(file.data(), file.size(), leds) == MapError::None);
 }
 
+const Film sampleFilm(kSampleFilm);
+
 FrameInfo frameAt(float t, const ParamValues& params, uint32_t seed = 3) {
   FrameInfo frame;
   frame.t = t;
@@ -65,6 +67,7 @@ FrameInfo frameAt(float t, const ParamValues& params, uint32_t seed = 3) {
   frame.map = &map;
   frame.param = params.value;
   frame.text = "Різдво ♥ 2027!";
+  frame.film = &sampleFilm;
   return frame;
 }
 
@@ -129,7 +132,7 @@ void test_no_seam_at_the_back() {
   useCone();
   for (uint8_t i = 0; i < kEffectCount; ++i) {
     const EffectId id = EffectId(i);
-    if (id == EffectId::Picture || id == EffectId::Text) continue;    // two pictures meet at the sides
+    if (id == EffectId::Picture || id == EffectId::Text || id == EffectId::Film) continue;  // two pictures meet at the sides
     if (id == EffectId::MeteorShower || id == EffectId::Twinkle || id == EffectId::Glitter) continue;  // columns and single LEDs
     for (const ParamValues& params : variants(id)) {
       if (id == EffectId::ColorWipe && params.value[2] == 3) continue;  // starts at the back on purpose
@@ -160,6 +163,7 @@ void test_no_jump_when_the_clock_starts_again() {
     const EffectId id = EffectId(i);
     if (id == EffectId::Text) continue;  // may start its text again
     for (const ParamValues& params : variants(id)) {
+      if (id == EffectId::Film && params.value[5] == 0) continue;  // a film without softness has hard cuts
       static Scene before, after;
       const FrameInfo last = frameAt(4095.9995f, params), first = frameAt(0.0f, params);
       prepareScene(id, last, before);
@@ -186,21 +190,38 @@ LedPos ledAt(float turn, float y) {
   return led;
 }
 
+// Only the first picture of the example: the snowman stands still.
+std::vector<uint8_t> stillFilm() {
+  FilmHeader header;
+  std::memcpy(&header, kSampleFilm, sizeof header);
+  const size_t before = sizeof header + size_t(header.colors) * 3 + 2;
+  std::vector<uint8_t> file(kSampleFilm, kSampleFilm + before);
+  const uint8_t* points = kSampleFilm + before + size_t(header.frames - 1) * 2;
+  file.insert(file.end(), points, points + size_t(header.width) * header.height);
+  header.frames = 1;
+  std::memcpy(file.data(), &header, sizeof header);
+  return file;
+}
+
 // "All sides": whoever stands a quarter of the way round the tree sees a picture 4 seconds later, and a text one
 // run later, exactly as those in front of it have seen it.
 void test_every_side_sees_the_same() {
   useCone();
-  for (const EffectId id : {EffectId::Picture, EffectId::Text}) {
+  const auto file = stillFilm();
+  const Film still(file.data());
+  for (const EffectId id : {EffectId::Picture, EffectId::Text, EffectId::Film}) {
     const EffectInfo& info = effectInfo(id);
     ParamValues params = initialParams(id);
     TEST_ASSERT_EQUAL_STRING("sides", info.params[info.paramCount - 1].key);
     params.value[info.paramCount - 1] = info.params[info.paramCount - 1].highest;
     int lit = 0;
     for (const float t : {1.1f, 3.7f, 6.2f}) {
-      const FrameInfo first = frameAt(t, params);
+      FrameInfo first = frameAt(t, params);
+      first.film = &still;
       static Scene inFront, atTheSide;
       prepareScene(id, first, inFront);
-      const FrameInfo then = frameAt(t + (id == EffectId::Text ? inFront.k[2] / 6.0f : 4.0f), params);
+      FrameInfo then = frameAt(t + (id == EffectId::Text ? inFront.k[2] / 6.0f : 4.0f), params);
+      then.film = &still;
       prepareScene(id, then, atTheSide);
       for (int i = 0; i < 400; ++i) {
         const float turn = 0.0025f * float(i) + 0.0007f, y = 0.05f + 0.0013f * float(i % 331);
@@ -214,12 +235,13 @@ void test_every_side_sees_the_same() {
 }
 
 void test_no_flicker() {
-  // From one picture to the next (20 ms) an LED changes gently, except where an effect is made of sparks.
+  // From one picture to the next (20 ms) an LED changes gently, except where an effect is made of sparks and in a
+  // film, which is as fast as its author has made it.
   useCone();
   for (uint8_t i = 0; i < kEffectCount; ++i) {
     const EffectId id = EffectId(i);
     const float most = id == EffectId::Glitter || id == EffectId::Fireworks || id == EffectId::Ripples ||
-                       id == EffectId::MeteorShower || id == EffectId::Lighthouse ? 256.0f : 80.0f;
+                       id == EffectId::MeteorShower || id == EffectId::Lighthouse || id == EffectId::Film ? 256.0f : 80.0f;
     const ParamValues params = initialParams(id);
     std::vector<Color> before;
     for (int step = 0; step < 1000; ++step) {

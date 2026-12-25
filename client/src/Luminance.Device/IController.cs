@@ -1,3 +1,4 @@
+using Luminance.Core.Films;
 using Luminance.Core.Mapping;
 
 namespace Luminance.Device;
@@ -59,6 +60,20 @@ public interface IController : IDisposable
     /// <summary>The map of the tree, null if it has not been scanned.</summary>
     Task<LedMap?> GetMapAsync(CancellationToken cancel = default);
     Task SendMapAsync(LedMap map, CancellationToken cancel = default);
+
+    /// <summary>The user's own pictures. Only a controller that has the effect "film" keeps any.</summary>
+    Task<FilmList> GetFilmsAsync(CancellationToken cancel = default);
+
+    /// <summary>The picture in one of the places, null if there is none.</summary>
+    Task<Film?> GetFilmAsync(int slot, CancellationToken cancel = default);
+    Task SendFilmAsync(int slot, Film film, CancellationToken cancel = default);
+    Task DeleteFilmAsync(int slot, CancellationToken cancel = default);
+
+    /// <summary>
+    /// Shows a picture in place of the effect for some seconds, without keeping it. <see cref="ShowTestAsync"/> with
+    /// <see cref="TestPicture.None"/> ends that.
+    /// </summary>
+    Task ShowDrawingAsync(Film film, int seconds = 60, CancellationToken cancel = default);
 
     /// <summary>The colours the LEDs show now: red, green, blue for each.</summary>
     Task<byte[]> GetLiveAsync(CancellationToken cancel = default);

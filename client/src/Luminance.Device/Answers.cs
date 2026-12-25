@@ -22,7 +22,7 @@ public sealed record ControllerStatus
     public string Host { get; init; } = "";
     public string Version { get; init; } = "";
 
-    /// <summary>Rises with every change of a setting or an effect, whoever makes it.</summary>
+    /// <summary>Rises with every change of a setting, an effect or an own picture, whoever makes it.</summary>
     public int Rev { get; init; }
 
     /// <summary>In seconds.</summary>
@@ -37,7 +37,7 @@ public sealed record ControllerStatus
     /// <summary>In percent.</summary>
     public int Brightness { get; init; }
 
-    /// <summary>"none", or the picture shown in place of the effect: scan, band, led, identify, order.</summary>
+    /// <summary>"none", or the picture shown in place of the effect: scan, band, led, identify, order, drawing.</summary>
     public string Showing { get; init; } = "none";
     public int Leds { get; init; }
 
@@ -188,6 +188,20 @@ public sealed record EffectCatalogue
     public IReadOnlyList<EffectState> Effects { get; init; } = [];
 }
 
+/// <summary>A picture of the user's own that the controller keeps.</summary>
+/// <param name="Slot">Its place, from 0: the parameter "film" of the effect "film".</param>
+/// <param name="Id">The same number means the same picture, see <see cref="Core.Films.Film.Id"/>.</param>
+public sealed record FilmEntry(int Slot, uint Id, int Bytes, int Width, int Height, int Frames);
+
+public sealed record FilmList
+{
+    public int Rev { get; init; }
+
+    /// <summary>Places for pictures.</summary>
+    public int Slots { get; init; }
+    public IReadOnlyList<FilmEntry> Films { get; init; } = [];
+}
+
 /// <summary>What the controller says at the start of a scan.</summary>
 /// <param name="Pictures">Places for loaded pictures.</param>
 /// <param name="Level">The highest value at which all LEDs may shine in one colour.</param>
@@ -206,6 +220,7 @@ internal sealed class SnakeCase<T>() : JsonStringEnumConverter<T>(JsonNamingPoli
 [JsonSerializable(typeof(EffectCatalogue))]
 [JsonSerializable(typeof(WifiState))]
 [JsonSerializable(typeof(NetworkList))]
+[JsonSerializable(typeof(FilmList))]
 [JsonSerializable(typeof(ScanOffer))]
 [JsonSerializable(typeof(Changed))]
 internal sealed partial class Answers : JsonSerializerContext;

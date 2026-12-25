@@ -48,6 +48,10 @@ bool resetReady = false;  // held so long that letting go erases everything
 
 std::atomic<bool> internetTime{false};
 
+uint32_t filmOrderDone = 0xFF;
+bool filmStale = false;
+uint32_t filmWaitingSinceMs = 0;
+
 void askForTheTime() {
   sntp_set_time_sync_notification_cb([](struct timeval*) { internetTime = true; });
   configTzTime(storage::timeZone().c_str(), config::kNtpServer1, config::kNtpServer2, config::kNtpServer3);
@@ -162,6 +166,33 @@ void manageWifi() {
   wasConnected = connected;
 }
 
+// Gives the lights task the picture it has asked for.
+void serveFilm() {
+  const uint32_t order = shared.filmOrder();
+  if (order == filmOrderDone && !filmStale) return;
+  FilmFile film;
+  film.slot = Shared::slotOf(order);
+  const size_t size = film.slot >= 0 ? storage::filmEntry(uint8_t(film.slot)).bytes : 0;
+  if (size > 0) {
+    if (roomInMemory(size)) {
+      film.file = storage::film(uint8_t(film.slot));
+    } else if (filmWaitingSinceMs == 0) {
+      shared.giveFilm(FilmFile());  // the one that is shown now has to go first
+      filmWaitingSinceMs = millis() | 1u;
+      return;
+    } else if (millis() - filmWaitingSinceMs < 500) {
+      return;
+    } else {
+      Serial.println("Not enough memory for the picture");
+      film.slot = -1;
+    }
+  }
+  if (film.slot >= 0) shared.giveFilm(std::move(film));
+  filmOrderDone = order;
+  filmStale = false;
+  filmWaitingSinceMs = 0;
+}
+
 // Board LED: on while letting go of the button would erase everything, fast blinking while
 // the own network is there, slow blinking while the home network cannot be reached, off when
 // all is well.
@@ -191,6 +222,7 @@ void task(void*) {
     }
     web::poll();
     wledapp::poll();
+    serveFilm();
     // Not during a scan: writing to flash memory would hold up the pictures.
     if (!scan.active() && shared.dueForSaving(config::kSaveAfterMs)) storage::save(shared.choices());
     showState();
@@ -259,6 +291,11 @@ void forgetEverything() {
   shared.dueForSaving(0);  // nothing of the old state may be written back
   storage::eraseAll();
   restartSoon();
+}
+
+void filmChanged() {
+  filmStale = true;
+  shared.picturesChanged();  // so that the page and the app look again
 }
 
 void setTimeZone(const String& rule) {

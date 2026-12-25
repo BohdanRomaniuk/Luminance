@@ -12,7 +12,7 @@ screen: rings rise, spirals wind round it, snow falls from the top.
 
 [![ESP32](https://img.shields.io/badge/ESP32-classic%2C%204%20MB-ffb43c?logo=espressif&logoColor=white)](#hardware)
 [![LEDs](https://img.shields.io/badge/LEDs-up%20to%20600%20%C3%97%20WS2812B-ffb43c)](#hardware)
-[![Effects](https://img.shields.io/badge/effects-22-ffb43c)](#the-effects)
+[![Effects](https://img.shields.io/badge/effects-23-ffb43c)](#the-effects)
 [![Android](https://img.shields.io/badge/app-Android%207%2B-ffb43c?logo=android&logoColor=white)](client/README.md)
 [![.NET MAUI](https://img.shields.io/badge/.NET%20MAUI-11-ffb43c?logo=dotnet&logoColor=white)](client/README.md)
 [![PlatformIO](https://img.shields.io/badge/build-PlatformIO-ffb43c?logo=platformio&logoColor=white)](controller/Firmware/platformio.ini)
@@ -35,11 +35,11 @@ screen: rings rise, spirals wind round it, snow falls from the top.
 <p align="center">
   <img src="docs/preview.webp" width="840" alt="Three trees side by side, each with 500 LEDs. Candy cane, rainbow spiral and double helix change to a heart, snowfall and rising rings, and then to fire, a flag and lava">
   <br>
-  <sub>Nine of the 22 effects on a simulated tree with 500 LEDs, scanned and drawn by the app's own code.</sub>
+  <sub>Nine of the 23 effects on a simulated tree with 500 LEDs, scanned and drawn by the app's own code.</sub>
 </p>
 
 > [!NOTE]
-> **Version 0.1 has not seen a real tree yet.** The firmware has run in the ESP32 emulator, which has
+> **Version 0.2 has not seen a real tree yet.** The firmware has run in the ESP32 emulator, which has
 > neither Wi-Fi nor LEDs, the app on a virtual Android phone, and the scan with a simulated tree and
 > camera. Nothing has been tried on a real board, LED string or phone so far. Start with the board on
 > the desk and a few LEDs, in the order given in [the plan](docs/plan.md#7-first-start-with-hardware).
@@ -49,9 +49,12 @@ screen: rings rise, spirals wind round it, snow falls from the top.
 - **Every LED in its place.** Wind the string round the tree as it comes. Photos from three or
   four sides are enough for the app to find the position of each LED in space, in the simulation
   to about a centimetre.
-- **Effects that know the tree.** 22 effects and 15 palettes are calculated from the positions of
+- **Effects that know the tree.** 23 effects and 15 palettes are calculated from the positions of
   the LEDs, not from their order on the wire, 50 times a second on the controller. A heart, a
   snowflake or a text of your own appears on the front of the tree.
+- **Your own pictures.** Draw with a finger, and the tree follows it at once. Or take a photo or an
+  animated GIF, and the app turns it into points of light. The controller stores up to 16 pictures
+  or short films and shows them without the app.
 - **The preview is your tree.** The app plays every effect on the tree you have scanned, and each
   slider shows at once what it does.
 - **Runs without the phone.** Once set up, the controller plays by itself: favourites take turns,
@@ -59,8 +62,8 @@ screen: rings rise, spirals wind round it, snow falls from the top.
 - **Set up like WLED.** The controller opens its own Wi-Fi network, the phone shows the page by
   itself, and a wrong password is reported at once. Without any home network the tree works too.
 - **One page for the rest.** Effects, timer, LED string, Wi-Fi and updates are also on the
-  controller's own web page, for every phone and computer in the house. Only the scan needs the
-  app.
+  controller's own web page, for every phone and computer in the house. Only the scan and the
+  drawing need the app.
 - **Within the power supply.** The current of every picture is estimated, and the tree is dimmed
   before it needs more than the limit you set.
 - **Safe updates.** New firmware arrives over Wi-Fi. If it crashes three times in a row at its
@@ -70,8 +73,8 @@ screen: rings rise, spirals wind round it, snow falls from the top.
   brightness slider and a colour.
 - **Try it without a tree.** The app contains a simulated tree with a simulated camera, for the
   scan, the map, all effects and settings.
-- **Tested on the PC.** More than 250 tests cover the colour code, the geometry, every effect, the
-  set-up and the power limit. None of them needs hardware.
+- **Tested on the PC.** More than 300 tests cover the colour code, the geometry, every effect, your
+  own pictures, the set-up and the power limit. None of them needs hardware.
 
 ## How it works
 
@@ -98,7 +101,8 @@ out:
    however the string is wound.
 
 On a simulated tree of 1.8 m, four sides are enough to recognise 494 of 500 LEDs. Their positions
-are typically 1.0 cm off, and 90 % of them less than 2.9 cm.
+are typically 1.0 cm off, and 90 % of them less than 2.9 cm. That is enough for every effect. If you
+like it more exact, add up to four more sides.
 
 During a scan the lights change at most five times a second, because faster flashing can be
 dangerous for people with photosensitive epilepsy. The app says so before it begins.
@@ -109,16 +113,16 @@ what the app and the controller say to each other.
 ### The app and the page
 
 <p align="center">
-  <img src="docs/app.webp" alt="Five phone screens side by side: the tree with its effect and the list of effects, the sliders of an effect, a scan in progress, the map with the places of the LEDs, and the web page of the controller">
+  <img src="docs/app.webp" alt="Five phone screens side by side: the tree with its effect and the list of effects, a gift box drawn on squared paper with the tree beside it, a scan in progress, the map with the places of the LEDs, and the web page of the controller">
   <br>
-  <sub>The app: tree and effects, the sliders of an effect, a scan, the map. On the right the controller's own
+  <sub>The app: tree and effects, a picture of your own, a scan, the map. On the right the controller's own
   web page, which needs no app.</sub>
 </p>
 
 ## The effects
 
 <p align="center">
-  <img src="docs/effects.webp" alt="All 22 effects, each on the same tree, in the groups Colours, Turning, Moving, Pictures, Nature and Sparkle, and the 15 palettes as strips of colour">
+  <img src="docs/effects.webp" alt="All 23 effects, each on the same tree, in the groups Colours, Turning, Moving, Pictures, Nature and Sparkle, and the 15 palettes as strips of colour">
 </p>
 
 | Group | |
@@ -128,7 +132,7 @@ what the app and the controller say to each other.
 | Moving | *Colour waves*, a *Colour wipe*, *Rising rings*, *Ripples* that start anywhere on the tree, and a *Sweeping plane* that cuts through it at a new angle each time. |
 | Nature | *Snowfall*, a *Meteor shower*, *Fire*, *Aurora* and *Lava*. |
 | Sparkle | *Twinkle*, *Glitter* and *Fireworks*. |
-| Pictures | A *Picture*: heart, star, snowflake, tree, smiley or bell. A *Text* of your own, in Latin or Cyrillic letters. Both can be set so that they are legible from every side of the tree. |
+| Pictures | A *Picture*: heart, star, snowflake, tree, smiley or bell. A *Text* of your own, in Latin or Cyrillic letters. *Own pictures*, still or moving, up to 16 of them. All three can be set so that they are legible from every side of the tree. |
 
 Every effect has its own sliders, for speed, colours, width or the number of turns.
 
@@ -211,7 +215,7 @@ dotnet run -c Release --project tools/Luminance.Lab -- demo 300 4      # 300 LED
 | [`controller/Firmware/`](controller/Firmware/README.md) | The firmware: the logic and all effects in plain C++ with their tests, the web page, the build. |
 | [`client/`](client/README.md) | The app: `src/` with the shared parts and the Android pages, `tests/`, and `tools/Luminance.Lab` for scans on the computer. |
 | [`client/CameraTest/`](client/CameraTest/README.md) | A small app that checks whether the camera of a phone keeps its settings, which the scan depends on. |
-| [`shared/`](shared) | The expected colours of every effect. The tests of both sides compare with them, so that the preview shows what the tree does. |
+| [`shared/`](shared) | The expected colours of every effect, and the example of an own picture. The tests of both sides compare with them, so that the preview shows what the tree does. |
 | [`docs/`](docs) | [The plan](docs/plan.md), [the protocol](docs/protocol.md), the logo with [all its options](docs/logo-options), and the pictures in this README. |
 | [`obsolete/`](obsolete) | The sketch the project began with: patterns for a string without positions. |
 
@@ -237,8 +241,8 @@ The compiler, the SDK and all packages of the firmware are pinned, so a build ne
 same firmware. Its version is written once, in
 [`controller/Firmware/version.txt`](controller/Firmware/version.txt).
 
-An iPhone version needs its own camera, Wi-Fi and drawing surface. Everything else in `client/src` is
-shared already.
+An iPhone version needs its own code for the camera, the Wi-Fi, the drawing surface and the reading of
+photos. Everything else in `client/src` is shared already.
 
 ## Acknowledgements
 

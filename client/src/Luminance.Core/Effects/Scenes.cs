@@ -1,3 +1,4 @@
+using Luminance.Core.Films;
 using Luminance.Core.Mapping;
 using static System.MathF;
 using static Luminance.Core.Effects.LightColor;
@@ -500,13 +501,8 @@ internal abstract class FlatScene(FrameInfo f, FlatScene.Sides sides, float turn
         AllSides,
     }
 
-    public const float PerTurnS = 1f / 16f;
-
     private readonly bool _hasBack = (int)f.Map.View > 2 || sides == Sides.AllSides, _scanned = (int)f.Map.View > 1;
     private readonly float _middleRadius = f.Map.RadiusAt(0.5f), _cos = Cos(Tools.Tau * turned), _sin = Sin(Tools.Tau * turned);
-
-    /// <summary>0 or 1 for a point of the picture; 0 outside.</summary>
-    protected abstract float Point(int column, int row);
 
     /// <summary>Colour at a place in heights of the tree: u to the right, v up.</summary>
     protected abstract LightColor ColorAt(float u, float v);
@@ -520,19 +516,30 @@ internal abstract class FlatScene(FrameInfo f, FlatScene.Sides sides, float turn
         return back && sides == Sides.FrontOnly ? Black : ColorAt(back ? -x : x, p.Y);
     }
 
+    /// <summary>For a picture laid with its turn: how far it has come round the tree by now.</summary>
+    protected static float TurnedAt(FrameInfo f, int sides) => (Sides)sides == Sides.AllSides ? Wrap01(f.T * (1f / 16f)) : 0f;
+}
+
+/// <summary>A picture in one colour on its ground.</summary>
+internal abstract class Stencil(FrameInfo f, FlatScene.Sides sides, float turned) : FlatScene(f, sides, turned)
+{
+    /// <summary>0 or 1 for a point of the picture; 0 outside.</summary>
+    protected abstract float Point(int column, int row);
+
     /// <summary>Blended from the four nearest points.</summary>
     protected float Sample(float column, float row)
     {
         float c = column - 0.5f, r = row - 0.5f;
         int c0 = FloorInt(c), r0 = FloorInt(r);
-        float tc = c - c0, tr = r - r0;
-        float top = Point(c0, r0) * (1f - tc) + Point(c0 + 1, r0) * tc;
-        float bottom = Point(c0, r0 + 1) * (1f - tc) + Point(c0 + 1, r0 + 1) * tc;
-        return top + (bottom - top) * tr;
+        float tc = c - c0;
+        float top = Point(c0, r0), bottom = Point(c0, r0 + 1);
+        top += (Point(c0 + 1, r0) - top) * tc;
+        bottom += (Point(c0 + 1, r0 + 1) - bottom) * tc;
+        return top + (bottom - top) * (r - r0);
     }
 }
 
-internal sealed class Picture : FlatScene
+internal sealed class Picture : Stencil
 {
     private const int Points = 16;
 
@@ -557,7 +564,7 @@ internal sealed class Picture : FlatScene
     private readonly LightColor _color, _ground;
     private readonly float _points, _height;
 
-    public Picture(FrameInfo f) : base(f, (Sides)f.Param[7], (Sides)f.Param[7] == Sides.AllSides ? Wrap01(f.T * PerTurnS) : 0f)
+    public Picture(FrameInfo f) : base(f, (Sides)f.Param[7], TurnedAt(f, f.Param[7]))
     {
         _rows = Pictures[f.Param[1]];
         _color = f.Color(2);
@@ -574,7 +581,7 @@ internal sealed class Picture : FlatScene
         Mix(_ground, _color, Sample(0.5f * Points + u * _points, 0.5f * Points + (_height - v) * _points));
 }
 
-internal sealed class RunningText : FlatScene
+internal sealed class RunningText : Stencil
 {
     private readonly byte[] _columns;
     private readonly LightColor _color, _ground;
@@ -606,6 +613,42 @@ internal sealed class RunningText : FlatScene
 
     protected override LightColor ColorAt(float u, float v) =>
         Mix(_ground, _color, Sample(u * _points + _start, 0.5f * Font.Rows + (_height - v) * _points));
+}
+
+/// <summary>A film of the user's own.</summary>
+internal sealed class OwnPicture : FlatScene
+{
+    private readonly Film? _film;
+    private readonly LightColor _ground;
+    private readonly float _points, _height;
+    private readonly (int Now, int Next, float Share) _moment;
+
+    public OwnPicture(FrameInfo f) : base(f, (Sides)f.Param[6], TurnedAt(f, f.Param[6]))
+    {
+        _film = f.Film;
+        _ground = f.Color(2);
+        _height = f.Percent(4);
+        if (_film is null) return;
+        _points = Math.Max(_film.Width, _film.Height) / f.Percent(3);    // points per height of the tree
+        _moment = _film.At(f.T, f.Percent(5));
+    }
+
+    protected override LightColor ColorAt(float u, float v)
+    {
+        if (_film is null) return _ground;
+        float column = 0.5f * _film.Width + u * _points, row = 0.5f * _film.Height + (_height - v) * _points;
+        LightColor now = Sample(_moment.Now, column, row);
+        return _moment.Share > 0f ? Mix(now, Sample(_moment.Next, column, row), _moment.Share) : now;
+    }
+
+    private LightColor Sample(int frame, float column, float row)
+    {
+        float c = column - 0.5f, r = row - 0.5f;
+        int c0 = FloorInt(c), r0 = FloorInt(r);
+        return Mix(Mix(Point(c0, r0), Point(c0 + 1, r0), c - c0), Mix(Point(c0, r0 + 1), Point(c0 + 1, r0 + 1), c - c0), r - r0);
+
+        LightColor Point(int x, int y) => _film!.Point(frame, x, y, _ground);
+    }
 }
 
 // ---------------------------------------------------------------- the test after a scan

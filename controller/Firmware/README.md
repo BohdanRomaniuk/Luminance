@@ -23,8 +23,8 @@ What the controller and the application say to each other is described in
 
 The logic is covered by tests on the PC. The firmware has also run in Espressif's ESP32 emulator,
 where every request of the web interface, the scan, updates and the page were tried. The emulator
-has neither Wi-Fi nor a string of LEDs. Therefore the two files that speak to them,
-`src/radio.cpp` and `src/led_output.cpp`, were replaced there and have only been compiled so far.
+has neither Wi-Fi nor a string of LEDs. `src/led_output.cpp` was therefore replaced there and has
+only been compiled so far. `src/radio.cpp` has run, but with an imitation of the radio's driver.
 **Nothing has run on a real board yet.** The first start should happen with the board on the desk
 and a few LEDs, following the steps below.
 

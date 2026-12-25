@@ -97,6 +97,7 @@ Compared with this, an error of 3 cm is small, so that four sides suffice for al
 | The preview is drawn by a routine of the project | SkiaSharp has no release for .NET 11 yet. The own routine needs no further library and also runs on the computer, where it is tested | Instead of SkiaSharp |
 | What the pages do is a project of its own | It can be tested without a phone | New |
 | The own network of the controller is open only during the first set-up. Later it has a password that differs from device to device | A password in the source code is known to everyone | As proposed |
+| If several routers share the name of the home network, the controller joins the one with the strongest signal | The library takes the first one it finds, in the order of the channels, and this may be the farthest. The search of all channels takes a little longer | New |
 | A picture of the user's own is a small raster of 16 points on its longer side, and the controller places it on the tree | Between the LEDs a detail of less than three points is lost, so a finer raster would gain nothing. A picture takes a few hundred bytes and stays right after a new scan | The proposal planned films with a colour for every LED, which take 1.8 KB for each picture with 600 LEDs |
 | While somebody draws, the controller shows the unfinished picture, but does not store it | The tree is the only place where the user can judge whether the picture is recognised | New |
 | The phone reads animated GIFs with a routine of the project | The usual decoder of Android returns only the first picture of an animation. The own routine returns all of them, is the same on every phone and is tested on the computer | New |
@@ -114,7 +115,7 @@ The criteria are those of the proposal.
 | Step | Finished when | State |
 |---|---|---|
 | 1. Camera test | Manual exposure is available, 1080p pictures arrive at 15 per second or more for a minute, and the values read back do not change | Written. The report from the phone is still to come |
-| 2. Controller | 500 LEDs run for an hour without flicker while pages are loaded, an update is installed and a map is written | Written. Tested in the emulator, without Wi-Fi and LEDs |
+| 2. Controller | 500 LEDs run for an hour without flicker while pages are loaded, an update is installed and a map is written | Written. Tested in the emulator, without a real radio and without LEDs |
 | 3. Mapping library | All tests pass, and on a board with 50 LEDs at known places no LED gets a wrong number | The tests pass. The trial with real LEDs is open |
 | 4. First complete path | A band of light rises evenly on the real tree | Reached in the simulation |
 | 5. Three to four views, map round the cone, 22 effects | Stripes wind round the tree without a seam at the back | Written. Checked in the preview |
@@ -131,6 +132,7 @@ used instead.
 |---|---|---|
 | Logic of the firmware | Tests on the computer | All 75 tests pass |
 | Firmware except for Wi-Fi and LED signal | Run in the ESP32 emulator of Espressif, which has neither; requests, scan, own pictures, updates, a power cut and the web page | All 114 checks of the requests and all 68 checks of the page pass |
+| Joining the home network | The firmware ran in the emulator with its real Wi-Fi code. Only the driver of the radio was replaced, by a routine that imitates six routers, three of them with the name of the home network | The controller joins the strongest of the three, changes to the next one when it disappears, and returns by itself after a restart and after a loss of the network. It recognises a wrong password and an unknown name. After four minutes without the home network it opens its own, protected network, and closes it when the home network is back |
 | Colour code, geometry, effects, own pictures, preview | Tests with simulated trees and photographs | All 136 tests pass |
 | Connection and scan | Tests with a slow phone, a slow network, a lost connection and a silent camera | All 65 tests pass |
 | Pages of the application | Tests of their behaviour | All 51 tests pass |
@@ -141,11 +143,11 @@ used instead.
 | Update of the firmware | An emulated controller with version 0.1.0, a map and settings of its own received version 0.2.0 over the network | The map, all settings, the text and the values of every effect are unchanged |
 | Photographs of a scan that failed | A recorded scan was shared from the virtual phone and calculated again on the computer | The computer finds the same LEDs and reports the failed view as unreadable |
 
-The two files that speak to the Wi-Fi and to the LEDs, `radio.cpp` and `led_output.cpp`, were replaced
-by simple stand-ins in the emulator. The firmware file with the real ones starts there as well, but it
-stops where it switches on the radio. The part of the application that joins the network of a new
-controller, and finds it in the home network, has not been tried either. In addition, the substitutes
-cannot show
+In all other runs the two files that speak to the Wi-Fi and to the LEDs, `radio.cpp` and
+`led_output.cpp`, were replaced by simple stand-ins. The LED output and the driver of the radio have
+therefore never run. The finished firmware file starts in the emulator as well, but it stops where it
+switches on the radio. The part of the application that joins the network of a new controller, and
+finds it in the home network, has not been tried either. In addition, the substitutes cannot show
 
 - whether the LEDs accept the signal of the board electrically, and how the string behaves at its full
   length;

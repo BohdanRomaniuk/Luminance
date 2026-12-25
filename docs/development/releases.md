@@ -27,6 +27,10 @@ A change of `version.txt` or of `shared/` starts both builds. The files of a run
 *Artifacts*. Both workflows of a part build it with the same steps, which are in
 [`.github/actions`](../../.github/actions), so a pull request also shows whether a release can be built.
 
+Do not make the two builds required for merging in the settings of GitHub. They do not run for a pull
+request that touches neither part, for example one that only corrects a document, and GitHub would wait
+for them without end.
+
 ## Publish a release
 
 Before the first release of the app, a [key](#the-key-that-signs-the-app) has to be created and stored.

@@ -218,9 +218,10 @@ dotnet run -c Release --project tools/Luminance.Lab -- demo 300 4      # 300 LED
 | [`shared/`](shared) | The expected colours of every effect, and the example of an own picture. The tests of both sides compare with them, so that the preview shows what the tree does. |
 | [`docs/`](docs) | [The plan](docs/plan.md), [the protocol](docs/protocol.md), the logo with [all its options](docs/logo-options), and the pictures in this README. |
 | [`obsolete/`](obsolete) | The sketch the project began with: patterns for a string without positions. |
+| [`experiments/`](experiments/README.md) | The first experiments for the app: a camera view and two searches for a colour code. |
 
-`client/Luminance`, the two `client/TernaryPattern…` programs and `controller/Luminance` are the first
-experiments of 2022, kept as they were.
+The experiments and the sketch `controller/Luminance`, which tried the Wi-Fi set-up of the controller,
+date from 2022 and are kept as they were.
 
 ## Development
 

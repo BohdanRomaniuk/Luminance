@@ -18,9 +18,9 @@ is shared.
 | `tests/` | Tests for the first three |
 | `tools/Luminance.Lab` | Program for the computer: scans a simulated or a real controller, and calculates recorded scans again |
 
-`Luminance.slnx` holds all of them. The other folders belong to earlier stages of the project:
-`CameraTest` checks whether a phone can hold its camera settings, `Luminance` and the two
-`TernaryPattern` programs are the first experiments.
+`Luminance.slnx` holds all of them. [`CameraTest`](CameraTest/README.md) is an application of its own:
+it checks whether a phone can hold its camera settings, on which the scan depends. The first
+experiments of 2022 are in [`experiments/`](../experiments/README.md).
 
 ## Build
 

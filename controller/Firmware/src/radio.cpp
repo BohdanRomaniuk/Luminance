@@ -63,6 +63,7 @@ void begin(const String& host) {
   WiFi.persistent(false);         // the details are kept by storage.cpp only
   WiFi.setHostname(host.c_str());  // must come before the first mode()
   WiFi.setAutoReconnect(false);   // when to try again is decided by the rules
+  WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);  // of several routers with one name the strongest, not the first
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);           // quicker answers; the controller has mains power
 }

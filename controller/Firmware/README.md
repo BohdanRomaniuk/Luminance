@@ -84,8 +84,9 @@ A new firmware that crashes three times in a row at its start is replaced by the
 5. Scan the tree with the application. Until then *Windings round the tree* tells the firmware
    how the string is laid.
 
-The ESP32 only sees 2.4 GHz networks. A tree without any home network works as well: choose *Use
-without home Wi-Fi*, and the controller keeps its own, protected network.
+The ESP32 only sees 2.4 GHz networks. If several routers or repeaters share one name, it joins the
+one with the strongest signal. A tree without any home network works as well: choose *Use without
+home Wi-Fi*, and the controller keeps its own, protected network.
 
 ### When the controller opens its own network
 

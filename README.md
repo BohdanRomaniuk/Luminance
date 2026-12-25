@@ -216,7 +216,7 @@ dotnet run -c Release --project tools/Luminance.Lab -- demo 300 4      # 300 LED
 | [`client/`](client/README.md) | The app: `src/` with the shared parts and the Android pages, `tests/`, and `tools/Luminance.Lab` for scans on the computer. |
 | [`client/CameraTest/`](client/CameraTest/README.md) | A small app that checks whether the camera of a phone keeps its settings, which the scan depends on. |
 | [`shared/`](shared) | The expected colours of every effect, and the example of an own picture. The tests of both sides compare with them, so that the preview shows what the tree does. |
-| [`docs/`](docs) | [The plan](docs/plan.md), [the protocol](docs/protocol.md), the logo with [all its options](docs/logo-options), and the pictures in this README. |
+| [`docs/`](docs) | [The plan](docs/plan.md), [the protocol](docs/protocol.md), [architecture, decisions and algorithms](docs/development), the logo with [all its options](docs/logo-options), and the pictures in this README. |
 | [`obsolete/`](obsolete) | The sketch the project began with: patterns for a string without positions. |
 | [`experiments/`](experiments/README.md) | The first experiments for the app: a camera view and two searches for a colour code. |
 

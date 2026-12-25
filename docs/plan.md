@@ -138,6 +138,7 @@ used instead.
 | Application and firmware | The virtual phone was connected with the emulated controller | Changes arrive in both directions, and a corrected LED is stored. A drawing is shown while it is made, and the picture stored afterwards agrees with it point by point |
 | Firmware and scan | The program for experiments scans the emulated controller from four sides. The photographs are simulated from the colours the controller really shows | 494 of 500 LEDs are recognised. On a tree of 180 cm they are typically 1.0 cm and in 90 % of the cases less than 2.9 cm from their true place, and the band of light rises evenly |
 | Camera, application and firmware | The camera of the virtual phone shows a test picture without LEDs | The photographs arrive upright, with the right colours and in step with the controller. The application reports that it cannot read any colours |
+| Update of the firmware | An emulated controller with version 0.1.0, a map and settings of its own received version 0.2.0 over the network | The map, all settings, the text and the values of every effect are unchanged |
 | Photographs of a scan that failed | A recorded scan was shared from the virtual phone and calculated again on the computer | The computer finds the same LEDs and reports the failed view as unreadable |
 
 The two files that speak to the Wi-Fi and to the LEDs, `radio.cpp` and `led_output.cpp`, were replaced

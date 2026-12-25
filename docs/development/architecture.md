@@ -247,6 +247,6 @@ through `shared`. On the other side extend `IController` with its implementation
 translation belongs in `Ukrainian.cs`, and `TextTests` fails if one is missing or left over. The web
 page works in the same way with the dictionary `UK`. No test guards it; a missing text shows English.
 
-**The version.** `controller/Firmware/version.txt` for the firmware; `ApplicationDisplayVersion` and
-`ApplicationVersion` in `Luminance.App.csproj` for the application. `kApiVersion` in `web.cpp` is the
-version of the interface. The application reads it but does not yet compare it.
+**The version.** `version.txt` in the root folder, for both programs. `build.py`, `extra_script.py` and
+`Luminance.App.csproj` read it. `kApiVersion` in `web.cpp` is the version of the interface. The
+application reads it but does not yet compare it.

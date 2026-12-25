@@ -2,7 +2,8 @@
 
 #include <cstdint>
 
-// LUMINANCE_VERSION comes from version.txt, through extra_script.py.
+// LUMINANCE_VERSION comes from version.txt in the root folder of the repository, through
+// extra_script.py.
 #ifndef LUMINANCE_VERSION
 #error "LUMINANCE_VERSION is not set: build with PlatformIO, which reads version.txt"
 #endif

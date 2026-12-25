@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk" InitialTargets="CheckVersion">
 
   <PropertyGroup>
     <!-- The iPhone follows later: net11.0-ios, and Platforms/iOS beside Platforms/Android. -->
@@ -14,14 +14,33 @@
 
     <ApplicationTitle>Luminance</ApplicationTitle>
     <ApplicationId>com.bohdan.luminance</ApplicationId>
-    <ApplicationDisplayVersion>0.2.0</ApplicationDisplayVersion>
-    <ApplicationVersion>2</ApplicationVersion>
 
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
 
     <!-- An APK can be opened on the phone directly, the default bundle cannot. -->
     <AndroidPackageFormat>apk</AndroidPackageFormat>
   </PropertyGroup>
+
+  <!-- Firmware and app have one version, written in version.txt in the root folder of the repository.
+       Android compares versions by a whole number of its own, the version code, which has to grow with
+       every version: major x 1,000,000 + minor x 1,000 + patch, so 0.2.1 has the code 2001. -->
+  <PropertyGroup>
+    <VersionFile>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '../../../version.txt'))</VersionFile>
+    <ApplicationDisplayVersion Condition="Exists('$(VersionFile)')">$([System.IO.File]::ReadAllText('$(VersionFile)').Trim())</ApplicationDisplayVersion>
+    <VersionIsValid>$([System.Text.RegularExpressions.Regex]::IsMatch('$(ApplicationDisplayVersion)', '^[0-9]+[.][0-9]{1,3}[.][0-9]{1,3}$'))</VersionIsValid>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(VersionIsValid)' == 'true'">
+    <VersionMajor>$(ApplicationDisplayVersion.Split('.')[0])</VersionMajor>
+    <VersionMinor>$(ApplicationDisplayVersion.Split('.')[1])</VersionMinor>
+    <VersionPatch>$(ApplicationDisplayVersion.Split('.')[2])</VersionPatch>
+    <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Multiply($(VersionMajor), 1000000)), $([MSBuild]::Add($([MSBuild]::Multiply($(VersionMinor), 1000)), $(VersionPatch)))))</ApplicationVersion>
+  </PropertyGroup>
+
+  <Target Name="CheckVersion">
+    <Error Condition="!Exists('$(VersionFile)')" Text="$(VersionFile) is missing. It has to contain the version of firmware and app, like 1.2.3" />
+    <Error Condition="'$(VersionIsValid)' != 'true'" Text="$(VersionFile): expected a version like 1.2.3, minor and patch up to 999, found '$(ApplicationDisplayVersion)'" />
+  </Target>
 
   <ItemGroup>
     <ProjectReference Include="..\Luminance.ViewModels\Luminance.ViewModels.csproj" />

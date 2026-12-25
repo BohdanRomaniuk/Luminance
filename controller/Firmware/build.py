@@ -29,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 VENV = HERE / ".venv"  # private PlatformIO install, safe to delete
 PYTHON = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 BUILT = HERE / ".pio" / "build" / "esp32"
-VERSION_FILE = HERE / "version.txt"  # the firmware version, one place for it
+VERSION_FILE = HERE.parent.parent / "version.txt"  # one version for the firmware and the app
 
 
 def run(*command, **kwargs):
@@ -92,7 +92,9 @@ def platformio(*arguments, env):
 
 
 def version():
-    text = VERSION_FILE.read_text(encoding="utf-8").strip()
+    if not VERSION_FILE.is_file():
+        sys.exit(f"{VERSION_FILE} is missing. It has to contain the version of firmware and app, like 1.2.3")
+    text = VERSION_FILE.read_text(encoding="utf-8", errors="replace").strip()
     if not re.fullmatch(r"\d+\.\d+\.\d+", text):
         sys.exit(f"{VERSION_FILE}: expected a version like 1.2.3, found {text!r}")
     return text
@@ -169,6 +171,9 @@ def main():
                         help="show what the controller reports over USB (Ctrl+C ends it)")
     args = parser.parse_args()
 
+    # Before anything is built, so that a wrong version.txt is reported at once.
+    name = f"Luminance_{version()}"
+
     env = os.environ.copy()
     env.update(PYTHONIOENCODING="utf-8", PYTHONUTF8="1")  # PlatformIO prints characters a Windows console may lack
     if not PYTHON.exists():
@@ -181,8 +186,8 @@ def main():
         platformio("test", "--environment", "native", env=env)
     platformio("run", "--environment", "esp32", env=env)
 
-    firmware = HERE / "firmware" / f"Luminance_{version()}.bin"
-    full = firmware.with_name(f"Luminance_{version()}_full.bin")
+    firmware = HERE / "firmware" / f"{name}.bin"
+    full = firmware.with_name(f"{name}_full.bin")
     firmware.parent.mkdir(exist_ok=True)
     shutil.copy(BUILT / "firmware.bin", firmware)
     shutil.copy(BUILT / "firmware.factory.bin", full)

@@ -65,7 +65,9 @@ python build.py --monitor           and show what the controller reports over US
 
 The results are in `firmware/`: `Luminance_x.y.z.bin` for updates over Wi-Fi (also on the page,
 under *System*), and `Luminance_x.y.z_full.bin` for the first installation of an empty board
-over USB at address 0, for example with esptool or its web version.
+over USB at address 0, for example with esptool or its web version. The version x.y.z is written in
+[`version.txt`](../../version.txt) in the root folder of the repository, for the firmware and the
+application.
 
 A new firmware that crashes three times in a row at its start is replaced by the previous one.
 

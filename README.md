@@ -239,8 +239,8 @@ dotnet test tests/Luminance.ViewModels.Tests # what the pages do, in both langua
 ```
 
 The compiler, the SDK and all packages of the firmware are pinned, so a build next year gives the
-same firmware. Its version is written once, in
-[`controller/Firmware/version.txt`](controller/Firmware/version.txt).
+same firmware. Firmware and app share one version, which is written in
+[`version.txt`](version.txt).
 
 An iPhone version needs its own code for the camera, the Wi-Fi, the drawing surface and the reading of
 photos. Everything else in `client/src` is shared already.

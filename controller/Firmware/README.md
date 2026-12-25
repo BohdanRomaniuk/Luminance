@@ -93,7 +93,7 @@ home Wi-Fi*, and the controller keeps its own, protected network.
 | Situation | Own network |
 |---|---|
 | No home network stored | open, without a password |
-| Home network gone for four minutes | protected, closes two minutes after the home network is back |
+| Home network gone for four minutes | protected, closes 20 seconds after the home network is back, or after two minutes if a phone is still in it |
 | *Use without home Wi-Fi* | protected, always on |
 | **BOOT** held for 3 seconds | open for ten minutes |
 

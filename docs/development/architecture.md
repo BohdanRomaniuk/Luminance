@@ -74,8 +74,8 @@ copies there under a lock:
 The only other object that both tasks use is `scan`, which has its own rules in `tree/scan.h`.
 
 Before a large block of memory is allocated, `roomInMemory()` has to agree. It leaves 24 KB to the
-network and counts only memory that can be addressed by bytes. `ESP.getFreeHeap()` is not suitable for
-this purpose, because it includes a part that holds only whole words of 32 bits.
+network. How much is free is told by `freeMemory()`, which counts only memory that can be addressed by
+bytes; `ESP.getFreeHeap()` includes a part that holds only whole words of 32 bits.
 
 ### 2.3 The way of a picture to the LEDs
 

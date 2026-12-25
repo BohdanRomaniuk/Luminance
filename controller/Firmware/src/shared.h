@@ -157,6 +157,9 @@ class Shared {
   std::atomic<uint32_t> filmOrder_{0xFF};
 };
 
+// Free memory in bytes: now, and the least there has ever been since the start.
+uint32_t freeMemory();
+uint32_t leastFreeMemory();
 // Whether there is room for something of this size, leaving the network what it needs.
 bool roomInMemory(size_t bytes);
 

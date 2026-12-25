@@ -245,8 +245,8 @@ void handleStatus() {
   json.add("rev", shared.version());  // goes up with every change of a setting or an effect
   json.add("uptime", status.uptimeS);
   json.add("start", bootguard::startReason());
-  json.add("heap", uint32_t(ESP.getFreeHeap()));
-  json.add("heapLow", uint32_t(ESP.getMinFreeHeap()));
+  json.add("heap", freeMemory());
+  json.add("heapLow", leastFreeMemory());
   json.add("clockSet", clockSet);
   if (clockSet) {
     struct tm local;

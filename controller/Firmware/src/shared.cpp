@@ -9,10 +9,12 @@
 Shared shared;
 tree::Scan scan;
 
+// Not ESP.getFreeHeap(): that includes memory which can only be used for whole words.
+uint32_t freeMemory() { return heap_caps_get_free_size(MALLOC_CAP_8BIT); }
+uint32_t leastFreeMemory() { return heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT); }
+
 bool roomInMemory(size_t bytes) {
-  // Not ESP.getFreeHeap(): that includes memory which can only be used for whole words.
-  return heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) >= bytes &&
-         heap_caps_get_free_size(MALLOC_CAP_8BIT) >= bytes + config::kSpareMemory;
+  return heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) >= bytes && freeMemory() >= bytes + config::kSpareMemory;
 }
 
 Choices::Choices() {

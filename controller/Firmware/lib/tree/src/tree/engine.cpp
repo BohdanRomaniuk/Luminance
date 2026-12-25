@@ -81,13 +81,20 @@ int8_t Engine::filmWanted() const {
 }
 
 void Engine::start(EffectId effect, uint32_t nowMs) {
-  if (!blending_) from_ = to_;  // in the middle of a blend the older look simply gives way
+  // In the middle of a blend the look that is seen less gives way.
+  if (blend(nowMs) >= 0.5f) from_ = to_;
   to_.effect = effect;
   to_.clock = 0.0;
   to_.seed = hash32(nowMs ^ (++runs_ * 0x9E3779B9u));
   blendStartMs_ = nowMs;
   blending_ = true;
   shownSinceMs_ = nowMs;
+}
+
+float Engine::blend(uint32_t nowMs) const {
+  const float blendMs = float(settings_.get(Setting::BlendMs));
+  if (!blending_ || blendMs <= 0.0f) return 1.0f;
+  return clamp01(float(nowMs - blendStartMs_) / blendMs);
 }
 
 void Engine::nextFavourite() {
@@ -188,21 +195,14 @@ void Engine::draw(uint32_t nowMs, uint8_t* rgb) {
     return;
   }
 
-  float blend = 1.0f;
-  if (blending_) {
-    const float blendMs = float(settings_.get(Setting::BlendMs));
-    blend = blendMs > 0.0f ? float(nowMs - blendStartMs_) / blendMs : 1.0f;
-    if (blend >= 1.0f) {
-      blend = 1.0f;
-      blending_ = false;
-    }
-  }
+  const float arrived = blend(nowMs);
+  if (arrived >= 1.0f) blending_ = false;
   // Squaring makes a fade look even to the eye, which is far more sensitive to changes at the
   // dark end than at the bright end.
   Look to = look(to_), from = look(from_);
   to.brightness *= level_ * level_;
   from.brightness *= level_ * level_;
-  renderer_.draw(map_, from, to, smoothstep(blend), rgb);
+  renderer_.draw(map_, from, to, smoothstep(arrived), rgb);
   power_.limit(rgb, leds, model, elapsedMs);
 }
 

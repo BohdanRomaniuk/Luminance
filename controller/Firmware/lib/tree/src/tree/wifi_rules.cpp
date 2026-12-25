@@ -135,7 +135,7 @@ WifiOrders::Own WifiRules::ownNetwork(const WifiInput& input) {
     // Connected. The own network stays a little for the phone that is reading the result.
     if (own_ == Own::Off) return Own::Off;
     const bool waited = input.nowMs - connectedAtMs_ >= kCloseAfterMs;
-    const bool left = input.phones == 0 && input.nowMs - connectedAtMs_ >= 20000;
+    const bool left = input.phones == 0 && input.nowMs - connectedAtMs_ >= kCloseEmptyMs;
     return waited || left ? Own::Off : own_;
   }
   if (own_ != Own::Off) return own_;

@@ -216,7 +216,7 @@ public sealed class TreeViewModelTests
         // More than the controller can store.
         page.Message = new string('ї', 60);
         await Until(() => _wire.Effects[^1].Text?.Length == 47);
-        Assert.Equal((1 << 19) - 1 | 1 << 21, (await _demo.GetSettingsAsync())["favourites"]);
+        Assert.Equal((1 << 20) - 1 | 1 << 21, (await _demo.GetSettingsAsync())["favourites"]);
 
         // The hearts in the list have a meaning only when the effects change by themselves.
         Assert.DoesNotContain(_tree.Groups.SelectMany(g => g.Effects), i => i.IsInTurn);

@@ -4,8 +4,8 @@ using Luminance.Core.Code;
 namespace Luminance.Core.Tests.Code;
 
 /// <summary>
-/// Compares the colour code with results of the program it was designed and measured with. A
-/// change of the table would make every controller and app that is already in use misread LEDs.
+/// Compares the colour code with results of the program it was designed and measured with. After a
+/// change of the table the photos of earlier scans (<c>Luminance.Lab replay</c>) could no longer be read.
 /// </summary>
 public class VectorTests
 {

@@ -5,8 +5,9 @@
 namespace tree {
 
 // The rules of the Wi-Fi connection: when the controller opens its own network, what it does
-// with a name and password somebody typed in, and what it tells about the result. The radio
-// itself is worked by src/network.cpp, which asks these rules several times a second.
+// with a name and password somebody typed in, and what it tells about the result. The network
+// task (src/network.cpp) asks these rules several times a second and passes the orders on to
+// the radio (src/radio.cpp).
 //
 //  - While no home network is stored the own network is open to everyone and stays open.
 //  - A new name and password are tried while the own network keeps running, so the phone hears
@@ -89,7 +90,8 @@ class WifiRules {
 constexpr uint32_t kTryMs = 25000;            // for new details, then the attempt has failed
 constexpr uint32_t kHomeGoneMs = 4 * 60000;   // the own network opens after so long without the home network
 constexpr uint32_t kRejoinMs = 30000;         // between two attempts to come back to it
-constexpr uint32_t kCloseAfterMs = 120000;    // the own network closes so long after the home network is reached
+constexpr uint32_t kCloseAfterMs = 120000;    // the own network closes so long after the home network is reached ...
+constexpr uint32_t kCloseEmptyMs = 20000;     // ... or already now, if no phone is in it
 constexpr uint32_t kButtonOpenMs = 600000;    // open after the button was held, and longer while a phone is there
 
 }  // namespace tree

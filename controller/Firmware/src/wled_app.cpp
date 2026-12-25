@@ -141,7 +141,7 @@ void addInfo(Json& json, const char* key) {
   json.add("mac", network::id());
   json.add("ip", connected ? radio::homeAddress().toString() : String(""));
   json.add("uptime", status.uptimeS);
-  json.add("freeheap", uint32_t(ESP.getFreeHeap()));
+  json.add("freeheap", freeMemory());
   json.add("ws", sockets);
   json.add("live", false);
   // Bit 1 of "opt" says whether firmware can be installed over Wi-Fi. Reported as off, so

@@ -83,6 +83,7 @@ class Engine {
   Look look(const Running& running) const;
   void advance(Running& running, float seconds) const;
   void start(EffectId effect, uint32_t nowMs);
+  float blend(uint32_t nowMs) const;  // 0: still the effect before, 1: arrived at the new one
   void nextFavourite();
   void drawOverlay(uint32_t nowMs, uint8_t* rgb) const;
 

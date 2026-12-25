@@ -16,11 +16,11 @@ public sealed class DemoController : IController
     private static readonly string[] ColorOrders = ["RGB", "GRB", "BRG", "RBG", "GBR", "BGR"];
     private static readonly int[] Pins = [4, 5, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33];
 
-    // As in tree/settings.h: key, lowest, highest, value at the beginning.
+    // Key, lowest, highest, value at the beginning. As in tree/settings.h, but for a smaller tree with a strong supply.
     private static readonly (string Key, int Lowest, int Highest, int Initial)[] Table =
     [
         ("on", 0, 1, 1), ("effect", 0, Effect.All.Count - 1, 3), ("brightness", 1, 100, 50), ("blendMs", 0, 5000, 1200),
-        ("rotate", 0, 1, 0), ("rotateS", 5, 3600, 60), ("favourites", 0, (1 << Effect.All.Count) - 1, (1 << 19) - 1),
+        ("rotate", 0, 1, 0), ("rotateS", 5, 3600, 60), ("favourites", 0, (1 << Effect.All.Count) - 1, (1 << 20) - 1),
         ("timer", 0, 1, 0), ("timerOn", 0, 1439, 960), ("timerOff", 0, 1439, 1380), ("supplyMa", 500, MostMilliamps, 10000),
         ("leds", 1, LedMap.MaxLeds, 300), ("order", 0, 5, 1), ("pinLed", 0, 39, 22), ("windings", 1, 40, 10), ("alone", 0, 1, 0),
     ];

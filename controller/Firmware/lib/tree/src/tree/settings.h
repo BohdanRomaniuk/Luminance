@@ -16,7 +16,7 @@ namespace tree {
   X(BlendMs,       "blendMs",     0,   5000,  1200)  /* one effect turning into the next      */ \
   X(Rotate,        "rotate",      0,   1,     0)     /* 1: the favourites one after another   */ \
   X(RotateS,       "rotateS",     5,   3600,  60)    /* seconds each one is shown             */ \
-  X(Favourites,    "favourites",  0,   0x7FFFFF, 0x7FFFF) /* a bit for each effect            */ \
+  X(Favourites,    "favourites",  0,   0x7FFFFF, 0xFFFFF) /* a bit for each effect; at first all but pictures and text */ \
   X(Timer,         "timer",       0,   1,     0)     /* 1: on and off at the times below      */ \
   X(TimerOn,       "timerOn",     0,   1439,  960)   /* minutes after midnight, local: 16:00  */ \
   X(TimerOff,      "timerOff",    0,   1439,  1380)  /* 23:00                                 */ \

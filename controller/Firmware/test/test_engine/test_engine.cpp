@@ -88,6 +88,28 @@ void test_one_effect_blends_into_the_next() {
   TEST_ASSERT_TRUE(engine.state().effect == EffectId::Twinkle);
 }
 
+// Somebody looks through the effects faster than they blend.
+void test_a_change_during_a_blend_does_not_bring_back_the_old_effect() {
+  for (uint32_t after = 300; after <= 900; after += 600) {  // of 1200 ms
+    fresh();
+    solid(0xC80000);
+    run(3000);
+    engine.setParam(EffectId::Twinkle, 2, 0x0000C8);
+    engine.setParam(EffectId::Twinkle, 3, 5);
+    engine.setParam(EffectId::Film, 2, 0);  // without a picture: dark
+    change(Setting::Effect, int32_t(EffectId::Twinkle));
+    run(after);
+    const uint8_t red = rgb[0], blue = rgb[2];
+    TEST_ASSERT_TRUE(after < 600 ? red > blue : blue > red);
+    change(Setting::Effect, int32_t(EffectId::Film));
+    run(20);
+    TEST_ASSERT_UINT8_WITHIN(20, red, rgb[0]);
+    TEST_ASSERT_UINT8_WITHIN(20, blue, rgb[2]);
+    run(1200);
+    TEST_ASSERT_EQUAL_UINT32(0, light());
+  }
+}
+
 void test_timer_switches_at_its_times() {
   fresh();
   change(Setting::Timer, 1);  // 16:00 to 23:00
@@ -129,6 +151,15 @@ void test_favourites_take_turns() {
   change(Setting::Favourites, 0);  // none chosen: all of them
   run(5000);
   TEST_ASSERT_TRUE(engine.state().effect == EffectId::Solid || engine.state().effect == EffectId::Gradient);
+}
+
+void test_at_first_all_effects_but_the_pictures_are_favourites() {
+  const uint32_t favourites = uint32_t(Settings().get(Setting::Favourites));
+  for (uint8_t i = 0; i < kEffectCount; ++i) {
+    const EffectId effect = EffectId(i);
+    const bool shows = effect == EffectId::Picture || effect == EffectId::Text || effect == EffectId::Film;
+    TEST_ASSERT_EQUAL_MESSAGE(shows ? 0 : 1, (favourites >> i) & 1u, effectInfo(effect).key);
+  }
 }
 
 void test_the_supply_is_not_overloaded_and_nothing_pumps() {
@@ -280,9 +311,11 @@ int main() {
   UNITY_BEGIN();
   RUN_TEST(test_fades_on_and_off);
   RUN_TEST(test_one_effect_blends_into_the_next);
+  RUN_TEST(test_a_change_during_a_blend_does_not_bring_back_the_old_effect);
   RUN_TEST(test_timer_switches_at_its_times);
   RUN_TEST(test_hours_past_midnight);
   RUN_TEST(test_favourites_take_turns);
+  RUN_TEST(test_at_first_all_effects_but_the_pictures_are_favourites);
   RUN_TEST(test_the_supply_is_not_overloaded_and_nothing_pumps);
   RUN_TEST(test_speed_never_makes_a_pattern_jump);
   RUN_TEST(test_an_overlay_ends_by_itself);

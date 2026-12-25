@@ -188,7 +188,8 @@ the same for all LEDs, `effectColor` then the colour of each LED. In C# these ar
    to 1.4 times as wide as `spacing`.
 
 The parameter `speed` changes the rate of the clock and not the pattern (`clockRate`), so that moving
-the slider never causes a jump. Another effect blends in over `blendMs`, each with its own clock.
+the slider never causes a jump. Another effect blends in over `blendMs`, each with its own clock. If a
+third one is chosen meanwhile, the one that is seen less at that moment gives way.
 
 Preview and controller agree because both follow the same formulas line by line, with numbers of single
 precision, the same integer function for chance (`hash32`) and the same map file. The tests of both

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Luminance.Core.Code;
 using Luminance.Core.Imaging;
 using Luminance.Core.Mapping;
+using Luminance.Core.Simulation;
 using Luminance.Device.Demo;
 using Luminance.Device.Scanning;
 
@@ -71,6 +72,53 @@ public sealed class BusyNetworkTests : ScanTimingTests
 {
     [Fact]
     public Task Answers_that_arrive_late_do_no_harm() => CheckAsync(90, hiccups: 100, wifi: 250);
+}
+
+public sealed class MistakenLightTests
+{
+    /// <summary>Somebody opens the door to a bright room just before the LEDs of the first view light up.</summary>
+    private sealed class DazzledCamera(IPhotoSource inner) : IPhotoSource
+    {
+        private int _frames;
+        private CameraFrame _dazzled;
+        public Viewpoint Viewpoint => inner.Viewpoint;
+
+        public async Task<CameraFrame> NextAsync(TimeSpan from, Photo? reuse, CancellationToken cancel)
+        {
+            // The frame after the bright one is there already too, however slow this computer is.
+            if (++_frames == 3) return _dazzled with { Taken = _dazzled.Taken + TimeSpan.FromSeconds(1 / 30.0) };
+            CameraFrame frame = await inner.NextAsync(from, reuse, cancel);
+            if (_frames != 2) return frame;
+            frame.Photo.Rgb.AsSpan(0, frame.Photo.Rgb.Length / 10).Fill(240);
+            return _dazzled = frame;
+        }
+    }
+
+    [Fact]
+    public async Task Only_the_view_in_which_it_happens_is_lost()
+    {
+        using var controller = new DemoController(leds: 60);
+        await using IScanLink link = await controller.StartScanAsync();
+        // Its frames arrive late, so the LEDs are still dark in several of them when they shine already.
+        var scanner = new Scanner(link, new DazzledCamera(new DemoCamera(controller) { Delay = TimeSpan.FromMilliseconds(250) }));
+        await scanner.PrepareAsync();
+        Assert.NotEqual(ViewQuality.Good, (await scanner.TakeViewAsync()).Reading.Quality);
+        Assert.Equal(ViewQuality.Good, (await scanner.TakeViewAsync()).Reading.Quality);
+    }
+}
+
+public sealed class TremblingHandTests
+{
+    [Fact]
+    public async Task Lamps_that_move_in_the_picture_are_not_mistaken_for_the_leds()
+    {
+        using var controller = new DemoController(leds: 100);
+        await using IScanLink link = await controller.StartScanAsync();
+        var camera = new DemoCamera(controller, new CameraSettings { Shake = 3f, Room = 0.02f }) { Delay = TimeSpan.FromMilliseconds(250) };
+        var scanner = new Scanner(link, camera);
+        await scanner.PrepareAsync();
+        Assert.Equal(ViewQuality.Good, (await scanner.TakeViewAsync()).Reading.Quality);
+    }
 }
 
 public sealed class SafetyTests

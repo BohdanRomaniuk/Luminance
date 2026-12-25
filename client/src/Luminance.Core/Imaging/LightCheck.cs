@@ -1,3 +1,6 @@
+using System.Numerics;
+using System.Runtime.InteropServices;
+
 namespace Luminance.Core.Imaging;
 
 /// <summary>Tells from single photos whether the LEDs shine, and whether they shine too brightly or too faintly.</summary>
@@ -6,19 +9,67 @@ public static class LightCheck
     private const int Clearly = 50;          // steps of 255 between the photos that noise does not reach
     private const float Faint = 0.25f;       // of the light a pixel can take
     private const float Broad = 40f;         // burnt out pixels of one LED at the usual focal length
+    private const int Square = 8;            // pixels; so far at least a hand may move between two photos
+    private const int EnoughSquares = 8;     // that light up, about four LEDs
 
     /// <summary>Whether something shines in a photo that was dark in the one before.</summary>
+    /// <remarks>
+    /// No hand is quite steady. When the edge of a window moves by a single pixel, more pixels become bright than a
+    /// few LEDs would light up. So squares are counted, and only those brighter than everything near them was before.
+    /// </remarks>
     public static bool Shines(Photo dark, Photo photo)
     {
         if (dark.Width != photo.Width || dark.Height != photo.Height) throw new ArgumentException("Pictures of different sizes.", nameof(photo));
-        ReadOnlySpan<byte> before = dark.Rgb, now = photo.Rgb;
-        int needed = Math.Max(20, photo.Width * photo.Height / 5000), found = 0;
-        for (int i = 0; i < now.Length; i += 3)
+        int columns = (photo.Width + Square - 1) / Square, rows = (photo.Height + Square - 1) / Square, found = 0;
+        byte[] before = Brightest(dark, columns, rows), now = Brightest(photo, columns, rows);
+        for (int row = 0; row < rows; ++row)
         {
-            if (now[i] - before[i] <= Clearly && now[i + 1] - before[i + 1] <= Clearly && now[i + 2] - before[i + 2] <= Clearly) continue;
-            if (++found >= needed) return true;
+            for (int column = 0; column < columns; ++column)
+            {
+                if (IsNew(column, row, 0) || IsNew(column, row, 1) || IsNew(column, row, 2)) ++found;
+            }
         }
-        return false;
+        return found >= EnoughSquares;
+
+        bool IsNew(int column, int row, int color)
+        {
+            int limit = now[3 * (row * columns + column) + color] - Clearly;
+            if (before[3 * (row * columns + column) + color] >= limit) return false;    // nearly always
+            for (int r = Math.Max(row - 1, 0); r <= Math.Min(row + 1, rows - 1); ++r)
+            {
+                for (int c = Math.Max(column - 1, 0); c <= Math.Min(column + 1, columns - 1); ++c)
+                {
+                    if (before[3 * (r * columns + c) + color] >= limit) return false;
+                }
+            }
+            return true;
+        }
+    }
+
+    /// <summary>The brightest red, green and blue in each square of a photo.</summary>
+    private static byte[] Brightest(Photo photo, int columns, int rows)
+    {
+        var squares = new byte[3 * columns * rows];
+        Span<byte> strip = new byte[3 * photo.Width];
+        for (int row = 0; row < rows; ++row)
+        {
+            // First of every column of the strip, for many pixels at once: the next frame of the camera will not wait.
+            strip.Clear();
+            for (int y = row * Square; y < Math.Min((row + 1) * Square, photo.Height); ++y)
+            {
+                ReadOnlySpan<byte> line = photo.Rgb.AsSpan(y * strip.Length, strip.Length);
+                Span<Vector<byte>> most = MemoryMarshal.Cast<byte, Vector<byte>>(strip);
+                ReadOnlySpan<Vector<byte>> values = MemoryMarshal.Cast<byte, Vector<byte>>(line);
+                for (int i = 0; i < most.Length; ++i) most[i] = Vector.Max(most[i], values[i]);
+                for (int i = most.Length * Vector<byte>.Count; i < strip.Length; ++i) strip[i] = Math.Max(strip[i], line[i]);
+            }
+            for (int x = 0; x < photo.Width; ++x)
+            {
+                int square = 3 * (row * columns + x / Square);
+                for (int k = 0; k < 3; ++k) squares[square + k] = Math.Max(squares[square + k], strip[3 * x + k]);
+            }
+        }
+        return squares;
     }
 
     /// <summary>

@@ -59,8 +59,9 @@ public sealed class Scanner
     private readonly Stopwatch _shown = Stopwatch.StartNew();    // since the LEDs show what they show now
     private Photo? _dark, _lit, _whole;
 
-    // Added to a time of the controller, gives the time of the camera from which on frames are good.
-    private TimeSpan? _offset;
+    // Added to a time of the controller, gives the time of the camera from which on frames are good: as far as
+    // this view knows, and as it has proved true, because the photos of a view could be read.
+    private TimeSpan? _offset, _proven;
 
     public Scanner(IScanLink link, IPhotoSource camera)
     {
@@ -92,6 +93,7 @@ public sealed class Scanner
     public async Task<ScannedView> TakeViewAsync(IProgress<ScanStep>? progress = null, CancellationToken cancel = default)
     {
         progress?.Report(new ScanStep(ScanStage.Adjusting, 0));
+        _offset = _proven;
         PhotoArea area = await AdjustAsync(cancel).ConfigureAwait(false);
 
         var viewpoints = new List<Viewpoint>();
@@ -105,6 +107,7 @@ public sealed class Scanner
 
         progress?.Report(new ScanStep(ScanStage.Reading, ScanSeries.Pictures));
         ViewReading reading = await Task.Run(() => _reader.Read([.. _photos.Select(p => p!)]), cancel).ConfigureAwait(false);
+        if (reading.Quality == ViewQuality.Good) _proven = _offset;
         // The result is in the coordinates of a picture in the middle: so the posture at that moment counts.
         Viewpoint viewpoint = viewpoints[ScanSeries.Pictures / 2];
         return new ScannedView(reading, viewpoint with
@@ -205,8 +208,8 @@ public sealed class Scanner
                 // This frame may have been half finished when the light went on; the next one was not.
                 frame = await NextAsync(frame.Taken + Moment, _lit, cancel).ConfigureAwait(false);
                 _lit = frame.Photo;
-                // If the phone has missed frames, this is later than necessary, but never too early. So the least of all
-                // views is the best.
+                // If the phone has missed frames, this is later than necessary, but not too early. So the least of all views is
+                // the best. Only if something else than the LEDs has lit up is it too early, and then the view fails.
                 TimeSpan offset = frame.Taken - since;
                 if (_offset is null || offset < _offset) _offset = offset;
                 return;
@@ -233,7 +236,7 @@ public sealed class Scanner
         }
         catch (OperationCanceledException) when (!cancel.IsCancellationRequested)
         {
-            _offset = null;    // the clock of the camera may have begun anew
+            _offset = _proven = null;    // the clock of the camera may have begun anew
             throw new NoPhotoException();
         }
     }

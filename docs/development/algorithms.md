@@ -37,7 +37,7 @@ receives. Scans recorded before (`ScanRecord`) can then no longer be calculated 
 ## 2. Matching photographs with pictures
 
 `Scanning/Scanner.cs` in `Luminance.Device`, `Imaging/LightCheck.cs`; guarded by `ScanTimingTests`,
-`LightLevelTests`, `TreeAreaTests` and `ScannerTests`.
+`LightCheckTests`, `LightLevelTests`, `TreeAreaTests` and `ScannerTests`.
 
 A frame reaches the application after a delay that is unknown and changes from frame to frame. The
 scanner therefore compares time stamps: the controller states by its own clock since when the LEDs show
@@ -48,6 +48,13 @@ red, and the first frame in which they shine is looked for. It may have been hal
 arrived, so the frame after it counts. Its time minus that of the controller is the offset. A missed
 frame can only make the offset too large, never too small; so the least offset of all views is kept.
 Every picture is then taken from the first frame that began at *since + offset* or later.
+
+A hand trembles, and lamps and windows then move in the picture. `LightCheck.Shines` must not take that
+for the light of the LEDs, because the offset would be too small and every photograph too early. It
+compares squares of 8 pixels, and a square counts only if it is clearly brighter than itself and its
+eight neighbours were in the dark. In 40 simulated rooms with a tremble of 2 pixels it is never mistaken,
+while a comparison pixel by pixel is so in 30. Something else may still light up at the wrong moment.
+An offset is therefore kept for the next views only if the photographs taken with it could be read.
 
 Every picture stays for at least 0.2 seconds (`LeastPerPicture`), for the safety of people with
 photosensitive epilepsy ([decision 9](decisions.md#9-how-fast-may-the-pictures-change)). The firmware

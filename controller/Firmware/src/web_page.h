@@ -174,10 +174,10 @@ const UK = {
 
   // effects
   'Colours': 'Кольори', 'Turning': 'Обертання', 'Moving': 'Рух', 'Nature': 'Природа', 'Sparkle': 'Мерехтіння', 'Pictures': 'Зображення',
-  'One colour': 'Один колір', 'Gradient': 'Градієнт', 'Flag': 'Прапор', 'Candy cane': 'Карамельна паличка', 'Rainbow spiral': 'Веселкова спіраль',
+  'One colour': 'Один колір', 'Gradient': 'Градієнт', 'Flag': 'Прапор', 'Candy cane': 'Льодяник', 'Rainbow spiral': 'Спіраль',
   'Double helix': 'Подвійна спіраль', 'Lighthouse': 'Маяк', 'Colour waves': 'Кольорові хвилі', 'Colour wipe': 'Зміна кольорів', 'Rising rings': 'Кільця вгору',
   'Ripples': 'Кола на воді', 'Sweeping plane': 'Рухома площина', 'Snowfall': 'Снігопад', 'Meteor shower': 'Метеорний дощ', 'Fire': 'Вогонь',
-  'Aurora': 'Полярне сяйво', 'Lava': 'Лава', 'Twinkle': 'Мерехтливі вогники', 'Glitter': 'Іскри', 'Fireworks': 'Феєрверк', 'Picture': 'Малюнок', 'Text': 'Текст',
+  'Aurora': 'Полярне сяйво', 'Lava': 'Лава', 'Twinkle': 'Миготіння', 'Glitter': 'Іскри', 'Fireworks': 'Феєрверк', 'Picture': 'Малюнок', 'Text': 'Текст',
   // ... their parameters
   'Speed': 'Швидкість', 'Colour': 'Колір', 'Breathing': 'Дихання', 'Palette': 'Палітра', 'Direction': 'Напрямок', 'Spread': 'Розтяг', 'Top': 'Угорі',
   'Second': 'Другий', 'Third': 'Третій', 'Stripes': 'Смуги', 'Waves': 'Хвилі', 'Stripe': 'Смуга', 'Ground': 'Тло', 'Turns': 'Оберти', 'Width': 'Ширина',

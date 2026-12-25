@@ -1,0 +1,43 @@
+# Tests and builds the app for every pull request that can change it.
+name: Client-Build
+
+on:
+  pull_request:
+    paths:
+      - client/src/**
+      - client/tests/**
+      - client/tools/**
+      - client/Luminance.slnx
+      - shared/**
+      - version.txt
+      - .github/actions/build-client/**
+      - .github/workflows/client-build.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push makes the run in progress pointless.
+concurrency:
+  group: client-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Tests and Android package
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/build-client
+        id: app
+
+      # It is signed with a key that exists only in this run. That is enough for a trial, but no other
+      # version can be installed over it: it has to be uninstalled first.
+      - name: Keep the app for a trial
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-for-trial
+          path: ${{ steps.app.outputs.apk }}
+          if-no-files-found: error

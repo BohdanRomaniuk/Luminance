@@ -4,7 +4,8 @@ This document describes the parts of Luminance: what each of them is responsible
 know, how data passes between them, and which places a typical change touches. The aim, the order of the
 work and the verification are described in [`plan.md`](../plan.md), the requests and files that pass
 between phone and controller in [`protocol.md`](../protocol.md). The reasons for the choices are in
-[`decisions.md`](decisions.md), the calculations in [`algorithms.md`](algorithms.md).
+[`decisions.md`](decisions.md), the calculations in [`algorithms.md`](algorithms.md). How GitHub builds
+and publishes both programs is described in [`releases.md`](releases.md).
 
 ## 1. Division of the work
 
@@ -204,8 +205,8 @@ the handler of `PixelView`, the surface for everything the application paints. A
   newest state is sent with `POST /api/drawing` and kept only in memory. *Save* stores the picture with
   `POST /api/film`. The lights task orders it when the effect *Own pictures* is shown, and the
   application recognises by the checksum a picture it has already read.
-- **Update** (`build.py` or the web page; `web.cpp`). The application shows the version of the firmware
-  but cannot install one.
+- **Update** (`build.py` or the web page; `web.cpp`). The file comes from a release or from a build of
+  one's own. The application shows the version of the firmware but cannot install one.
 
 ## 5. Files that keep both sides equal
 

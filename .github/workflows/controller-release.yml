@@ -1,0 +1,60 @@
+# Publishes the firmware: builds Luminance_<version>.bin and Luminance_<version>_full.bin and adds them
+# to the release of the version in version.txt. The app is added to the same release by Client-Release.
+# docs/development/releases.md describes how to publish a version.
+name: Controller-Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Tests and ESP32 build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # First of all, so that an impossible release costs seconds and not a build.
+      - name: Check that this version can be released
+        run: bash .github/scripts/release.sh check controller
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - uses: ./.github/actions/build-controller
+
+      - name: Hand the firmware over
+        uses: actions/upload-artifact@v7
+        with:
+          name: firmware
+          path: controller/Firmware/firmware/*.bin
+          if-no-files-found: error
+
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # The same group as in Client-Release: one after the other, so that the first one creates the
+    # release and the second one finds it.
+    concurrency:
+      group: publish-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: firmware
+          path: files
+
+      - name: Add the firmware to the release
+        run: bash .github/scripts/release.sh publish controller files
+        env:
+          GH_TOKEN: ${{ github.token }}

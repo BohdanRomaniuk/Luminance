@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:WatchingPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:app="clr-namespace:Luminance.App"
+                    xmlns:pages="clr-namespace:Luminance.App.Pages"
+                    xmlns:controls="clr-namespace:Luminance.App.Controls"
+                    xmlns:effects="clr-namespace:Luminance.ViewModels.Effects;assembly=Luminance.ViewModels"
+                    x:Class="Luminance.App.Pages.SketchPage"
+                    x:DataType="effects:SketchViewModel"
+                    Title="{app:T 'Own picture'}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{app:T 'Save'}" IsEnabled="{Binding HasChanges}" Clicked="OnSaveClicked" />
+    </ContentPage.ToolbarItems>
+
+    <ContentPage.Resources>
+        <controls:LedColorConverter x:Key="LedColor" />
+    </ContentPage.Resources>
+
+    <Grid SafeAreaEdges="All" RowDefinitions="Auto,Auto,*">
+
+        <Grid ColumnDefinitions="3*,*" ColumnSpacing="4" Padding="16,2,4,0">
+            <controls:SketchView x:Name="Sheet" Model="{Binding}" HorizontalOptions="Center" SemanticProperties.Description="{app:T 'The sheet. Draw on it with a finger.'}" />
+            <controls:TreePreview x:Name="Preview" Grid.Column="1" Picture="{Binding Preview}" SemanticProperties.Description="{app:T 'Preview of the tree'}" />
+        </Grid>
+
+        <VerticalStackLayout Grid.Row="1" Padding="16,10,16,2" Spacing="4">
+            <Grid ColumnDefinitions="*,52" ColumnSpacing="14">
+                <controls:TileLayout Columns="5" Spacing="6" BindableLayout.ItemsSource="{Binding Tools}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="effects:ToolItem">
+                            <Border Style="{StaticResource Panel}" Padding="0" StrokeShape="RoundRectangle 12" HeightRequest="44" SemanticProperties.Description="{Binding Name}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnToolTapped" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsChosen}" Value="True">
+                                        <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Deep}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Image Source="{Binding Icon}" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </controls:TileLayout>
+                <ImageButton Grid.Column="1" Source="undo.png" BackgroundColor="{StaticResource Field}" CornerRadius="12" Padding="10" HeightRequest="44" Command="{Binding UndoCommand}" SemanticProperties.Description="{app:T 'Undo'}">
+                    <ImageButton.Triggers>
+                        <DataTrigger TargetType="ImageButton" Binding="{Binding CanUndo}" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </DataTrigger>
+                    </ImageButton.Triggers>
+                </ImageButton>
+            </Grid>
+            <Grid ColumnDefinitions="*,52" ColumnSpacing="6">
+                <controls:ColorPresets HasBlack="True" Rgb="{Binding Rgb}" />
+                <Border Grid.Column="1" HeightRequest="36" StrokeShape="RoundRectangle 10" Stroke="{StaticResource Dim}" BackgroundColor="{Binding Rgb, Converter={StaticResource LedColor}}" SemanticProperties.Description="{app:T 'Colour'}" SemanticProperties.Hint="{app:T 'Opens a field with all colours'}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleColorCommand}" />
+                    </Border.GestureRecognizers>
+                </Border>
+            </Grid>
+        </VerticalStackLayout>
+
+        <ScrollView Grid.Row="2">
+            <VerticalStackLayout Padding="16,6,16,24" Spacing="16">
+                <Label Text="{Binding Problem}" IsVisible="{Binding HasProblem}" Style="{StaticResource Problem}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+                <controls:ColorField Rgb="{Binding Rgb}" HeightRequest="180" IsVisible="{Binding IsColorOpen}" />
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Text="{app:T 'Photo or GIF…'}" Padding="4,0" Clicked="OnPhotoClicked" />
+                    <Button Grid.Column="1" Text="{app:T 'Empty the sheet'}" Padding="4,0" Command="{Binding ClearCommand}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding HasPhoto}">
+                    <Label Text="{app:T 'Leave out an even background'}" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding LeavesOutBackground}" SemanticProperties.Description="{app:T 'Leave out an even background'}" />
+                </Grid>
+
+                <Border Style="{StaticResource Panel}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{app:T 'Several pictures one after another make a film.'}" Style="{StaticResource Note}" />
+                        <Grid ColumnDefinitions="48,*,48" ColumnSpacing="8" IsVisible="{Binding HasFrames}">
+                            <ImageButton Source="left.png" BackgroundColor="{StaticResource Field}" CornerRadius="12" Padding="11" HeightRequest="48" Command="{Binding PreviousCommand}" SemanticProperties.Description="{app:T 'Previous picture'}" />
+                            <Label Grid.Column="1" Text="{Binding FrameLabel}" HorizontalTextAlignment="Center" VerticalOptions="Center" FontAttributes="Bold" />
+                            <ImageButton Grid.Column="2" Source="right.png" BackgroundColor="{StaticResource Field}" CornerRadius="12" Padding="11" HeightRequest="48" Command="{Binding NextCommand}" SemanticProperties.Description="{app:T 'Next picture'}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button Text="{app:T 'Add a copy'}" Padding="4,0" Command="{Binding AddFrameCommand}" />
+                            <Button Grid.Column="1" Text="{app:T 'Delete'}" Padding="4,0" IsVisible="{Binding HasFrames}" Command="{Binding RemoveFrameCommand}" />
+                        </Grid>
+                        <VerticalStackLayout Spacing="2" IsVisible="{Binding HasFrames}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{app:T 'This picture is shown for'}" />
+                                <Label Grid.Column="1" Text="{Binding SecondsLabel}" Style="{StaticResource Note}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Slider Value="{Binding Time}" VerticalOptions="Center" SemanticProperties.Description="{app:T 'This picture is shown for'}" />
+                                <Button Grid.Column="1" Text="{app:T 'All alike'}" HeightRequest="44" Command="{Binding SameTimeCommand}" SemanticProperties.Hint="{app:T 'Shows all pictures as long as this one'}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{app:T 'Show it on the tree while I draw'}" />
+                        <Label Text="{app:T 'Small details get lost between the LEDs. What is to be seen on the tree should be about three points wide.'}" Style="{StaticResource Note}" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="1" IsToggled="{Binding IsOnTree}" VerticalOptions="Center" SemanticProperties.Description="{app:T 'Show it on the tree while I draw'}" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</pages:WatchingPage>

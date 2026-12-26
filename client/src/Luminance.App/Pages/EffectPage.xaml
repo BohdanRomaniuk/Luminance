@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:WatchingPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:app="clr-namespace:Luminance.App"
+                    xmlns:pages="clr-namespace:Luminance.App.Pages"
+                    xmlns:controls="clr-namespace:Luminance.App.Controls"
+                    xmlns:effects="clr-namespace:Luminance.ViewModels.Effects;assembly=Luminance.ViewModels"
+                    x:Class="Luminance.App.Pages.EffectPage"
+                    x:DataType="effects:EffectViewModel"
+                    Title="{Binding Name}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{app:T 'Reset'}" Command="{Binding ResetCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <ContentPage.Resources>
+        <controls:LedColorConverter x:Key="LedColor" />
+        <controls:NotConverter x:Key="Not" />
+
+        <DataTemplate x:Key="Range" x:DataType="effects:RangeParam">
+            <VerticalStackLayout Spacing="2">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="{Binding Name}" />
+                    <Label Grid.Column="1" Text="{Binding Label}" Style="{StaticResource Note}" />
+                </Grid>
+                <Slider Maximum="{Binding Highest}" Minimum="{Binding Lowest}" Value="{Binding Position}" SemanticProperties.Description="{Binding Name}" />
+            </VerticalStackLayout>
+        </DataTemplate>
+
+        <DataTemplate x:Key="Color" x:DataType="effects:ColorParam">
+            <VerticalStackLayout Spacing="10">
+                <Grid ColumnDefinitions="*,64">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Label Text="{Binding Name}" VerticalOptions="Center" />
+                    <Border Grid.Column="1" HeightRequest="40" StrokeShape="RoundRectangle 10" Stroke="{StaticResource Line}" BackgroundColor="{Binding Rgb, Converter={StaticResource LedColor}}" />
+                </Grid>
+                <VerticalStackLayout IsVisible="{Binding IsOpen}" Spacing="8">
+                    <controls:ColorField Rgb="{Binding Rgb}" HeightRequest="190" />
+                    <controls:ColorPresets Rgb="{Binding Rgb}" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </DataTemplate>
+
+        <DataTemplate x:Key="Choice" x:DataType="effects:ChoiceParam">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding Name}" />
+                <controls:TileLayout Columns="2" Spacing="8" BindableLayout.ItemsSource="{Binding Items}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="effects:ChoiceItem">
+                            <Border Style="{StaticResource Panel}" Padding="10,12" StrokeShape="RoundRectangle 12">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnChoiceTapped" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsChosen}" Value="True">
+                                        <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Deep}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Label Text="{Binding Name}" HorizontalTextAlignment="Center" FontSize="14" />
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </controls:TileLayout>
+            </VerticalStackLayout>
+        </DataTemplate>
+
+        <DataTemplate x:Key="Palette" x:DataType="effects:PaletteParam">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding Name}" />
+                <controls:TileLayout Columns="2" Spacing="8" BindableLayout.ItemsSource="{Binding Items}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="effects:PaletteItem">
+                            <Border Style="{StaticResource Panel}" Padding="8" StrokeShape="RoundRectangle 12">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnChoiceTapped" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsChosen}" Value="True">
+                                        <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Deep}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <VerticalStackLayout Spacing="5">
+                                    <controls:PaletteBar Stops="{Binding Stops}" HeightRequest="20" />
+                                    <Label Text="{Binding Name}" HorizontalTextAlignment="Center" FontSize="13" LineBreakMode="TailTruncation" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </controls:TileLayout>
+            </VerticalStackLayout>
+        </DataTemplate>
+
+        <DataTemplate x:Key="Films" x:DataType="effects:FilmParam">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding Name}" />
+                <controls:TileLayout Columns="4" Spacing="8" BindableLayout.ItemsSource="{Binding Items}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="effects:FilmItem">
+                            <Border Style="{StaticResource Panel}" Padding="6" StrokeShape="RoundRectangle 12" SemanticProperties.Description="{Binding Name}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnFilmTapped" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsChosen}" Value="True">
+                                        <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                        <Setter Property="StrokeThickness" Value="2" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Grid HeightRequest="62" InputTransparent="True">
+                                    <controls:FilmView Film="{Binding Film}" IsVisible="{Binding IsNew, Converter={StaticResource Not}}" />
+                                    <Image Source="plus.png" IsVisible="{Binding IsNew}" WidthRequest="28" HeightRequest="28" HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </controls:TileLayout>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Text="{app:T 'Change'}" Clicked="OnChangeFilmClicked" />
+                    <Button Grid.Column="1" Text="{app:T 'Delete'}" IsEnabled="{Binding CanDelete}" Clicked="OnDeleteFilmClicked" />
+                </Grid>
+                <Label Text="{app:T 'All places are taken. Delete a picture to make room for another.'}" IsVisible="{Binding IsFull}" Style="{StaticResource Note}" />
+            </VerticalStackLayout>
+        </DataTemplate>
+
+        <pages:ParamTemplates x:Key="Templates" Range="{StaticResource Range}" Color="{StaticResource Color}" Choice="{StaticResource Choice}" Palette="{StaticResource Palette}" Films="{StaticResource Films}" />
+    </ContentPage.Resources>
+
+    <Grid SafeAreaEdges="All" RowDefinitions="2*,3*">
+
+        <controls:TreePreview x:Name="Preview" Picture="{Binding Tree.Picture}" SemanticProperties.Description="{app:T 'Preview of the tree'}" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,4,16,24" Spacing="20">
+                <Label Text="{Binding Tree.Problem}" IsVisible="{Binding Tree.HasProblem}" Style="{StaticResource Problem}" />
+
+                <VerticalStackLayout IsVisible="{Binding HasText}" Spacing="8">
+                    <Label Text="{app:T 'Words on the tree'}" />
+                    <Border Style="{StaticResource Input}">
+                        <Entry Text="{Binding Message}" ReturnType="Done" SemanticProperties.Description="{app:T 'Words on the tree'}" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="20" BindableLayout.ItemsSource="{Binding Params}" BindableLayout.ItemTemplateSelector="{StaticResource Templates}" />
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{app:T 'Favourite'}" />
+                        <Label Text="{app:T 'When effects change by themselves, only favourites take part. That is switched on in the settings.'}" Style="{StaticResource Note}" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="1" IsToggled="{Binding IsFavourite}" VerticalOptions="Center" SemanticProperties.Description="{app:T 'Favourite'}" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</pages:WatchingPage>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The logo in one colour, for phones that draw all icons in the colours of the wallpaper. Without the bands of light the tree looks like a bell; here they are gaps. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="456"
+    android:viewportHeight="456">
+  <path android:strokeColor="#FFFFFF" android:strokeWidth="18.3" android:strokeLineCap="round" android:pathData="M132 171L132 153.1A23.9 23.9 0 0 1 155.8 129.2L173.7 129.2M285 129.2L302.9 129.2A23.9 23.9 0 0 1 326.8 153.1L326.8 171M326.8 282.3L326.8 300.2A23.9 23.9 0 0 1 302.9 324L285 324"/>
+  <path android:strokeColor="#FFFFFF" android:strokeWidth="26.2" android:strokeLineCap="round" android:pathData="M132 208.7L132 300.2A23.9 23.9 0 0 0 155.8 324L247.3 324"/>
+  <path android:fillColor="#FFFFFF" android:pathData="M220.1 280V290.2A9.3 9.3 0 0 0 238.7 290.2V280Z"/>
+  <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M219 163.4A25 25 0 0 0 239.8 163.4L288.6 269.9A59.2 13 0 0 1 170.2 269.9ZM176.8 255C177 256 188.5 256.9 204.3 255.6C220 254.5 239.3 251.2 252.5 246.4C265.7 241.7 272.4 235.4 270.3 229.7L279 248.6C281.6 255.6 273.4 263.1 257.4 268.9C241.4 274.8 218 278.7 198.9 280.1C179.8 281.6 165.9 280.6 165.6 279.4ZM196.9 211.3C197.1 211.9 204.2 212.4 213.9 211.7C223.6 210.9 235.5 208.9 243.7 206C251.8 203 255.9 199.2 254.7 195.6L260 207.3C261.6 211.6 256.6 216.3 246.7 219.9C236.8 223.5 222.4 225.9 210.6 226.8C198.8 227.7 190.2 227.1 190 226.3ZM209.3 184.3C209.4 184.7 213.8 185 219.8 184.5C225.8 184.1 233.2 182.8 238.2 181C243.2 179.2 245.8 176.8 245 174.6L248.3 181.8C249.3 184.5 246.2 187.4 240.1 189.6C234 191.8 225.1 193.3 217.8 193.8C210.5 194.4 205.2 194 205.1 193.6Z"/>
+  <path android:fillColor="#FFFFFF" android:pathData="M180.1 268a6.3 6.3 0 1 0 12.7 0a6.3 6.3 0 1 0 -12.7 0ZM199.2 266.9a7.2 7.2 0 1 0 14.4 0a7.2 7.2 0 1 0 -14.4 0ZM222 263.7a7.4 7.4 0 1 0 14.8 0a7.4 7.4 0 1 0 -14.8 0ZM244.1 258.5a6.8 6.8 0 1 0 13.5 0a6.8 6.8 0 1 0 -13.5 0ZM261.3 251.6a5.5 5.5 0 1 0 11.1 0a5.5 5.5 0 1 0 -11.1 0ZM216 140.7a13.3 13.3 0 1 0 26.7 0a13.3 13.3 0 1 0 -26.7 0Z"/>
+</vector>

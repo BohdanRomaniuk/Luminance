@@ -1,0 +1,70 @@
+# The steps that Client-Build and Client-Release have in common, so that the build of a pull request
+# proves the way in which a release is built. The variables AndroidKeyStore and AndroidSigning... name
+# the key that signs the app; without them it is signed with a throw-away key.
+name: Build the app
+description: Runs the tests of the app, then builds its package for Android
+
+outputs:
+  apk:
+    description: Path of the signed package
+    value: ${{ steps.package.outputs.apk }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: "21"
+
+    - uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 11.0.x
+
+    - name: Cache NuGet packages
+      uses: actions/cache@v6
+      with:
+        path: ~/.nuget/packages
+        key: nuget-${{ runner.os }}-${{ hashFiles('client/src/**/*.csproj', 'client/tests/**/*.csproj', 'client/tools/**/*.csproj') }}
+        restore-keys: nuget-${{ runner.os }}-
+
+    # Only the part of .NET MAUI for Android; the whole workload includes what only a Mac can build.
+    - name: Install the Android workload
+      shell: bash
+      run: dotnet workload install maui-android
+
+    # The app is compiled against platform 37. The runner has it at present, a later one may not. The
+    # newest build tools go on the path, for the checks of the finished package.
+    - name: Prepare the Android SDK
+      shell: bash
+      run: |
+        if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ]; then
+          echo y | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+        fi
+        printf '%s\n' "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1 >> "$GITHUB_PATH"
+
+    # The program for the computer has no tests, but it has to compile.
+    - name: Tests
+      shell: bash
+      working-directory: client
+      run: |
+        dotnet test tests/Luminance.Core.Tests -c Release
+        dotnet test tests/Luminance.Device.Tests -c Release
+        dotnet test tests/Luminance.ViewModels.Tests -c Release
+        dotnet build tools/Luminance.Lab -c Release
+
+    - name: Package for the phone
+      id: package
+      shell: bash
+      working-directory: client
+      run: |
+        dotnet publish src/Luminance.App -c Release -f net11.0-android
+        apk=$(ls "$PWD"/src/Luminance.App/bin/Release/net11.0-android/publish/*-Signed.apk)
+        echo "apk=$apk" >> "$GITHUB_OUTPUT"
+
+        version=$(tr -d '[:space:]' < ../version.txt)
+        package=$(aapt2 dump badging "$apk")
+        if [[ $package != *" versionName='$version'"* ]]; then
+          echo "::error::The package does not have the version in version.txt, $version: ${package%%$'\n'*}"
+          exit 1
+        fi

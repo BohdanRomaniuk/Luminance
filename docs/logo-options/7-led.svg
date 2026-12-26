@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <title>Luminance</title>
+  <style>
+    .lamp{transform-origin:32px 32px;animation:lamp 5s ease-in-out infinite}
+    @keyframes lamp{0%,100%{opacity:.8}50%{opacity:1}}
+    .tw{animation:tw 2.5s ease-in-out infinite}
+    @keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <defs>
+    <linearGradient id="case" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F4152"/><stop offset="1" stop-color="#131C24"/></linearGradient>
+    <radialGradient id="lamp" cy=".56"><stop offset="0" stop-color="#FFF4D8"/><stop offset=".5" stop-color="#FFC95C"/><stop offset="1" stop-color="#F59A12"/></radialGradient>
+  </defs>
+  <path d="M15 4H49A11 11 0 0 1 60 15V49A11 11 0 0 1 49 60H21.5A5 5 0 0 1 18 58.5L5.5 46A5 5 0 0 1 4 42.5V15A11 11 0 0 1 15 4Z" fill="url(#case)" stroke="#50677C" stroke-width="1.4"/>
+  <circle cx="32" cy="32" r="23" fill="#8A5200"/>
+  <circle class="lamp" cx="32" cy="32" r="23" fill="url(#lamp)"/>
+  <path d="M32 46V50.6" stroke="#5A3A1C" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M32 13.6L39 24.6H36.2L43 34.6H39.4L46.4 45.4H17.6L24.6 34.6H21L27.8 24.6H25Z" fill="#0E3B28" stroke="#0E3B28" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle class="tw" style="animation-delay:-0s" cx="32" cy="22.4" r="2.1" fill="#FFE3A6"/>
+  <circle class="tw" style="animation-delay:-0.4s" cx="28" cy="32.4" r="2.1" fill="#FF5A4F"/>
+  <circle class="tw" style="animation-delay:-0.8s" cx="36" cy="31.8" r="2.1" fill="#FFB43C"/>
+  <circle class="tw" style="animation-delay:-1.2s" cx="24.4" cy="42.4" r="2.1" fill="#FFB43C"/>
+  <circle class="tw" style="animation-delay:-1.6s" cx="32" cy="40.6" r="2.1" fill="#5C9DFF"/>
+  <circle class="tw" style="animation-delay:-2s" cx="39.8" cy="42.4" r="2.1" fill="#FF5A4F"/>
+</svg>

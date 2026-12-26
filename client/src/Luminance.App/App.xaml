@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Luminance.App.App"
+             UserAppTheme="Dark">
+    <Application.Resources>
+
+        <!-- The same colours as on the page of the controller. -->
+        <Color x:Key="Page">#0D1216</Color>
+        <Color x:Key="Card">#151C22</Color>
+        <Color x:Key="Line">#26313A</Color>
+        <Color x:Key="Field">#1C252D</Color>
+        <Color x:Key="Text">#EAF0F3</Color>
+        <Color x:Key="Dim">#94A3AD</Color>
+        <Color x:Key="Accent">#FFB43C</Color>
+        <Color x:Key="Deep">#3A2C12</Color>
+        <Color x:Key="Edge">#6B5020</Color>
+        <Color x:Key="Bad">#FF7A6B</Color>
+        <Color x:Key="Good">#5BD18B</Color>
+
+        <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
+            <Setter Property="BackgroundColor" Value="{StaticResource Page}" />
+        </Style>
+        <Style TargetType="NavigationPage">
+            <Setter Property="BarBackgroundColor" Value="{StaticResource Page}" />
+            <Setter Property="BarTextColor" Value="{StaticResource Text}" />
+            <Setter Property="BackgroundColor" Value="{StaticResource Page}" />
+        </Style>
+
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource Text}" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style x:Key="Headline" TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource Text}" />
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+        </Style>
+        <Style x:Key="Heading" TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource Text}" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+        </Style>
+        <Style x:Key="Note" TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource Dim}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="LineHeight" Value="1.15" />
+        </Style>
+        <Style x:Key="Problem" TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource Bad}" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+
+        <Style x:Key="Panel" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="{StaticResource Card}" />
+            <Setter Property="Stroke" Value="{StaticResource Line}" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+
+        <Style x:Key="Plain" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{StaticResource Field}" />
+            <Setter Property="TextColor" Value="{StaticResource Text}" />
+            <Setter Property="BorderColor" Value="{StaticResource Line}" />
+            <Setter Property="BorderWidth" Value="1" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="HeightRequest" Value="50" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal" />
+                        <VisualState x:Name="Disabled">
+                            <VisualState.Setters>
+                                <Setter Property="Opacity" Value="0.4" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+        <Style TargetType="Button" BasedOn="{StaticResource Plain}" />
+        <Style x:Key="Main" TargetType="Button" BasedOn="{StaticResource Plain}">
+            <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+            <Setter Property="TextColor" Value="{StaticResource Page}" />
+            <Setter Property="BorderWidth" Value="0" />
+            <Setter Property="FontAttributes" Value="Bold" />
+        </Style>
+        <Style x:Key="Quiet" TargetType="Button" BasedOn="{StaticResource Plain}">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="TextColor" Value="{StaticResource Accent}" />
+            <Setter Property="BorderWidth" Value="0" />
+        </Style>
+
+        <Style TargetType="Entry">
+            <Setter Property="TextColor" Value="{StaticResource Text}" />
+            <Setter Property="PlaceholderColor" Value="#5F6E79" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="MinimumHeightRequest" Value="48" />
+        </Style>
+        <Style x:Key="FieldName" TargetType="Label">
+            <Setter Property="Margin" Value="0,7,0,-3" />
+        </Style>
+        <Style x:Key="Input" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="{StaticResource Field}" />
+            <Setter Property="Stroke" Value="{StaticResource Line}" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+            <Setter Property="Padding" Value="12,0" />
+        </Style>
+        <Style TargetType="Picker">
+            <Setter Property="TextColor" Value="{StaticResource Text}" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="MinimumHeightRequest" Value="48" />
+        </Style>
+        <Style TargetType="TimePicker">
+            <Setter Property="TextColor" Value="{StaticResource Text}" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="MinimumHeightRequest" Value="48" />
+        </Style>
+        <Style TargetType="Slider">
+            <Setter Property="MinimumTrackColor" Value="{StaticResource Accent}" />
+            <Setter Property="MaximumTrackColor" Value="#3A4853" />
+            <Setter Property="ThumbColor" Value="{StaticResource Accent}" />
+        </Style>
+        <Style TargetType="Switch">
+            <Setter Property="OnColor" Value="{StaticResource Edge}" />
+            <Setter Property="ThumbColor" Value="{StaticResource Dim}" />
+            <Setter Property="VisualStateManager.VisualStateGroups">
+                <VisualStateGroupList>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal" />
+                        <VisualState x:Name="On">
+                            <VisualState.Setters>
+                                <Setter Property="ThumbColor" Value="{StaticResource Accent}" />
+                            </VisualState.Setters>
+                        </VisualState>
+                        <VisualState x:Name="Off">
+                            <VisualState.Setters>
+                                <Setter Property="ThumbColor" Value="{StaticResource Dim}" />
+                            </VisualState.Setters>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateGroupList>
+            </Setter>
+        </Style>
+        <Style TargetType="ActivityIndicator">
+            <Setter Property="Color" Value="{StaticResource Accent}" />
+        </Style>
+        <Style TargetType="ProgressBar">
+            <Setter Property="ProgressColor" Value="{StaticResource Accent}" />
+        </Style>
+
+    </Application.Resources>
+</Application>

@@ -1,0 +1,11 @@
+# Flash layout for a 4 MB ESP32: two firmware slots (needed for updates over Wi-Fi) and a
+# data area for the map with the LED positions. The settings are in "nvs".
+#
+# The layout is the one WLED uses for 4 MB, so changing between the two over Wi-Fi works.
+#
+# Name,   Type, SubType, Offset,   Size,     Flags
+nvs,      data, nvs,     0x9000,   0x5000,
+otadata,  data, ota,     0xe000,   0x2000,
+app0,     app,  ota_0,   0x10000,  0x180000,
+app1,     app,  ota_1,   0x190000, 0x180000,
+spiffs,   data, spiffs,  0x310000, 0xF0000,

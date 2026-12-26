@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <title>Luminance</title>
+  <style>
+    .stem{stroke-dasharray:1;animation:stem 5s cubic-bezier(.4,0,.2,1) infinite both}
+    @keyframes stem{0%{stroke-dashoffset:1;opacity:1}16%,90%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+    .fir{animation:fir 5s ease-out infinite both;animation-delay:.5s}
+    @keyframes fir{0%{opacity:0;transform:translateX(-5px)}10%,90%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+    .on{transform-box:fill-box;transform-origin:center;animation:on 5s ease-out infinite both}
+    @keyframes on{0%{opacity:0;transform:scale(0)}5%{opacity:1;transform:scale(1.4)}9%,90%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <defs>
+    <linearGradient id="amber" gradientUnits="userSpaceOnUse" x1="10" y1="6" x2="54" y2="58"><stop offset="0" stop-color="#FFCE6B"/><stop offset="1" stop-color="#F08A00"/></linearGradient>
+  </defs>
+  <path class="fir" d="M20.4 9.6L30.4 21.6H25.8L38.6 34H32.4L48.6 46H20.4Z" fill="#27AE62" stroke="#27AE62" stroke-width="2.6" stroke-linejoin="round"/>
+  <path class="stem" pathLength="1" d="M11.5 9V54.5H54" fill="none" stroke="url(#amber)" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle class="on" style="animation-delay:0.95s" cx="23.6" cy="18.4" r="2.1" fill="#FFF1D6"/>
+  <circle class="on" style="animation-delay:1.07s" cx="23.8" cy="30.4" r="2.1" fill="#FF5A4F"/>
+  <circle class="on" style="animation-delay:1.19s" cx="31" cy="29.8" r="2.1" fill="#FFB43C"/>
+  <circle class="on" style="animation-delay:1.31s" cx="23.8" cy="42" r="2.1" fill="#FFB43C"/>
+  <circle class="on" style="animation-delay:1.43s" cx="32" cy="41.6" r="2.1" fill="#FFF1D6"/>
+  <circle class="on" style="animation-delay:1.55s" cx="40.4" cy="42.4" r="2.1" fill="#FF5A4F"/>
+</svg>

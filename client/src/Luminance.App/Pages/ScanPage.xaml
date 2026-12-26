@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:WatchingPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:app="clr-namespace:Luminance.App"
+                    xmlns:pages="clr-namespace:Luminance.App.Pages"
+                    xmlns:controls="clr-namespace:Luminance.App.Controls"
+                    xmlns:scans="clr-namespace:Luminance.ViewModels.Scans;assembly=Luminance.ViewModels"
+                    x:Class="Luminance.App.Pages.ScanPage"
+                    x:DataType="scans:ScanViewModel"
+                    Title="{app:T 'Scan the tree'}">
+
+    <Grid SafeAreaEdges="All" RowDefinitions="*,Auto">
+
+        <!-- What the camera sees; put in when the scan begins. -->
+        <Grid x:Name="Picture" />
+
+        <VerticalStackLayout Grid.Row="1" Padding="16,12,16,16" Spacing="10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding Headline}" Style="{StaticResource Headline}" FontSize="19" />
+                    <Label Text="{Binding FoundLabel}" IsVisible="{Binding HasFound}" TextColor="{StaticResource Good}" FontSize="14" />
+                    <Label Text="{Binding Instruction}" Style="{StaticResource Note}" FontSize="13" />
+                </VerticalStackLayout>
+                <controls:ScanRing Grid.Column="1" WidthRequest="92" HeightRequest="92" VerticalOptions="Start"
+                                   Places="{Binding Places}" Target="{Binding Target}" Here="{Binding Here}"
+                                   SemanticProperties.Description="{app:T 'The tree from above, with the places the photos were taken from'}" />
+            </Grid>
+            <Label Text="{Binding Problem}" IsVisible="{Binding HasProblem}" Style="{StaticResource Problem}" FontSize="14" />
+            <ProgressBar Progress="{Binding Progress}" IsVisible="{Binding IsWorking}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowSpacing="8" RowDefinitions="Auto,Auto">
+                <Button x:Name="TakeButton" Grid.ColumnSpan="2" Text="{app:T 'Take photos'}" Style="{StaticResource Main}" Command="{Binding TakeCommand}" />
+                <Button Grid.Row="1" Text="{app:T 'Undo last view'}" Command="{Binding TakeBackCommand}" IsVisible="{Binding CanFinish}" />
+                <Button Grid.Row="1" Grid.Column="1" Text="{app:T 'Finish'}" Command="{Binding FinishCommand}" IsVisible="{Binding CanFinish}" />
+            </Grid>
+        </VerticalStackLayout>
+
+        <!-- Before it begins. -->
+        <Grid Grid.RowSpan="2" IsVisible="{Binding IsIntroduction}" BackgroundColor="{StaticResource Page}" RowDefinitions="*,Auto">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,8,16,16" Spacing="14">
+                    <Label Text="{app:T 'The camera finds every LED'}" Style="{StaticResource Headline}" />
+                    <Label Text="{app:T 'The LEDs flash in colours, each one in its own order. From photos of three or four sides the phone calculates where each of them hangs.'}" Style="{StaticResource Note}" />
+
+                    <Border Style="{StaticResource Panel}">
+                        <Grid ColumnDefinitions="28,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="14">
+                            <Label Text="1" Style="{StaticResource Heading}" TextColor="{StaticResource Accent}" />
+                            <Label Grid.Column="1" Text="{app:T 'Make the room dark. Switch off other lights that blink, and keep people out of the picture.'}" />
+                            <Label Grid.Row="1" Text="2" Style="{StaticResource Heading}" TextColor="{StaticResource Accent}" />
+                            <Label Grid.Row="1" Grid.Column="1" Text="{app:T 'Stand in front of the tree, two to three metres away, so that all lights are in the picture.'}" />
+                            <Label Grid.Row="2" Text="3" Style="{StaticResource Heading}" TextColor="{StaticResource Accent}" />
+                            <Label Grid.Row="2" Grid.Column="1" Text="{app:T 'Hold the phone still for about ten seconds while it takes the photos.'}" />
+                            <Label Grid.Row="3" Text="4" Style="{StaticResource Heading}" TextColor="{StaticResource Accent}" />
+                            <Label Grid.Row="3" Grid.Column="1" Text="{app:T 'Go round the tree and repeat it from the other sides. If it stands in a corner, take the sides you can reach.'}" />
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource Panel}" BackgroundColor="{StaticResource Deep}" Stroke="{StaticResource Edge}">
+                        <Label Text="{app:T 'The lights change up to five times a second. People with photosensitive epilepsy should not look at them.'}" TextColor="#D9C6A0" FontSize="14" />
+                    </Border>
+                    <Label Text="{Binding Problem}" IsVisible="{Binding HasProblem}" Style="{StaticResource Problem}" />
+                </VerticalStackLayout>
+            </ScrollView>
+            <Button x:Name="StartButton" Grid.Row="1" Margin="16,8,16,16" Text="{app:T 'Start'}" Style="{StaticResource Main}" Clicked="OnStartClicked" />
+        </Grid>
+    </Grid>
+</pages:WatchingPage>

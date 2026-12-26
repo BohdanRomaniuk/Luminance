@@ -1,0 +1,18 @@
+# Results of a build
+bin/
+obj/
+TestResults/
+
+# Personal settings of the development environments
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.binlog
+
+# Packages of the finished application, and scans sent in for examination
+*.apk
+*.aab
+*.keystore
+scans/

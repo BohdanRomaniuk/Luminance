@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Everything that needs neither a screen nor a network: the colour code of the scan, the
+       reading of the photographs, the map of the tree and the effects of the preview. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsAotCompatible>true</IsAotCompatible>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The example film; the firmware has the same one. -->
+    <EmbeddedResource Include="..\..\..\shared\sample.film" LogicalName="sample.film" />
+    <InternalsVisibleTo Include="Luminance.Core.Tests" />
+  </ItemGroup>
+
+</Project>

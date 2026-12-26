@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="456" viewBox="0 0 456 456">
+  <!-- docs/logo.svg standing still, small enough for the circle that every launcher leaves visible. -->
+  <defs>
+    <linearGradient id="amber" gradientUnits="userSpaceOnUse" x1="134" y1="218.7" x2="237.3" y2="337.9"><stop offset="0" stop-color="#FFCE6B"/><stop offset="1" stop-color="#F08A00"/></linearGradient>
+    <linearGradient id="fir" gradientUnits="userSpaceOnUse" x1="170.2" y1="0" x2="288.6" y2="0"><stop offset="0" stop-color="#0F5A37"/><stop offset=".4" stop-color="#259E63"/><stop offset="1" stop-color="#0F5A37"/></linearGradient>
+    <linearGradient id="light" x1=".12" x2=".99"><stop offset="0" stop-color="#D97F06"/><stop offset=".42" stop-color="#FFCE6B"/><stop offset="1" stop-color="#D97F06"/></linearGradient>
+    <radialGradient id="star" gradientUnits="userSpaceOnUse" cx="229.4" cy="140.7" r="11.3"><stop offset="0" stop-color="#FFF7E3"/><stop offset=".55" stop-color="#FFC95C"/><stop offset="1" stop-color="#FFB43C"/></radialGradient>
+    <clipPath id="cone"><path d="M229.4 140.7L288.6 269.9A59.2 13 0 0 1 170.2 269.9Z"/></clipPath>
+  </defs>
+  <path d="M132 171L132 153.1A23.9 23.9 0 0 1 155.8 129.2L173.7 129.2M285 129.2L302.9 129.2A23.9 23.9 0 0 1 326.8 153.1L326.8 171M326.8 282.3L326.8 300.2A23.9 23.9 0 0 1 302.9 324L285 324" fill="none" stroke="#8A98A6" stroke-width="18.3" stroke-linecap="round"/>
+  <path d="M132 208.7L132 300.2A23.9 23.9 0 0 0 155.8 324L247.3 324" fill="none" stroke="url(#amber)" stroke-width="26.2" stroke-linecap="round"/>
+  <path d="M229.4 278.6V290.2" stroke="#9A6432" stroke-width="18.6" stroke-linecap="round"/>
+  <path d="M229.4 140.7L288.6 269.9A59.2 13 0 0 1 170.2 269.9Z" fill="url(#fir)" stroke="url(#fir)" stroke-width="7" stroke-linejoin="round"/>
+  <g clip-path="url(#cone)">
+    <path d="M176.8 255C177 256 188.5 256.9 204.3 255.6C220 254.5 239.3 251.2 252.5 246.4C265.7 241.7 272.4 235.4 270.3 229.7L279 248.6C281.6 255.6 273.4 263.1 257.4 268.9C241.4 274.8 218 278.7 198.9 280.1C179.8 281.6 165.9 280.6 165.6 279.4Z" fill="url(#light)"/>
+    <path d="M196.9 211.3C197.1 211.9 204.2 212.4 213.9 211.7C223.6 210.9 235.5 208.9 243.7 206C251.8 203 255.9 199.2 254.7 195.6L260 207.3C261.6 211.6 256.6 216.3 246.7 219.9C236.8 223.5 222.4 225.9 210.6 226.8C198.8 227.7 190.2 227.1 190 226.3Z" fill="url(#light)"/>
+    <path d="M209.3 184.3C209.4 184.7 213.8 185 219.8 184.5C225.8 184.1 233.2 182.8 238.2 181C243.2 179.2 245.8 176.8 245 174.6L248.3 181.8C249.3 184.5 246.2 187.4 240.1 189.6C234 191.8 225.1 193.3 217.8 193.8C210.5 194.4 205.2 194 205.1 193.6Z" fill="url(#light)"/>
+    <path d="M217 167.6C217.1 167.9 219.8 168.1 223.5 167.8C227.2 167.5 231.7 166.7 234.8 165.6C237.9 164.5 239.5 163 239 161.7L241.1 166.1C241.7 167.8 239.8 169.5 236 170.9C232.2 172.3 226.7 173.2 222.2 173.5C217.7 173.9 214.5 173.6 214.4 173.3Z" fill="url(#light)"/>
+    <path d="M221.8 157.3C221.8 157.5 223.5 157.6 225.7 157.4C228 157.2 230.8 156.8 232.7 156.1C234.7 155.4 235.6 154.5 235.3 153.7L236.6 156.4C237 157.4 235.8 158.5 233.5 159.4C231.1 160.2 227.7 160.8 225 161C222.2 161.2 220.2 161 220.1 160.9Z" fill="url(#light)"/>
+    <g fill="#FFF6E0">
+    <circle cx="174" cy="267.4" r="4.1"/><circle cx="186.5" cy="268" r="5.3"/><circle cx="206.4" cy="266.9" r="6"/><circle cx="229.4" cy="263.7" r="6.2"/><circle cx="250.9" cy="258.5" r="5.6"/><circle cx="266.8" cy="251.6" r="4.6"/><circle cx="274.4" cy="243.8" r="3.4"/>
+    <circle cx="195.2" cy="218.9" r="2.5"/><circle cx="202.9" cy="219.3" r="3.3"/><circle cx="215.2" cy="218.6" r="3.7"/><circle cx="229.4" cy="216.7" r="3.8"/><circle cx="242.6" cy="213.4" r="3.5"/><circle cx="252.5" cy="209.2" r="2.8"/><circle cx="257.2" cy="204.3" r="2.1"/>
+    <circle cx="208.3" cy="189" r="1.6"/><circle cx="213" cy="189.2" r="2"/><circle cx="220.6" cy="188.8" r="2.3"/><circle cx="229.4" cy="187.6" r="2.3"/><circle cx="237.6" cy="185.6" r="2.1"/><circle cx="243.6" cy="183" r="1.8"/><circle cx="246.5" cy="180" r="1.3"/>
+    <circle cx="216.4" cy="170.5" r="1"/><circle cx="219.3" cy="170.7" r="1.2"/><circle cx="224" cy="170.4" r="1.4"/><circle cx="229.4" cy="169.7" r="1.4"/><circle cx="234.4" cy="168.4" r="1.3"/><circle cx="238.2" cy="166.8" r="1.1"/><circle cx="240" cy="165" r="0.8"/>
+    </g>
+  </g>
+  <circle cx="229.4" cy="140.7" r="18" fill="#FFB43C" fill-opacity=".3"/>
+  <circle cx="229.4" cy="140.7" r="11.3" fill="url(#star)"/>
+</svg>

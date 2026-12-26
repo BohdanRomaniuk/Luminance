@@ -1,0 +1,5 @@
+# Created by build.py and PlatformIO; everything here is regenerated from the pinned sources.
+.pio/
+.venv/
+firmware/
+__pycache__/

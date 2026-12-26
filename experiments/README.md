@@ -10,9 +10,12 @@ The work on the application began with the three programs in this folder, writte
 | [`TernaryPatternSharp/`](TernaryPatternSharp) | A search in C# for 100 series of eight digits from 0 to 2, one for each LED. The digits are drawn at random. A series is discarded if two successive digits are equal, if it agrees with the previous series in any place, or if it exists already |
 | [`TernaryPatternCpp/`](TernaryPatternCpp) | The same search in C++, for 150 series. Each one is built digit by digit from the previous one, so that only repetitions have to be discarded |
 
-**Camera.** The camera view of 2022 was adapted from the library
-[ZXing.Net.Maui](https://github.com/Redth/ZXing.Net.Maui). The present application uses the one of the
-.NET MAUI Community Toolkit instead, and
+**Camera.** The camera view of 2022 was taken almost unchanged from the library
+[ZXing.Net.Maui](https://github.com/Redth/ZXing.Net.Maui) by Jonathan Dick. This concerns the whole
+folder `CameraView` and, in `Platforms`, the files `CameraManager.cs`, `FrameAnalyzer.cs` and
+`CaptureDelegate.cs`. They are subject to the MIT licence of the library, whose text is in
+[`LICENSE-ZXing.Net.Maui.txt`](Luminance/LICENSE-ZXing.Net.Maui.txt). The present application contains
+nothing of this code. It uses the camera view of the .NET MAUI Community Toolkit instead, and
 [`LockedCamera.cs`](../client/src/Luminance.App/Platforms/Android/LockedCamera.cs) takes 1080p pictures
 from it while exposure, sensitivity, white balance and focus are held constant. A version for iOS is
 still to be written.

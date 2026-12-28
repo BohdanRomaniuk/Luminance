@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <title>Luminance</title>
+  <style>
+    .row{animation:row 5s ease-out infinite both}
+    @keyframes row{0%{opacity:0;transform:translateX(-4px)}9%,90%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <path d="M31 55H27.4V60.2A1.4 1.4 0 0 0 28.8 61.6H31Z" fill="#9A6432"/>
+  <path d="M31 6L19.5 22H25L13.4 37.5H20.6L7 54H31Z" fill="#27AE62" stroke="#27AE62" stroke-width="2.4" stroke-linejoin="round"/>
+  <g class="row" style="animation-delay:0.3s" fill="#FECE73"><circle cx="34.8" cy="8.6" r="2.05"/></g>
+  <g class="row" style="animation-delay:0.39s" fill="#FDC768"><circle cx="37.35" cy="13.15" r="2.05"/></g>
+  <g class="row" style="animation-delay:0.48s" fill="#FBC05C"><circle cx="34.8" cy="17.7" r="2.05"/><circle cx="39.9" cy="17.7" r="2.05"/></g>
+  <g class="row" style="animation-delay:0.57s" fill="#FABA51"><circle cx="37.35" cy="22.25" r="2.05"/></g>
+  <g class="row" style="animation-delay:0.66s" fill="#F8B345"><circle cx="34.8" cy="26.8" r="2.05"/><circle cx="39.9" cy="26.8" r="2.05"/></g>
+  <g class="row" style="animation-delay:0.75s" fill="#F7AC3A"><circle cx="37.35" cy="31.35" r="2.05"/><circle cx="42.45" cy="31.35" r="2.05"/></g>
+  <g class="row" style="animation-delay:0.84s" fill="#F6A52E"><circle cx="34.8" cy="35.9" r="2.05"/><circle cx="39.9" cy="35.9" r="2.05"/><circle cx="45" cy="35.9" r="2.05"/><circle cx="50.1" cy="35.9" r="2.05"/></g>
+  <g class="row" style="animation-delay:0.93s" fill="#F49E22"><circle cx="37.35" cy="40.45" r="2.05"/><circle cx="42.45" cy="40.45" r="2.05"/></g>
+  <g class="row" style="animation-delay:1.02s" fill="#F39817"><circle cx="34.8" cy="45" r="2.05"/><circle cx="39.9" cy="45" r="2.05"/><circle cx="45" cy="45" r="2.05"/><circle cx="50.1" cy="45" r="2.05"/></g>
+  <g class="row" style="animation-delay:1.11s" fill="#F1910B"><circle cx="37.35" cy="49.55" r="2.05"/><circle cx="42.45" cy="49.55" r="2.05"/><circle cx="47.55" cy="49.55" r="2.05"/><circle cx="52.65" cy="49.55" r="2.05"/></g>
+  <g class="row" style="animation-delay:1.2s" fill="#F08A00"><circle cx="34.8" cy="54.1" r="2.05"/><circle cx="39.9" cy="54.1" r="2.05"/><circle cx="45" cy="54.1" r="2.05"/><circle cx="50.1" cy="54.1" r="2.05"/><circle cx="55.2" cy="54.1" r="2.05"/></g>
+</svg>

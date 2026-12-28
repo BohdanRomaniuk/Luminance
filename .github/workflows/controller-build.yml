@@ -1,0 +1,37 @@
+# Tests and builds the firmware for every pull request that can change it.
+name: Controller-Build
+
+on:
+  pull_request:
+    paths:
+      - controller/Firmware/**
+      - shared/**
+      - version.txt
+      - .github/actions/build-controller/**
+      - .github/workflows/controller-build.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push makes the run in progress pointless.
+concurrency:
+  group: controller-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Tests and ESP32 build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/build-controller
+
+      - name: Keep the firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: firmware
+          path: controller/Firmware/firmware/*.bin
+          if-no-files-found: error

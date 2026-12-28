@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:WatchingPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:app="clr-namespace:Luminance.App"
+                    xmlns:pages="clr-namespace:Luminance.App.Pages"
+                    xmlns:trees="clr-namespace:Luminance.ViewModels.Trees;assembly=Luminance.ViewModels"
+                    x:Class="Luminance.App.Pages.StringPage"
+                    x:DataType="trees:SettingsViewModel"
+                    Title="{app:T 'The LED string'}">
+
+    <Grid SafeAreaEdges="All" RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Padding="16,8,16,16" Spacing="14">
+                <Label Text="{app:T 'The tree is connected'}" Style="{StaticResource Headline}" />
+                <Label Text="{app:T 'The controller has to know what is connected to it. Two strings of 100 LEDs, one after the other, are 200.'}" Style="{StaticResource Note}" />
+                <Label Text="{Binding Tree.Problem}" IsVisible="{Binding Tree.HasProblem}" Style="{StaticResource Problem}" />
+
+                <Border Style="{StaticResource Panel}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{app:T 'Number of LEDs'}" Style="{StaticResource FieldName}" />
+                        <Border Style="{StaticResource Input}">
+                            <Entry Text="{Binding Leds, Mode=OneWay}" ClassId="leds" Keyboard="Numeric" ReturnType="Done" Completed="OnNumberCompleted" Unfocused="OnNumberUnfocused" SemanticProperties.Description="{app:T 'Number of LEDs'}" />
+                        </Border>
+                        <Label Text="{app:T 'Current the power supply can deliver, in mA'}" Style="{StaticResource FieldName}" />
+                        <Border Style="{StaticResource Input}">
+                            <Entry Text="{Binding SupplyMa, Mode=OneWay}" ClassId="supplyMa" Keyboard="Numeric" ReturnType="Done" Completed="OnNumberCompleted" Unfocused="OnNumberUnfocused" SemanticProperties.Description="{app:T 'Current the power supply can deliver, in mA'}" />
+                        </Border>
+                        <Label Text="{app:T 'It is printed on the power supply: 5 V 10 A are 10000 mA. The controller dims the tree before it needs more.'}" Style="{StaticResource Note}" />
+                        <Label Text="{app:T 'Order of the colours'}" Style="{StaticResource FieldName}" />
+                        <Border Style="{StaticResource Input}">
+                            <Picker ItemsSource="{Binding Orders}" SelectedIndex="{Binding Order}" SemanticProperties.Description="{app:T 'Order of the colours'}" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Panel}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{app:T 'Is that right?'}" Style="{StaticResource Heading}" />
+                        <Label Text="{app:T 'For the test the first LED shines red, the second green and the third blue. The very last one shines white. If the colours are mixed up, choose another order. If no white LED shines at the end, the number is not right.'}" Style="{StaticResource Note}" />
+                        <Button Text="{app:T 'Test it on the tree'}" Command="{Binding ShowOrderCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid Grid.Row="1" Padding="16,8,16,16" ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Button Text="{app:T 'Scan later'}" Clicked="OnLaterClicked" />
+            <Button Grid.Column="1" Text="{app:T 'Scan the tree'}" Style="{StaticResource Main}" Clicked="OnScanClicked" />
+        </Grid>
+    </Grid>
+</pages:WatchingPage>

@@ -1,0 +1,27 @@
+# The Python side of the build, at the exact versions it was last built and tested with.
+# build.py installs these into .venv. To move to newer ones: delete .venv, put only the
+# platformio line here, run build.py, then write the output of
+# ".venv/Scripts/python -m pip freeze" back into this file.
+# (colorama is only needed on Windows. The ESP32 platform needs PlatformIO 6.2 or later and
+# Python 3.10 or later.)
+ajsonrpc==1.2.0
+anyio==4.16.0
+bottle==0.13.5
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+colorama==0.4.6
+h11==0.16.0
+idna==3.22
+marshmallow==4.4.0
+platformio==6.2.0
+pyelftools==0.33
+pyserial==3.5
+requests==2.34.2
+semantic-version==2.10.0
+starlette==1.11.2
+tabulate==0.10.0
+typing_extensions==4.16.0
+urllib3==2.8.1
+uvicorn==0.58.0
+wsproto==1.3.2

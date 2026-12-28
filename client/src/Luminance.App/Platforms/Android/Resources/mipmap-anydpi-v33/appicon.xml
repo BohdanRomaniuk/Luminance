@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As the icon that .NET MAUI makes from Resources/AppIcon, but with a form of its own for one colour, which Android 13 introduced. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@mipmap/appicon_background"/>
+  <foreground android:drawable="@mipmap/appicon_foreground"/>
+  <monochrome android:drawable="@drawable/appicon_onecolour"/>
+</adaptive-icon>

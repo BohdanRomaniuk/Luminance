@@ -1,0 +1,25 @@
+# The steps that Controller-Build and Controller-Release have in common, so that the build of a pull
+# request proves the way in which a release is built. The two files for the ESP32 are afterwards in
+# controller/Firmware/firmware.
+name: Build the firmware
+description: Tests the logic of the firmware on the PC, then builds it for the ESP32
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+        cache: pip
+        cache-dependency-path: controller/Firmware/requirements.txt
+
+    - name: Cache PlatformIO packages
+      uses: actions/cache@v6
+      with:
+        path: ~/.platformio
+        key: platformio-${{ runner.os }}-${{ hashFiles('controller/Firmware/platformio.ini', 'controller/Firmware/requirements.txt') }}
+
+    - name: Tests on the PC, then the ESP32 build
+      shell: bash
+      working-directory: controller/Firmware
+      run: python build.py --test

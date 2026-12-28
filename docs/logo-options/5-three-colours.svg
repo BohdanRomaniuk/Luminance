@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <title>Luminance</title>
+  <style>
+    .a,.b,.c{animation:5s step-end infinite}
+    .a{animation-name:a}.b{animation-name:b}.c{animation-name:c}
+    @keyframes a{0%,30%,100%{fill:#FF5A4F;stroke:#FF5A4F}6%,18%{fill:#2FC76B;stroke:#2FC76B}12%,24%{fill:#4B8DFF;stroke:#4B8DFF}}
+    @keyframes b{0%,30%,100%{fill:#2FC76B;stroke:#2FC76B}6%,18%{fill:#4B8DFF;stroke:#4B8DFF}12%,24%{fill:#FF5A4F;stroke:#FF5A4F}}
+    @keyframes c{0%,30%,100%{fill:#4B8DFF;stroke:#4B8DFF}6%,18%{fill:#FF5A4F;stroke:#FF5A4F}12%,24%{fill:#2FC76B;stroke:#2FC76B}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <g stroke-width="5" stroke-linejoin="round">
+  <path class="c" d="M32 31.5L54 55Q32 59.5 10 55Z" fill="#4B8DFF" stroke="#4B8DFF"/>
+  <path d="M32 29Q33.5 29 34.2 30.2L56.1 53.6Q56.6 57.1 54 57.5Q42 59.7 32 59.8Z" fill="#000" stroke="none" opacity=".14"/>
+  <path class="b" d="M32 18.5L49 40Q32 44.5 15 40Z" fill="#2FC76B" stroke="#2FC76B"/>
+  <path d="M32 16Q33.5 16 34.2 17.2L51.1 38.6Q51.6 42.1 49 42.5Q42 44.7 32 44.8Z" fill="#000" stroke="none" opacity=".14"/>
+  <path class="a" d="M32 7L43.8 25Q32 29.5 20.2 25Z" fill="#FF5A4F" stroke="#FF5A4F"/>
+  <path d="M32 4.5Q33.5 4.5 34.2 5.7L45.9 23.6Q46.4 27.1 43.8 27.5Q42 29.7 32 29.8Z" fill="#000" stroke="none" opacity=".14"/>
+  </g>
+</svg>

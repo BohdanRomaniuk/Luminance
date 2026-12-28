@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+  <title>Luminance</title>
+  <style>
+    .climb{animation:climb 3s linear infinite}
+    @keyframes climb{0%{transform:scale(1.62)}20%{transform:scale(1.471)}40%{transform:scale(1.3357)}60%{transform:scale(1.2128)}80%{transform:scale(1.1013)}100%{transform:scale(1)}}
+    .halo{transform-origin:32px 8.2px;animation:halo 3s ease-in-out infinite}
+    @keyframes halo{50%{transform:scale(1.25);opacity:.14}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+  <defs>
+    <clipPath id="cone"><path d="M0 0L20.4 44.5A20.4 4.49 0 0 1 -20.4 44.5Z"/></clipPath>
+    <linearGradient id="fir" x1="0" x2="1"><stop offset="0" stop-color="#0F5A37"/><stop offset=".4" stop-color="#259E63"/><stop offset="1" stop-color="#0F5A37"/></linearGradient>
+    <linearGradient id="light" gradientUnits="userSpaceOnUse" x1="-22" x2="22"><stop offset="0" stop-color="#D97F06"/><stop offset=".42" stop-color="#FFCE6B"/><stop offset="1" stop-color="#D97F06"/></linearGradient>
+    <radialGradient id="star"><stop offset="0" stop-color="#FFF7E3"/><stop offset=".55" stop-color="#FFC95C"/><stop offset="1" stop-color="#FFB43C"/></radialGradient>
+  </defs>
+  <path d="M32 55.7V59.7" stroke="#9A6432" stroke-width="6.4" stroke-linecap="round"/>
+  <g transform="translate(32 8.2)">
+    <path d="M0 0L20.4 44.5A20.4 4.49 0 0 1 -20.4 44.5Z" fill="url(#fir)" stroke="url(#fir)" stroke-width="2.4" stroke-linejoin="round"/>
+    <g clip-path="url(#cone)">
+      <!-- To turn the band about the trunk is the same as to make it smaller towards the tip. -->
+      <g class="climb">
+        <g id="band"><path fill="url(#light)" d="M-23.08 50.13C-22.96 50.57 -17.93 50.93 -11.02 50.4C-4.11 49.88 4.34 48.46 10.14 46.36C15.93 44.26 18.87 41.53 17.96 39.01L21.78 47.31C22.89 50.37 19.32 53.68 12.29 56.23C5.27 58.78 -4.98 60.49 -13.36 61.13C-21.75 61.77 -27.85 61.34 -27.99 60.8Z"/><g fill="#FFF6E0"><circle cx="-24.29" cy="55.56" r="1.81"/><circle cx="-18.82" cy="55.81" r="2.32"/><circle cx="-10.09" cy="55.33" r="2.64"/><circle cx="0" cy="53.95" r="2.7"/><circle cx="9.42" cy="51.65" r="2.47"/><circle cx="16.4" cy="48.62" r="2.02"/><circle cx="19.75" cy="45.19" r="1.47"/></g></g>
+        <use href="#band" transform="scale(2.6244)"/>
+        <use href="#band" transform="scale(1.62)"/>
+        <use href="#band" transform="scale(0.6173)"/>
+        <use href="#band" transform="scale(0.381)"/>
+        <use href="#band" transform="scale(0.2352)"/>
+        <use href="#band" transform="scale(0.1452)"/>
+        <use href="#band" transform="scale(0.0896)"/>
+        <use href="#band" transform="scale(0.0553)"/>
+      </g>
+    </g>
+  </g>
+  <circle class="halo" cx="32" cy="8.2" r="6.2" fill="#FFB43C" opacity=".3"/>
+  <circle cx="32" cy="8.2" r="3.9" fill="url(#star)"/>
+</svg>

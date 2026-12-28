@@ -1,0 +1,116 @@
+# Publishes the app: builds Luminance-<version>.apk, signs it with the release key and adds it to the
+# release of the version in version.txt. The firmware is added to the same release by
+# Controller-Release. docs/development/releases.md describes how to publish a version, and how the
+# release key gets into the two secrets.
+name: Client-Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Tests and Android package
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      # First of all, so that an impossible release costs seconds and not a build.
+      - name: Check that this version can be released
+        id: release
+        run: bash .github/scripts/release.sh check client
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # A request for a certificate needs the private key. So keytool can only write one if the
+      # password opens the keystore and the key in it.
+      - name: Check the release key
+        id: key
+        env:
+          LUMINANCE_KEYSTORE: ${{ secrets.LUMINANCE_KEYSTORE }}
+          LUMINANCE_KEYSTORE_PASSWORD: ${{ secrets.LUMINANCE_KEYSTORE_PASSWORD }}
+        shell: bash
+        run: |
+          help="docs/development/releases.md describes how to create the key and to store both secrets."
+          for secret in LUMINANCE_KEYSTORE LUMINANCE_KEYSTORE_PASSWORD; do
+            if [ -z "${!secret}" ]; then
+              echo "::error::The secret $secret is not set, so the app cannot be signed. $help"
+              exit 1
+            fi
+          done
+
+          keystore=$RUNNER_TEMP/luminance.keystore
+          key=(-keystore "$keystore" -alias luminance -storepass:env LUMINANCE_KEYSTORE_PASSWORD)
+          if ! base64 --decode --ignore-garbage <<< "$LUMINANCE_KEYSTORE" > "$keystore" ||
+            ! answer=$(keytool -certreq "${key[@]}" 2>&1); then
+            echo "${answer:-}"
+            echo "::error::LUMINANCE_KEYSTORE_PASSWORD does not open the key 'luminance' in LUMINANCE_KEYSTORE. $help"
+            exit 1
+          fi
+          keytool -exportcert "${key[@]}" | sha256sum | sed 's/^/certificate=/; s/ .*//' >> "$GITHUB_OUTPUT"
+
+      # MSBuild reads these variables as properties. For the password they only say in which variable it
+      # is, so that it does not appear on the command line of a tool.
+      - uses: ./.github/actions/build-client
+        id: app
+        env:
+          AndroidKeyStore: "true"
+          AndroidSigningKeyStore: ${{ runner.temp }}/luminance.keystore
+          AndroidSigningKeyAlias: luminance
+          AndroidSigningKeyPass: env:LUMINANCE_KEYSTORE_PASSWORD
+          AndroidSigningStorePass: env:LUMINANCE_KEYSTORE_PASSWORD
+          LUMINANCE_KEYSTORE_PASSWORD: ${{ secrets.LUMINANCE_KEYSTORE_PASSWORD }}
+
+      # If the settings above did not reach the build, it would not fail but use a throw-away key. The
+      # app would look right, and nobody could ever install a later version over it.
+      - name: Check the signature
+        env:
+          APK: ${{ steps.app.outputs.apk }}
+          EXPECTED: ${{ steps.key.outputs.certificate }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          signature=$(apksigner verify --print-certs "$APK")
+          echo "$signature"
+          found=$(sed -n 's/^.*certificate SHA-256 digest: //p' <<< "$signature" | sort -u)
+          if [ -z "$found" ] || [ "$found" != "$EXPECTED" ]; then
+            echo "::error::The app is not signed with the release key: its certificate is ${found:-missing}, not $EXPECTED."
+            exit 1
+          fi
+          cp "$APK" "Luminance-$VERSION.apk"
+
+      - name: Hand the app over
+        uses: actions/upload-artifact@v7
+        with:
+          name: app
+          path: Luminance-*.apk
+          if-no-files-found: error
+
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # The same group as in Controller-Release: one after the other, so that the first one creates the
+    # release and the second one finds it.
+    concurrency:
+      group: publish-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: app
+          path: files
+
+      - name: Add the app to the release
+        run: bash .github/scripts/release.sh publish client files
+        env:
+          GH_TOKEN: ${{ github.token }}

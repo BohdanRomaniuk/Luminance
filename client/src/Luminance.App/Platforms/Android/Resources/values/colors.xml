@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- Status bar, and the buttons of Android's own dialogs. -->
+	<color name="colorPrimary">#0D1216</color>
+	<color name="colorPrimaryDark">#0D1216</color>
+	<color name="colorAccent">#FFB43C</color>
+</resources>
